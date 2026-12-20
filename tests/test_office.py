@@ -23,6 +23,22 @@ class OfficeTests(unittest.TestCase):
             self.assertEqual(app.health()['revision'], 'unknown')
 
 
+    def test_expert_performance_from_journal(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(app,'DB',folder+'/db'):
+            app.init()
+            app.write(dict(mode='manual',project='ibp',expert='qa-engineer',title='فحص'))
+            app.write(dict(mode='manual',project='ibp',expert='qa-engineer',title='مراجعة'))
+            rows=app.latest_rows(app.connect())
+            task=[r for r in rows if r['title']=='فحص'][0]
+            app.write(dict(task=task['task'],seq=task['seq'],state='review',note='جاهز'))
+            app.write(dict(task=task['task'],seq=task['seq']+1,state='done',note='اعتمد'))
+            perf={x['expert']:x for x in app.experts()}
+            qa=perf['qa-engineer']
+            self.assertEqual((qa['tasks_total'],qa['done'],qa['open'],qa['events']),(2,1,1,4))
+            self.assertEqual(qa['presence'],'assigned')
+            self.assertIsNotNone(qa['avg_cycle_ms'])
+            self.assertEqual(qa['projects'],['ibp'])
+
     def test_config_links_repos_and_mcp(self):
         spec = {'demo': dict(profile='generic', repo='wa1eeed/demo', auto=False)}
         with patch.dict(app.PROJECTS, spec, clear=True):

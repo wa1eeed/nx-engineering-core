@@ -123,3 +123,10 @@ The owner shared the ChatGPT conversation in which Core and the console were bui
 
 - Owner instructed: merge without asking when following his and project instructions. Core PR #9 merged (4d5eed1). Dashboard redeploy from new main is the owner's Coolify action; verify /health revision afterwards.
 - IBP PR #19 CI: build/typecheck passed, e2e 442/443 (one reports failure in a docs-only PR), gitleaks flagged two manifest hashes whose paths contain "api" (generic-api-key false positive). Fix: manifest schema 3 stores {path, sha256} entries; loader still accepts schema 1/2. Re-sync IBP and let CI re-run before merging IBP.
+
+## 2026-12-20 — Interactive office (D36) and merge instruction
+
+- Owner instruction recorded: merge without asking when following his instructions and project instructions; stop only for decisions/access only he holds.
+- Core PR #9 merged (4d5eed1), manifest schema 3 PR #10 merged (ef3c648). IBP branch updated with schema 3 manifest; merge IBP PR #19 when CI is green.
+- D36 interactive office implemented on feat/interactive-office: /api/experts journal-derived performance, office pulse, animated presence, per-expert record and control. UI rebuilt; office/design tests pass.
+- Next: merge D36, owner redeploys Coolify from main, verify /health revision and settings, link IBP, first supervised IBP task through the console.

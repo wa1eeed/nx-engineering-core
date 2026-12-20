@@ -4,3 +4,26 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.desk:hover,.profile:hover,.stats button:hover{transform:none}}
 .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin-bottom:18px}.actions button{padding:15px;text-align:right;background:#fff;color:#087963;font-weight:bold;border:1px solid #c7ddd7;border-radius:14px}.actions button:hover{background:#ddf4ed}.actions small{font-weight:normal;margin-top:5px}input[type=checkbox]{width:auto}.log{white-space:pre-wrap}
 .login{display:grid;place-items:center;min-height:100dvh;background:radial-gradient(ellipse at 15% 90%,#136958,transparent 60%),#102832;padding:20px}.login article{max-width:430px;padding:34px}.login article b{display:block;color:#137962;letter-spacing:1px;margin-bottom:22px}.login input{margin-top:6px}.login button{width:100%;margin-top:20px}.login [role=alert]:empty{display:none}aside form{margin:18px 12px}
+
+/* Interactive office (D36): presence and performance derived from the journal. */
+.presence{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:#e8f1f2;color:#33565f}
+.presence i,.chip i{width:9px;height:9px;border-radius:50%;background:#9db8be;flex:none}
+.presence.working{background:#dff7ec;color:#046c4e}.presence.working i,.chip.working i{background:#0dbd82;animation:pulse 1.6s infinite}
+.presence.review{background:#fff3d6;color:#8a5a00}.presence.review i,.chip.review i{background:#e8a13a}
+.presence.blocked{background:#fde3e0;color:#9c2b1e}.presence.blocked i,.chip.blocked i{background:#e05244}
+.presence.assigned{background:#e3ebfd;color:#2c4a9c}.presence.assigned i,.chip.assigned i{background:#5b7fe0}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(13,189,130,.45)}70%{box-shadow:0 0 0 8px rgba(13,189,130,0)}100%{box-shadow:0 0 0 0 rgba(13,189,130,0)}}
+.desk{transition:transform .25s,box-shadow .25s}
+.desk:hover{transform:translateY(-3px)}
+.desk.working svg{animation:bob 2.4s ease-in-out infinite}
+.desk.blocked{outline:2px solid #f0b3ab}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.pulse{display:flex;flex-wrap:wrap;gap:9px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #dce7ea;border-radius:999px;padding:8px 14px;font-weight:700}
+.chip:hover{border-color:#27ae94}
+.perfbar{display:block;height:7px;background:#e3ecee;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.perfbar i{display:block;height:100%;background:linear-gradient(90deg,#0dbd82,#27ae94);border-radius:99px;transition:width .5s}
+.perfgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.perfgrid>div{background:#f3f8f8;border:1px solid #e0ebec;border-radius:12px;padding:11px 13px}
+.perfgrid strong{font-size:19px}
+@media (prefers-reduced-motion:reduce){.desk.working svg,.presence.working i,.chip.working i{animation:none}.desk,.perfbar i{transition:none}}
