@@ -43,3 +43,24 @@
 .desk.working .bubble::after{content:'';display:inline-block;width:14px;text-align:right;animation:dots 1.4s steps(4) infinite}
 @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 @media (prefers-reduced-motion:reduce){.stage,.stage i,.desk.working .bubble::after{animation:none;transition:none}}
+
+/* Design pass (D38): tokens, command palette (cmdk guidance), toasts (sonner
+   guidance), KPI polish (tremor guidance), spacing/edge critique pass. */
+:root{--ink:#102c37;--muted:#57737c;--line:#e1e8ea;--accent:#0a8a6d;--accent-2:#27ae94;--surface:#fff;--bg:#f3f6f7;--radius:17px;--shadow:0 1px 2px rgba(16,44,55,.05),0 8px 24px -12px rgba(16,44,55,.14)}
+section,.desk,.profile,.pipeline{box-shadow:var(--shadow)}
+.stats button,.actions button{box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s}
+.stats button:hover,.actions button:hover{transform:translateY(-2px)}
+.cmdk{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 13px;color:var(--muted)}
+.cmdk kbd{font:600 11px Arial;background:#eef4f5;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 6px}
+.shade.top{align-items:flex-start;padding-top:9vh}
+.palette{width:min(620px,92vw);padding:14px}
+.palette input{width:100%;font-size:17px;padding:13px 15px;border:1.5px solid var(--line);border-radius:13px}
+.palette input:focus{outline:3px solid rgba(39,174,148,.35);border-color:var(--accent-2)}
+.palist{max-height:52vh;overflow:auto;margin-top:10px;display:flex;flex-direction:column}
+.palist button{text-align:right;padding:11px 13px;border-radius:11px;font-weight:600}
+.palist button:hover,.palist button:focus-visible{background:#eef7f4;color:var(--ink)}
+.toast{position:fixed;bottom:24px;inset-inline-start:50%;transform:translateX(50%);background:#102832;color:#d9f6ea;padding:12px 20px;border-radius:13px;font-weight:700;box-shadow:0 16px 40px -12px rgba(16,40,50,.5);z-index:60;animation:rise .25s ease}
+@keyframes rise{from{opacity:0;transform:translate(50%,8px)}to{opacity:1;transform:translate(50%,0)}}
+article[role=dialog]{animation:rise2 .22s ease}
+@keyframes rise2{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.toast,article[role=dialog]{animation:none}.stats button,.actions button{transition:none}}
