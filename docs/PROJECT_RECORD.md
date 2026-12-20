@@ -155,3 +155,7 @@ Owner direction: reuse the NX Admin Hub design system from nx-website (backend/s
 ## D44 — 2026-12-20
 
 Page UX per NX Admin Hub methodology (owner clarification: page opening/layout experience, not platform mechanics): hash-routed pages (#/overview, #/projects, #/office, #/tasks, #/experts, #/roadmap, #/knowledge, #/events) so refresh, deep links and back/forward land on the same page; scroll position saved per history entry and restored on back/forward, new page opens at top (Admin Hub route() behavior); each page carries pretitle breadcrumb, title and one-line intro; page fade-in on navigation with reduced-motion respect.
+
+## D45 — 2026-12-20
+
+Owner: side pages must open; redesign pages structurally, not only restyle. Navigation hardened: go() sets state first, then location.hash (hashchange drives back/forward/refresh), scroll to top; removed main remount key. Page composition rebuilt to Admin Hub structure: page-head card (pretitle/title/intro/tools), card sections with header bars, KPI stat cards, action cards, consistent 1rem rhythm and content width.
