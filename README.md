@@ -95,3 +95,5 @@ Start with the [decision register](docs/PROJECT_RECORD.md), [continuous engineer
 Use `python3 scripts/nx_team.py ibp government-integration` to plan service onboarding and evidence review. This produces a plan only.
 
 See [design intake](docs/DESIGN_INTAKE.md) and run `python3 scripts/nx_design.py office frontend-engineer` to filter candidates offline.
+
+See [pilot instructions](docs/DESIGN_PILOT.md) for the 21-role roster, design routes, offline discovery and [snapshot viewer](design/office.html).

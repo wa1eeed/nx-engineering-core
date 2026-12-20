@@ -8,8 +8,8 @@ from nx_catalog import resolve,load_catalog
 class TeamTests(unittest.TestCase):
     def test_profiles(self):
         for profile in load_catalog()[0]:
-            self.assertEqual(len(team(resolve(profile))['experts']),15)
-            for task in ('journey','transaction','release','mcp','government-integration'):
+            self.assertEqual(len(team(resolve(profile))['experts']),21)
+            for task in ('journey','transaction','release','mcp','government-integration', 'office', 'landing', 'enterprise', 'mobile'):
                 self.assertEqual(plan(profile,task)['execution'],'plan-only')
 
     def test_ibp_renewal_flow(self):

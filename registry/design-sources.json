@@ -4,7 +4,9 @@
     "url": "https://github.com/anthropics/skills/tree/main/skills/frontend-design",
     "roles": [
       "ui-ux-designer",
-      "creative-director"
+      "creative-director",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "adapted",
     "scope": "web",
@@ -15,7 +17,9 @@
     "name": "shadcn-ui/ui",
     "url": "https://github.com/shadcn-ui/ui",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "pilot",
     "scope": "web",
@@ -27,7 +31,9 @@
     "url": "https://github.com/radix-ui/primitives",
     "roles": [
       "frontend-engineer",
-      "qa-engineer"
+      "qa-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "pilot",
     "scope": "web",
@@ -38,7 +44,8 @@
     "name": "dip/cmdk",
     "url": "https://github.com/dip/cmdk",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "enterprise-ux"
     ],
     "status": "pilot",
     "scope": "office",
@@ -50,7 +57,9 @@
     "url": "https://github.com/pbakaus/impeccable",
     "roles": [
       "ui-ux-designer",
-      "qa-engineer"
+      "qa-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "pilot",
     "scope": "web",
@@ -61,7 +70,8 @@
     "name": "magicuidesign/magicui",
     "url": "https://github.com/magicuidesign/magicui",
     "roles": [
-      "creative-director"
+      "creative-director",
+      "landing-designer"
     ],
     "status": "optional",
     "scope": "marketing",
@@ -72,7 +82,9 @@
     "name": "emilkowalski/sonner",
     "url": "https://github.com/emilkowalski/sonner",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "pilot",
     "scope": "web",
@@ -83,7 +95,9 @@
     "name": "tailwindlabs/tailwindcss",
     "url": "https://github.com/tailwindlabs/tailwindcss",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "pilot",
     "scope": "web",
@@ -95,7 +109,9 @@
     "url": "https://github.com/storybookjs/storybook",
     "roles": [
       "frontend-engineer",
-      "qa-engineer"
+      "qa-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "pilot",
     "scope": "web",
@@ -106,7 +122,9 @@
     "name": "emilkowalski/vaul",
     "url": "https://github.com/emilkowalski/vaul",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "hold",
     "scope": "web",
@@ -118,7 +136,9 @@
     "url": "https://github.com/tabler/tabler-icons",
     "roles": [
       "ui-ux-designer",
-      "frontend-engineer"
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "pilot",
     "scope": "web",
@@ -129,7 +149,8 @@
     "name": "tremorlabs/tremor",
     "url": "https://github.com/tremorlabs/tremor",
     "roles": [
-      "ui-ux-designer"
+      "ui-ux-designer",
+      "enterprise-ux"
     ],
     "status": "reference",
     "scope": "office",
@@ -141,7 +162,8 @@
     "url": "https://github.com/recharts/recharts",
     "roles": [
       "frontend-engineer",
-      "qa-engineer"
+      "qa-engineer",
+      "enterprise-ux"
     ],
     "status": "pilot",
     "scope": "office",
@@ -152,7 +174,9 @@
     "name": "mantinedev/mantine",
     "url": "https://github.com/mantinedev/mantine",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "alternative",
     "scope": "web",
@@ -163,7 +187,9 @@
     "name": "saadeghi/daisyui",
     "url": "https://github.com/saadeghi/daisyui",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "alternative",
     "scope": "web",
@@ -175,7 +201,8 @@
     "url": "https://github.com/flohoeller/affectui",
     "roles": [
       "ui-ux-designer",
-      "frontend-engineer"
+      "frontend-engineer",
+      "enterprise-ux"
     ],
     "status": "pilot",
     "scope": "office",
@@ -186,7 +213,8 @@
     "name": "remotion-dev/skills",
     "url": "https://github.com/remotion-dev/skills",
     "roles": [
-      "creative-director"
+      "creative-director",
+      "motion-designer"
     ],
     "status": "optional",
     "scope": "media",
@@ -197,7 +225,9 @@
     "name": "motiondivision/motion",
     "url": "https://github.com/motiondivision/motion",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "enterprise-ux",
+      "motion-designer"
     ],
     "status": "pilot",
     "scope": "office",
@@ -208,7 +238,9 @@
     "name": "airbnb/lottie-web",
     "url": "https://github.com/airbnb/lottie-web",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "optional",
     "scope": "web",
@@ -219,7 +251,9 @@
     "name": "juliangarnier/anime",
     "url": "https://github.com/juliangarnier/anime",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "alternative",
     "scope": "web",
@@ -230,7 +264,8 @@
     "name": "motion-canvas/motion-canvas",
     "url": "https://github.com/motion-canvas/motion-canvas",
     "roles": [
-      "creative-director"
+      "creative-director",
+      "motion-designer"
     ],
     "status": "optional",
     "scope": "media",
@@ -241,7 +276,8 @@
     "name": "ManimCommunity/manim",
     "url": "https://github.com/ManimCommunity/manim",
     "roles": [
-      "creative-director"
+      "creative-director",
+      "motion-designer"
     ],
     "status": "optional",
     "scope": "media",
@@ -252,7 +288,9 @@
     "name": "jonobr1/two.js",
     "url": "https://github.com/jonobr1/two.js",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "enterprise-ux",
+      "motion-designer"
     ],
     "status": "alternative",
     "scope": "office",
@@ -263,7 +301,9 @@
     "name": "konvajs/konva",
     "url": "https://github.com/konvajs/konva",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "enterprise-ux",
+      "motion-designer"
     ],
     "status": "pilot",
     "scope": "office",
@@ -274,7 +314,9 @@
     "name": "CreateJS/TweenJS",
     "url": "https://github.com/CreateJS/TweenJS",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "enterprise-ux",
+      "motion-designer"
     ],
     "status": "alternative",
     "scope": "office",
@@ -285,7 +327,9 @@
     "name": "lume/lume",
     "url": "https://github.com/lume/lume",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "enterprise-ux",
+      "motion-designer"
     ],
     "status": "optional",
     "scope": "office",
@@ -296,7 +340,8 @@
     "name": "mattdesl/gifenc",
     "url": "https://github.com/mattdesl/gifenc",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "motion-designer"
     ],
     "status": "optional",
     "scope": "media",
@@ -307,7 +352,9 @@
     "name": "jeremyckahn/shifty",
     "url": "https://github.com/jeremyckahn/shifty",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "alternative",
     "scope": "web",
@@ -318,7 +365,9 @@
     "name": "franciscop/ola",
     "url": "https://github.com/franciscop/ola",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "enterprise-ux",
+      "motion-designer"
     ],
     "status": "optional",
     "scope": "office",
@@ -329,7 +378,8 @@
     "name": "Leonxlnx/taste-skill",
     "url": "https://github.com/Leonxlnx/taste-skill",
     "roles": [
-      "creative-director"
+      "creative-director",
+      "landing-designer"
     ],
     "status": "reference",
     "scope": "marketing",
@@ -340,7 +390,9 @@
     "name": "jakubkrehel/make-interfaces-feel-better",
     "url": "https://github.com/jakubkrehel/make-interfaces-feel-better",
     "roles": [
-      "ui-ux-designer"
+      "ui-ux-designer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "reference",
     "scope": "web",
@@ -351,7 +403,9 @@
     "name": "vercel-labs/web-interface-guidelines",
     "url": "https://github.com/vercel-labs/web-interface-guidelines",
     "roles": [
-      "qa-engineer"
+      "qa-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "pilot",
     "scope": "web",
@@ -363,7 +417,9 @@
     "url": "https://github.com/emilkowalski/skills",
     "roles": [
       "ui-ux-designer",
-      "frontend-engineer"
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "reference",
     "scope": "web",
@@ -374,7 +430,8 @@
     "name": "inspora.design",
     "url": "https://inspora.design",
     "roles": [
-      "creative-director"
+      "creative-director",
+      "landing-designer"
     ],
     "status": "reference",
     "scope": "marketing",
@@ -385,7 +442,8 @@
     "name": "affectui.com",
     "url": "https://affectui.com",
     "roles": [
-      "ui-ux-designer"
+      "ui-ux-designer",
+      "enterprise-ux"
     ],
     "status": "reference",
     "scope": "office",
@@ -396,7 +454,8 @@
     "name": "60fps.design",
     "url": "https://60fps.design",
     "roles": [
-      "ui-ux-designer"
+      "ui-ux-designer",
+      "mobile-ux"
     ],
     "status": "reference",
     "scope": "mobile",
@@ -407,7 +466,8 @@
     "name": "saaspo.com",
     "url": "https://saaspo.com",
     "roles": [
-      "creative-director"
+      "creative-director",
+      "landing-designer"
     ],
     "status": "reference",
     "scope": "marketing",
@@ -418,7 +478,9 @@
     "name": "bencho.dev",
     "url": "https://bencho.dev",
     "roles": [
-      "frontend-engineer"
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "reference",
     "scope": "web",
@@ -429,7 +491,8 @@
     "name": "footer.design",
     "url": "https://footer.design",
     "roles": [
-      "creative-director"
+      "creative-director",
+      "landing-designer"
     ],
     "status": "reference",
     "scope": "marketing",
@@ -440,7 +503,8 @@
     "name": "horizonx.so",
     "url": "https://horizonx.so",
     "roles": [
-      "creative-director"
+      "creative-director",
+      "landing-designer"
     ],
     "status": "reference",
     "scope": "marketing",
@@ -451,7 +515,8 @@
     "name": "land-book.com",
     "url": "https://land-book.com",
     "roles": [
-      "creative-director"
+      "creative-director",
+      "landing-designer"
     ],
     "status": "reference",
     "scope": "marketing",
@@ -462,7 +527,8 @@
     "name": "boardui.com",
     "url": "https://boardui.com",
     "roles": [
-      "ui-ux-designer"
+      "ui-ux-designer",
+      "enterprise-ux"
     ],
     "status": "reference",
     "scope": "office",
@@ -473,7 +539,9 @@
     "name": "impeccable.style",
     "url": "https://impeccable.style",
     "roles": [
-      "qa-engineer"
+      "qa-engineer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "reference",
     "scope": "web",
@@ -484,7 +552,9 @@
     "name": "thinkui.xyz",
     "url": "https://thinkui.xyz",
     "roles": [
-      "ui-ux-designer"
+      "ui-ux-designer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "hold",
     "scope": "web",
@@ -495,7 +565,9 @@
     "name": "uizze.com",
     "url": "https://uizze.com",
     "roles": [
-      "ui-ux-designer"
+      "ui-ux-designer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "reference",
     "scope": "web",

@@ -39,3 +39,7 @@ Maintain this as a decision history. Preserve previous entries, record supersess
 ## D15 — Design intake, 2026-12-20
 
 Use a [role-based review queue](DESIGN_INTAKE.md). Separate design guidance, production dependencies, animation engines and reference galleries. Evaluate a shared web foundation and optional office scene before considering distribution. Native adoption requires separate verification.
+
+## D16 — 2026-12-20
+
+Six design specialists, four planning routes, scoped web foundation, path discovery and local snapshot viewer enter review. See [pilot procedure](DESIGN_PILOT.md). Preserve existing product typography. No fleet-wide writes or autonomous grants.
