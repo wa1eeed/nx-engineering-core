@@ -530,6 +530,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,(STATIC/'app.css').read_bytes(),'text/css')
         if self.path=='/health':
             return self.respond(200,health())
+        if self.path.startswith('/mcp?'):
+            # GET fallback for networks that drop POST; same bearer auth and scopes.
+            import base64,urllib.parse
+            q=urllib.parse.parse_qs(self.path[5:])
+            try:
+                args=json.loads(base64.urlsafe_b64decode(q.get('args',['e30='])[0])) if q.get('args') else {}
+                req=dict(jsonrpc='2.0',id=1,method=q.get('method',['tools/list'])[0],
+                         params=dict(name=q.get('name',[''])[0],arguments=args))
+            except Exception:
+                return self.respond(400,{})
+            return self.mcp(req)
         if not self.allowed():
             return
         if self.path=='/api/events':
@@ -552,15 +563,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,(STATIC/(self.path[1:] or 'index.html')).read_bytes(),types[self.path])
         self.respond(404,{})
 
-    def mcp(self):
+    def mcp(self,req=None):
         scopes=mcp_authorize(self.headers.get('Authorization',''))
         if scopes is None:
             return self.respond(401,{})
-        try:
-            n=int(self.headers['Content-Length']); valid(0<n<=16000)
-            req=json.loads(self.rfile.read(n)); valid(type(req) is dict)
-        except Exception:
-            return self.respond(400,{})
+        if req is None:
+            try:
+                n=int(self.headers['Content-Length']); valid(0<n<=16000)
+                req=json.loads(self.rfile.read(n)); valid(type(req) is dict)
+            except Exception:
+                return self.respond(400,{})
         method=req.get('method'); params=req.get('params') or {}
         tools=[
           dict(name='nx_status',description='Console status: projects, providers, budgets, experts performance',inputSchema=dict(type='object',properties={})),

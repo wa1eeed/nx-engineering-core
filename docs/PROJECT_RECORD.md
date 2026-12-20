@@ -159,3 +159,7 @@ Page UX per NX Admin Hub methodology (owner clarification: page opening/layout e
 ## D45 — 2026-12-20
 
 Owner: side pages must open; redesign pages structurally, not only restyle. Navigation hardened: go() sets state first, then location.hash (hashchange drives back/forward/refresh), scroll to top; removed main remount key. Page composition rebuilt to Admin Hub structure: page-head card (pretitle/title/intro/tools), card sections with header bars, KPI stat cards, action cards, consistent 1rem rhythm and content width.
+
+## D46 — 2026-12-20
+
+MCP GET fallback: POST from the agent egress is dropped before response while GET reaches intermittently (dashboard and code verified). `GET /mcp?method=tools/list|tools/call&name=<tool>&args=<base64url-json>` runs the identical bearer authorization, scope enforcement and tool handlers as POST /mcp. No new token needed; the stored provider token works on both transports. Client helper retries GET until the intermittent path answers.
