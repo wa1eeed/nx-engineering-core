@@ -58,3 +58,10 @@ Follow [Coolify](COOLIFY.md). The root Dockerfile uses console/app/page.tsx and 
 - Implemented on branch `feat/nx12-provider-budgets` (stacked on `feat/nx11-sandboxed-worker`): NX_BUDGETS caps, deny-by-default, reserve-before-call in the journal DB, settle with usage or at reservation on unknown outcome, caps/spend in console config and MCP status.
 - Verification: 86 Python tests passed (budget reserve/settle, unknown-usage settlement, deny-by-default, per-request and daily caps, release), Node and rehearsal passed.
 - Remaining NX12: model routing, per-project/task caps, invoice reconciliation. Next in plan: NX14 administration via reviewed PRs, NX15 virtual office live events; NX13 owner acceptance still needs the owner on Coolify.
+
+## 2026-12-20 — NX13 login evidence + D28 administration proposals (NX14)
+
+- Owner signed in to the VPS console successfully on 2026-12-20 (console root reached after login). NX13 remaining: NX_REVISION redeploy verification, synthetic task/event-stream check, redeploy persistence, isolated restore.
+- Implemented on branch `feat/nx14-admin-proposals` (stacked on `feat/nx12-provider-budgets`): validated expert/skill proposals with fingerprint, diff preview, secret/no-op/version-bump rejection, experimental-promotion owner-approval gate, feature-branch-only apply.
+- Verification: 90 Python tests passed (admin proposal preview, no-op/version-bump/secret rejection, experimental promotion gate), Node and rehearsal passed.
+- Remaining NX14: console proposal UI, GitHub App PR creation, scoped rollout/rollback. Next in plan: NX15 virtual office live events and stale indicators.

@@ -87,3 +87,7 @@ Bounded worker runtime first slice (NX11): `scripts/nx_worker.py` verifies a sig
 ## D27 — 2026-12-20
 
 Provider budgets first slice (NX12): `NX_BUDGETS` sets per-provider daily and per-request USD caps with input/output token prices; a provider without a budget entry is denied by default. `scripts/nx_budget.py` reserves the estimated ceiling in the office journal database before any provider call, settles with provider-reported usage when present, and settles unknown outcomes at the reservation — never at zero and never blindly retried. Console config and MCP status report caps and spend today from the same ledger. Prices are operator-configured estimates, not provider billing truth; reconcile against provider invoices. Remaining NX12: model routing policy, per-project/task caps, and invoice reconciliation.
+
+## D28 — 2026-12-20
+
+Administration via reviewed proposals (NX14): expert/skill registry changes are proposals (`scripts/nx_admin.py`), never direct dashboard/MCP edits. A proposal is validated against registry rules (registered skill references, semver bump on change, no-op rejection, secret-pattern rejection, active skill requires its SKILL.md, experimental promotion requires an owner approval reference), fingerprinted against a pinned base revision for idempotency, previewed as a diff, and applied only on a clean feature branch for reviewed PR merge with owner approval. No direct main write and no arbitrary file paths. Remaining NX14: console proposal UI, GitHub App PR creation, scoped rollout and rollback automation.
