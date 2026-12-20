@@ -641,7 +641,12 @@ main.page>section,main.page .split>section{border-radius:22px;border:1px solid #
 .stats button:hover,.kpi:hover,.actions button:hover,.profile:hover,.projectcard:hover{transform:translateY(-4px);box-shadow:0 22px 42px -18px rgba(11,37,69,.35)}
 .stats strong,.kpi-v{color:#0B2545;font-size:2.2rem;font-weight:900}
 .hero,.expert-hero{background:#FFFFFF;color:#17171C;border:1px solid #E7E7EA;border-radius:20px;box-shadow:0 1px 2px rgba(23,23,28,.05)}
-.hero h1,.hero h2,.expert-hero h1,.expert-hero h2,.hero p,.expert-hero p{color:#17171C}
+.hero h1,.hero h2,.hero h3,.hero p,.hero small,.expert-hero h1,.expert-hero h2,.expert-hero h3,.expert-hero p,.expert-hero small,.expert-hero em{color:#17171C}
+.hero .pretitle,.expert-hero .pretitle{color:#205295}
+.hero button,.expert-hero .cardactions button{background:#FFFFFF;color:#144272;border:1px solid #C7DDF2}
+.hero button:hover,.expert-hero .cardactions button:hover{background:#EAF2FA;color:#144272}
+.hero button.primary,.expert-hero .cardactions button.primary{background:#205295;color:#fff;border-color:#205295}
+.expert-hero .presence,.expert-hero .badge{background:#EAF2FA;color:#144272}
 .live-ticker{background:#EAF2FA;border:1px solid #C7DDF2;color:#144272}
 .whiteboard-col{background:#F4F8FC;border:1px solid #D8E1EC;border-radius:18px;padding:.9rem}
 .whiteboard-card{border-radius:16px}
