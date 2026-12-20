@@ -7,6 +7,8 @@ const titles=['سجل الفريق','تهيئة المشاريع','فهم بني
 const tabs=['نظرة عامة','المكتب الافتراضي','المهام','فريق الخبراء','خطة الإطلاق','مكتبة المعرفة','سجل الأحداث','مشاريعنا']
 const icons=[LayoutDashboard,Building2,ClipboardCheck,Users,Flag,BookOpen,History,GitBranch]
 const navOrder=[0,7,1,2,3,4,5,6]
+const routes=['overview','office','tasks','experts','roadmap','knowledge','events','projects']
+const intros=['حالة المنظومة ومشاريعها وخبرائها في لمحة، وكل إجراء رئيسي من هنا.','غرفة العمليات: حضور الخبراء وخطوط عملهم لحظة بلحظة من السجل.','كل مهمة مسندة لخبير، بحالتها ودليلها، قابلة للبحث والتصفية.','فريق الخبراء: تخصص كل خبير وسجله وأداؤه من عمله الفعلي.','خطة إطلاق المنظومة ومراحلها وحالة كل مرحلة.','المعايير والمهارات ومصادر التصميم التي يعمل بها الخبراء.','سجل أحداث المنظومة كاملاً بترتيبه الزمني.','كل مشاريع NX: ربط الريبو، طلب خدمة من الخبراء، ومتابعة التقدم.']
 const states:any={queued:"في الانتظار",waiting:'بانتظار المرحلة السابقة',running:"قيد التنفيذ",open:'مسندة',review:'للمراجعة',blocked:'متوقفة',done:'منجزة',Ready:'متحقق',Partial:'جزئي',Planned:'مخطط'}
 const next:any={running:[],queued:[],waiting:['open','blocked'],open:['review','blocked'],review:['done','blocked','open'],blocked:['open'],done:['open']}
 const role=(id:string)=>names[roles.findIndex(r=>r.id===id)]||id
@@ -41,13 +43,17 @@ export default function Page(){
  feed.onmessage=()=>{L(true);S(Date.now());refresh()}
  feed.onerror=()=>L(false)
  fetch('/api/config').then(r=>r.json()).then(K).catch(()=>E("تعذر تحميل الإعدادات"))
+ const fromHash=()=>{const i=routes.indexOf(location.hash.replace('#/',''));if(i>=0){T(i);Q('');F('');M(null);requestAnimationFrame(()=>scrollTo({top:(history.state&&history.state.nxY)||0}))}}
+ fromHash();addEventListener('hashchange',fromHash);addEventListener('popstate',fromHash)
+ let scrollTick=false;const onScroll=()=>{if(!scrollTick){scrollTick=true;requestAnimationFrame(()=>{history.replaceState({nxY:scrollY},'');scrollTick=false})}}
+ addEventListener('scroll',onScroll,{passive:true})
  refresh();const tick=setInterval(()=>N(Date.now()),15000);const key=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();PA(v=>!v)}};addEventListener('keydown',key)
- return ()=>{feed.close();clearInterval(tick);removeEventListener('keydown',key)}
+ return ()=>{feed.close();clearInterval(tick);removeEventListener('keydown',key);removeEventListener('hashchange',fromHash);removeEventListener('popstate',fromHash);removeEventListener('scroll',onScroll)}
  },[])
  const current=rows.filter((r,i)=>rows.findIndex(x=>x.task===r.task)===i)
  const list=current.filter(r=>!project||r.project===project)
  const match=(v:string)=>v.toLowerCase().includes(q.trim().toLowerCase())
- function go(t:number){T(t);Q('');F('');M(null)}
+ function go(t:number){if(t!==tab){history.pushState({nxY:0},'','#/'+routes[t]);scrollTo({top:0})}T(t);Q('');F('');M(null)}
  function notify(msg:string){TO(msg);setTimeout(()=>TO(''),3600)}
  async function save(data:any){B(true);try{let res=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();P('');go(2);await refresh();notify('تم الحفظ في سجل المنظومة')}catch{E('تعذر الحفظ. حدّث السجل وتحقق من آخر تعديل.')}finally{B(false)}}
  async function saveMcp(data:any){B(true);try{let res=await fetch('/api/mcp-providers',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();const out=await res.json();if(out.created)NT(out.created);const c=await (await fetch('/api/config')).json();K(c);notify('تم تحديث مزودي MCP')}catch{E('تعذر حفظ مزود MCP. تحقق من الاسم.')}finally{B(false)}}
@@ -72,7 +78,7 @@ export default function Page(){
  <aside><div className="brand"><strong>NX</strong><div>المكتب الهندسي<small>ENGINEERING CORE</small></div></div>
  <nav>{[[[0,7],'المنظومة'],[[1,2,3],'العمليات'],[[4,5,6],'المعرفة والإطلاق']].map(([idx,g]:any)=><div key={g} className="navgroup"><span>{g}</span>{idx.map((i:number)=>{const Icon=icons[i];return <button key={tabs[i]} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{tabs[i]}</button>})}</div>)}<button onClick={()=>M({settings:true})}><Settings size={19}/>الإعدادات وربط MCP</button></nav>
  <form method="post" action="/logout"><button>تسجيل الخروج</button></form><a className="source" href={cfg.core_url||repo} target="_blank" rel="noreferrer"><GitBranch size={18}/>المستودع المركزي<ArrowUpLeft size={17}/></a></aside>
- <main><header><div><small>NX SOLUTIONS　 /　 {live?(stale?"● البث متصل لكنه صامت منذ فترة — البيانات قد تكون قديمة":"● بث الأحداث متصل"):"○ البث غير متصل — البيانات قد تكون قديمة"}</small><span className="pretitle">NX Engineering Core · {tab===7||tab===0?'المنظومة':tab<4?'العمليات':'المعرفة والإطلاق'}</span><h1>{tabs[tab]}</h1></div><div className="tools"><button className="cmdk" onClick={()=>PA(true)} aria-label="بحث سريع">بحث سريع <kbd>Ctrl K</kbd></button><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
+ <main key={tab}><header><div><small>NX SOLUTIONS　 /　 {live?(stale?"● البث متصل لكنه صامت منذ فترة — البيانات قد تكون قديمة":"● بث الأحداث متصل"):"○ البث غير متصل — البيانات قد تكون قديمة"}</small><span className="pretitle">NX Engineering Core · {tab===7||tab===0?'المنظومة':tab<4?'العمليات':'المعرفة والإطلاق'}</span><h1>{tabs[tab]}</h1><p className="pageintro">{intros[tab]}</p></div><div className="tools"><button className="cmdk" onClick={()=>PA(true)} aria-label="بحث سريع">بحث سريع <kbd>Ctrl K</kbd></button><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
  <select aria-label="المشروع" value={project} onChange={e=>P(e.target.value)}><option value="">كل المشاريع</option>{[...new Set([...Object.keys(cfg.projects),...current.map(r=>r.project)])].map(v=><option key={v}>{v}</option>)}</select>
  <button className="primary" onClick={()=>add()}><Plus size={18}/>إنشاء طلب</button></div></header>
  {error&&<p role="alert">{error}</p>}

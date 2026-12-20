@@ -151,3 +151,7 @@ Owner direction: audit the code itself for the MCP connection failure, redeploy 
 ## D43 — 2026-12-20
 
 Owner direction: reuse the NX Admin Hub design system from nx-website (backend/src/admin) to save time and effort. Applied its brand layer verbatim in tokens and behavior: navy gradient sidebar (#0B2545→#0E2B50, 264px), grouped nav headings, active item indicator bar, canvas #F4F6FA, line #E6EAF0, ink/muted scale, brand blues (#144272/#205295/#2C74B3), card radius 14px with Admin Hub elevation/hover, 10px controls, Tajawal stack, status colors (ok/warn/bad). Tabler itself not vendored: the console already has its component layer; tokens and patterns are the shared system. Redeploy required to see D41–D43 and retest MCP after the HTTP/1.1 fix.
+
+## D44 — 2026-12-20
+
+Page UX per NX Admin Hub methodology (owner clarification: page opening/layout experience, not platform mechanics): hash-routed pages (#/overview, #/projects, #/office, #/tasks, #/experts, #/roadmap, #/knowledge, #/events) so refresh, deep links and back/forward land on the same page; scroll position saved per history entry and restored on back/forward, new page opens at top (Admin Hub route() behavior); each page carries pretitle breadcrumb, title and one-line intro; page fade-in on navigation with reduced-motion respect.

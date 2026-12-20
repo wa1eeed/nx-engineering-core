@@ -127,3 +127,9 @@ input,textarea,.search input{border:1px solid var(--nx-line);border-radius:10px}
 .login{background:radial-gradient(ellipse at 15% 90%,#205295,transparent 60%),var(--nx-navy)}
 .login article b{color:var(--nx-brand)}
 @media(max-width:1050px){aside{width:100%}main{margin:0}nav button.sel::before{display:none}}
+
+/* Page UX (D44, Admin Hub route behavior): intro, fade-in, stable layout */
+.pageintro{margin:4px 0 0;color:var(--nx-muted);font-size:.92rem;max-width:720px}
+main{animation:pagein .22s ease-out}
+@keyframes pagein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){main{animation:none}}
