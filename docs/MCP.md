@@ -30,7 +30,7 @@ Resources expose the written handoff (`nx://start-here`, `nx://release-queue`,
 so a fresh provider session starts from Git, not chat history. The
 `nx_continue` prompt emits the portable continuation request.
 
-Deferred by design (recorded, not silently absent): provider execution,
+Authenticated dispatch envelopes exist outside MCP (D25, `scripts/nx_dispatch.py`); MCP does not issue or verify them yet. Deferred by design (recorded, not silently absent): provider execution,
 repository scanning, code edits, PR creation, approvals and releases through
 MCP. Those require NX10 authenticated dispatch, NX11 sandboxed worker and
 NX12 budgets first, plus per-action owner approval bound to exact inputs.

@@ -13,7 +13,7 @@ Each row is an independently verifiable handoff. Status reflects evidence on 202
 | NX07 | Product monitoring | Partial | devops-engineer | Dashboard/MCP repo linking implemented (D24): NX_CORE_REPO + per-project repo links. Remaining: pin required checks per authorized product, test missing runs, webhook replay and outages |
 | NX08 | Read-only reproduction | Ready | qa-engineer | Run scripts/nx_rehearse.py and verify changed revision rejection |
 | NX09 | Provider handoff | Partial | technical-lead | Run isolated Codex, Claude Code and Muse sessions with identical fixtures, record versions and unrun steps |
-| NX10 | Authenticated dispatch | Planned | cybersecurity-engineer | Enforce issuer, tenant, role, expiration, revocation and idempotent return checks |
+| NX10 | Authenticated dispatch | Partial | cybersecurity-engineer | Signed assignment envelopes + signed returns implemented (D25): issuer/audience/expiry/revocation/single-use nonce tested. Remaining: per-provider key provisioning and rotation, tenant/role binding, console intake wiring |
 | NX11 | Worker runtime | Planned | backend-engineer | Run a bounded sandbox worker, verify denial, cancellation, timeout and retry limits |
 | NX12 | Provider budgets | Planned | technical-lead | Verify model routing, cost caps, spend reporting and approved data destinations |
 | NX13 | VPS console | Partial | frontend-engineer | Dashboard reachable and login-gated 2026-12-20; /health now reports deployed revision. Owner: redeploy with NX_REVISION build arg, verify /health commit, synthetic task, event stream in two windows, redeploy persistence and isolated restore (see CONTINUITY) |
