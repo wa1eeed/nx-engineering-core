@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Add bounded content assessment, line evidence and redacted workflow job import. Distinguish check success from approval.
 - Add six design roles, four routes, scoped CSS, path-only discovery and offline event viewer.
 - Catalog 45 design sources and add offline scope and reviewer filtering.
 - Document continuous engineering, autonomy boundaries, regulatory scoping, assurance evidence and the shared government integration role and workflow. No runtime changes.
