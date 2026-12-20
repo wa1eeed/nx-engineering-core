@@ -82,6 +82,7 @@ access and a running execution session. No model API key is needed.
 | `nx_work_progress` | write | task, claim_id, seq, note; renew the lease and record factual progress. |
 | `nx_work_finish` | write | task, claim_id, seq, state, evidence, optional learning object; advance after all stage peers finish. |
 | `nx_learning` | read | List private learning candidates for review and preparation of a scoped PR. |
+| `nx_learning_review` | write | Owner-directed decision: `id` or `all=true` plus status accepted-for-pr/dismissed. Approval only permits preparing a reviewed central PR; nothing auto-applies. |
 
 The new write tools require POST, not the legacy GET compatibility route.
 Read-only tokens are denied writes and write tools are omitted from discovery.

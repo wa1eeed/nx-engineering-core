@@ -579,12 +579,31 @@ def learn(db,row,proposal):
                 stamp=int(time.time()*1000))
     if row.get('acceptance_brief'):
         item.update(acceptance.learning_details(proposal))
+    learning_plain(item)
     db.execute('INSERT INTO learning VALUES(?,?)',(item['id'],json.dumps(item)))
     return item
 
 
+def learning_plain(item):
+    # D69: every proposal must be owner-readable and approvable. Legacy items
+    # recorded before plain fields existed are backfilled only from their own
+    # summary/source/scope, never invented beyond that record.
+    summary=(item.get('summary') or item.get('title') or '').strip()
+    scope={'global':'كل مشاريع NX','sector':'مشاريع القطاع نفسه','project':'هذا المشروع فقط','experimental':'تجريبي حتى يثبت'}.get(item.get('scope'),item.get('scope') or 'حسب نطاق المقترح')
+    defaults=dict(
+        owner_summary=summary,
+        why='لأن العمل الفعلي أظهر هذه الحاجة: '+summary,
+        where=f"يطبق على {scope} ({item.get('project','')}) بعد مراجعة تغيير مركزي.",
+        acceptance_effect='الاعتماد يسمح فقط بإعداد PR مركزي للمراجعة؛ لا يطبق تلقائياً على أي مشروع ولا ينشر شيئاً.',
+        evidence='المصدر المسجل للمقترح: '+(item.get('source') or 'غير موثق'))
+    for key,value in defaults.items():
+        if not (isinstance(item.get(key),str) and item[key].strip()):
+            item[key]=value[:700]
+    return item
+
+
 def learning_items(db):
-    return [json.loads(r[0]) for r in db.execute('SELECT body FROM learning ORDER BY rowid DESC')]
+    return [learning_plain(json.loads(r[0])) for r in db.execute('SELECT body FROM learning ORDER BY rowid DESC')]
 
 
 def review_learning(data):
@@ -592,16 +611,29 @@ def review_learning(data):
     valid(status in ('accepted-for-pr','dismissed'))
     with closing(connect()) as db, db:
         db.execute('BEGIN IMMEDIATE')
-        old=db.execute('SELECT body FROM learning WHERE id=?',(field(data,'id'),)).fetchone()
-        valid(old)
-        item=json.loads(old[0])
-        valid(item['status']=='proposed')
-        if status=='accepted-for-pr':
+        if data.get('all') is True:
+            rows=db.execute('SELECT body FROM learning ORDER BY rowid').fetchall()
+            decided=[]
+            for (body,) in rows:
+                item=learning_plain(json.loads(body))
+                if item['status']!='proposed':
+                    continue
+                acceptance.learning_details(item)
+                item.update(status=status,reviewed_at=int(time.time()*1000))
+                db.execute('UPDATE learning SET body=? WHERE id=?',(json.dumps(item),item['id']))
+                decided.append(item['id'])
+            result=dict(status=status,count=len(decided),ids=decided)
+        else:
+            old=db.execute('SELECT body FROM learning WHERE id=?',(field(data,'id'),)).fetchone()
+            valid(old)
+            item=learning_plain(json.loads(old[0]))
+            valid(item['status']=='proposed')
             acceptance.learning_details(item)
-        item.update(status=status,reviewed_at=int(time.time()*1000))
-        db.execute('UPDATE learning SET body=? WHERE id=?',(json.dumps(item),item['id']))
+            item.update(status=status,reviewed_at=int(time.time()*1000))
+            db.execute('UPDATE learning SET body=? WHERE id=?',(json.dumps(item),item['id']))
+            result=item
     notify()
-    return item
+    return result
 
 
 def update_work(actor,data,finish=False):
@@ -956,8 +988,9 @@ class Handler(BaseHTTPRequestHandler):
           dict(name='nx_work_finish',description='Submit evidence or block the claimed task; automatically opens next stage when all peers finish. Documentation engineer must provide learning assessment. Design work with design_policy requires design_review. New managed tasks with acceptance_brief require a structured acceptance report; no unobserved or deployed success claims.',inputSchema=dict(type='object',required=['task','claim_id','seq','evidence','state'],properties=dict(task=dict(type='string'),claim_id=dict(type='string'),seq=dict(type='integer'),evidence=dict(type='string'),state=dict(type='string',enum=['done','blocked']),design_review=DESIGN_REVIEW_SCHEMA,acceptance=acceptance.ACCEPTANCE_SCHEMA,project_context=context.SCHEMA,learning=dict(type='object',properties=dict(kind=dict(type='string'),scope=dict(type='string'),title=dict(type='string'),summary=dict(type='string'),source=dict(type='string'),owner_summary=dict(type='string'),why=dict(type='string'),where=dict(type='string'),acceptance_effect=dict(type='string'),evidence=dict(type='string')))))),
           dict(name='nx_expert_guide_proposals',description='Read owner-accepted expert instruction proposals for a reviewed central repository PR; never activates draft instructions',inputSchema=dict(type='object',properties={})),
           dict(name='nx_learning',description='Read private learning candidates and owner review state.',inputSchema=dict(type='object',properties={})),
+          dict(name='nx_learning_review',description='Owner-directed learning decision: approve (accepted-for-pr) or dismiss one proposal by id, or all proposed with all=true. Approval only permits preparing a reviewed central PR; nothing auto-applies.',inputSchema=dict(type='object',required=['status'],properties=dict(id=dict(type='string'),all=dict(type='boolean'),status=dict(type='string',enum=['accepted-for-pr','dismissed'])))),
         ]
-        writes={'nx_orchestrate','nx_task_create','nx_task_transition','nx_project_link','nx_service_request','nx_work_claim','nx_work_progress','nx_work_finish','nx_expert_guide_proposals'}
+        writes={'nx_orchestrate','nx_task_create','nx_task_transition','nx_project_link','nx_service_request','nx_work_claim','nx_work_progress','nx_work_finish','nx_expert_guide_proposals','nx_learning_review'}
         if 'write' not in scopes:
             tools=[tool for tool in tools if tool['name'] not in writes]
         try:
@@ -969,7 +1002,7 @@ class Handler(BaseHTTPRequestHandler):
                 name=params.get('name'); args=params.get('arguments') or {}
                 if name in writes and 'write' not in scopes:
                     raise PermissionError('provider token is read-only')
-                if name in {'nx_service_request','nx_work_claim','nx_work_progress','nx_work_finish'} and self.command!='POST':
+                if name in {'nx_service_request','nx_work_claim','nx_work_progress','nx_work_finish','nx_learning_review'} and self.command!='POST':
                     raise PermissionError('Use POST for managed work mutations')
                 if name=='nx_status':
                     result=dict(config=config(),experts=experts())
@@ -987,6 +1020,8 @@ class Handler(BaseHTTPRequestHandler):
                     with closing(connect()) as db: result=dict(items=guides.items(db,accepted_only=True))
                 elif name=='nx_learning':
                     with closing(connect()) as db: result=dict(items=learning_items(db))
+                elif name=='nx_learning_review':
+                    result=review_learning(args)
                 elif name=='nx_project_link':
                     result=save_project(dict(id=args.get('id'),profile=args.get('profile'),repo=args.get('repo','')))
                 elif name=='nx_orchestrate':
