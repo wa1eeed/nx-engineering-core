@@ -73,8 +73,24 @@ with sync_playwright() as playwright:
     page.set_viewport_size({'width':390,'height':844})
     assert not page.evaluate('document.documentElement.scrollWidth > innerWidth')
     assert not errors,errors
-    done=mcp('nx_work_finish',dict(args,seq=updated['seq'],state='done',evidence='Synthetic test only'))
+    finish=dict(args,seq=updated['seq'],state='done',evidence='Synthetic test only')
+    if task.get('design_policy'):
+        candidates=task['design_policy']['candidates']
+        finish['design_review']=dict(selection_reason='Fixture only',project_evidence='Fixture',considered=[dict(source=candidates[0]['name'],decision='not-applicable',reason='Fixture')] if candidates else [])
+    done=mcp('nx_work_finish',finish)
     assert done['state']=='done'
     page.locator('.office-seat.working').wait_for(state='detached')
+    # If product management was claimed first, complete the design peer as well.
+    if not task.get('design_policy'):
+        task=mcp('nx_work_claim',{'project':'fixture-core'})['task']
+        assert task.get('design_policy')
+        candidates=task['design_policy']['candidates']
+        mcp('nx_work_finish',dict(task=task['task'],claim_id=task['claim_id'],seq=task['seq'],state='done',evidence='Synthetic test only',
+            design_review=dict(selection_reason='Fixture only',project_evidence='Fixture',
+            considered=[dict(source=candidates[0]['name'],decision='not-applicable',reason='Fixture')] if candidates else [])))
+    page.set_viewport_size({'width':1440,'height':1000})
+    page.locator('.track-stage button').filter(has_text='المدير الإبداعي').click()
+    page.locator('.design-evidence').get_by_text('Fixture only',exact=True).wait_for()
+    assert not errors,errors
     browser.close()
     print('Browser: routing, 21 desks, dual-window SSE, progress, executor identity, local font, expansion, mobile and completion passed')

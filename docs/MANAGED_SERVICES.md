@@ -49,3 +49,54 @@ The configured adapter reads a single full claim packet as JSON on stdin, reads 
 Independent session reviewers used NX design/interaction, systems/MCP and QA role instructions. Their findings were applied: a connected floor plan with distinct room colors and workstations, collapsed composer after submit, real activity and stage transition motion, keyboard dialog focus, expired-claim uncertainty, accurate registered-versus-executing provider status, repo alias locks, project-remap blocking, token revocation blocking, idempotency mismatch rejection, and redacted request-query logs. The rules classifier is intentionally deterministic; multi-domain negative wording goes to triage and may still require owner clarification. It is not a semantic language model. Browser tests used isolated fixture DBs; desktop/mobile, 21 seats, two tabs synchronized over SSE, progress, font loading, and completion were observed. An independent synthetic documentation workflow and eight-actor lease race passed. This is not proof of live model execution or product change review.
 
 **Deployment gate:** preserve the existing SQLite volume and env; run the staging/container checks, perform a live console review after deployment and a limited owner-approved real-provider task. Do not assume a registered token is online.
+
+## Intelligent Design Resource Selection (owner-approved)
+
+The owner specifies the desired outcome, not a library list. Every newly
+created managed assignment for a design role or frontend engineer receives
+an immutable `design_policy` snapshot with the relevant scopes, catalog
+candidates, status, license hint, guidance and required report. Office and
+enterprise work includes operational React patterns (including AffectUI);
+mobile work prioritizes mobile-compatible references rather than automatically
+adopting web-only components. The external execution client evaluates the
+shortlist and existing product design system. It is not a semantic model
+inside Core and no external dependency is installed by the selector.
+
+Before `nx_work_finish(state=done)`, return the following additional
+`design_review` field (example is illustrative):
+
+```json
+{
+  "selection_reason": "Preserve the existing design system; use agent-specific activity patterns only.",
+  "project_evidence": "Path to design decision, rendered review or feature-branch patch",
+  "considered": [
+    {
+      "source": "flohoeller/affectui",
+      "decision": "reference",
+      "reason": "Evaluate the tool-call card pattern without importing a paid component"
+    }
+  ]
+}
+```
+
+Allowed decisions are `reference`, `not-applicable`, `deferred` and
+`applied`. The last means actual source component adoption and requires
+`component`, `revision`, `license` and `implementation_evidence`.
+Reference-only and held sources cannot be marked applied; held sources are
+excluded from the shortlist. A valid report may choose existing project
+components with reasons and no imported code. The server rejects missing,
+unknown, duplicate, unscoped or malformed evidence for gated done results.
+A blocked task remains reportable even when the design review is incomplete.
+Prior reports pass to later experts; the task detail displays the choices
+and evidence. Design reviewer must independently evaluate the actual rendered
+work and challenge unsupported adoption claims. Server validation confirms
+the report shape, not the truth of its claims or license legality.
+
+Newly created managed work uses this contract; pre-existing tasks keep
+their original contract. A direct Claude Code, Muse, Codex or other provider
+session must read current Core standards/skills (or an approved synced
+release) and record equivalent decisions in the project's docs/PR. Existing
+project snapshots are never silently rewritten. AffectUI is also assigned
+to the motion, design-system and design-review roles; only the license-verified
+free source components are eligible for consideration, not unapproved Pro
+assets. No provider-specific API subscription is required or enabled.

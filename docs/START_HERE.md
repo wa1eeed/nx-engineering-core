@@ -58,3 +58,10 @@ manual-only descriptions. Provider sessions still run externally. Every
 completed service includes continuous learning assessment and private
 proposals; promote only through reviewed versioned Git changes. Remain
 within D53 MCP-only execution and the target-specific repository scope.
+
+## Design source selection
+Automatically evaluate relevant design sources for every design task using
+the [managed service selection contract](MANAGED_SERVICES.md)
+and the design-system standard. The owner supplies the outcome, not the
+library list. Use the private task report or equivalent project decision
+record; no automatic dependency installs or project changes are implied.

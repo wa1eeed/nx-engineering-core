@@ -9,6 +9,14 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import nx_office as app
 from nx_service import classify
 
+def design_report(row):
+    policy=row.get('design_policy')
+    if not policy:
+        return {}
+    return {'design_review':dict(selection_reason='Fixture reuses existing design',project_evidence='Fixture only',
+        considered=[dict(source=policy['candidates'][0]['name'],decision='not-applicable',
+                         reason='No external source required in fixture')] if policy['candidates'] else [])}
+
 
 class ManagedServiceTests(unittest.TestCase):
     def setUp(self):
@@ -62,13 +70,13 @@ class ManagedServiceTests(unittest.TestCase):
         self.assertEqual(app.health()['ok'],True)
         self.assertEqual(app.claim_work(self.a,{})['task']['state'],'running')
         self.assertRaises(ValueError,app.update_work,self.a,args)
-        finish=dict(task=t['task'],claim_id=t['claim_id'],seq=progress['seq'],evidence='Fixture test: no source edits',state='done')
+        finish=dict(task=t['task'],claim_id=t['claim_id'],seq=progress['seq'],evidence='Fixture test: no source edits',state='done',**design_report(t))
         self.assertEqual(app.update_work(self.a,finish,True)['state'],'done')
         self.assertEqual(app.update_work(self.a,finish,True)['state'],'done')
         self.assertRaises(ValueError,app.update_work,self.a,dict(finish,evidence='conflicting evidence'),True)
         next_=app.claim_work(self.b,{})['task']
         self.assertEqual(next_['stage'],0)
-        app.update_work(self.b,dict(task=next_['task'],claim_id=next_['claim_id'],seq=next_['seq'],evidence='Fixture review complete',state='done'),True)
+        app.update_work(self.b,dict(task=next_['task'],claim_id=next_['claim_id'],seq=next_['seq'],evidence='Fixture review complete',state='done',**design_report(next_)),True)
         nxt=app.claim_work(self.a,{})
         self.assertEqual(nxt['task']['stage'],1)
         self.assertEqual(len(nxt['previous_results']),2)
@@ -127,6 +135,33 @@ class ManagedServiceTests(unittest.TestCase):
     def test_ambiguous_classification(self):
         self.assertEqual(classify('integrate two services')['flow'],'engineering')
         self.assertEqual(classify('لا تنشر التغيير، أصلح خلل الواجهة')['flow'],'triage')
+
+    def test_design_evidence_gate_and_handoff(self):
+        r=app.write(dict(self.request,title='تصميم المكتب الافتراضي',note='',idempotency_key='fixture-office'))
+        # Stage zero has product and creative director. Every gated row requires report.
+        reports=0
+        while True:
+            packet=app.claim_work(self.a,{'pipeline':r['pipeline']})
+            task=packet.get('task')
+            if task is None:
+                break
+            args=dict(task=task['task'],claim_id=task['claim_id'],seq=task['seq'],state='done',evidence='Synthetic fixture only')
+            if task.get('design_policy'):
+                self.assertTrue(packet['design_policy']['required'])
+                self.assertRaisesRegex(ValueError,'design_review',app.update_work,self.a,args,True)
+                invalid=dict(selection_reason='Fixture',project_evidence='Fixture',considered=[dict(source='not in registry',decision='reference',reason='No')])
+                self.assertRaisesRegex(ValueError,'design_review',app.update_work,self.a,dict(args,design_review=invalid),True)
+                args.update(design_report(task))
+                reports+=1
+            if task['expert']=='documentation-engineer':
+                args['learning']={'kind':'none','summary':'Fixture only'}
+                self.assertTrue(any(x.get('design_review') for x in packet['previous_results']))
+            done=app.update_work(self.a,args,True)
+            if task.get('design_policy'):
+                self.assertIn('design_review',done)
+        self.assertGreater(reports,5)
+        with app.connect() as db:
+            self.assertTrue(all(x['state']=='done' for x in app.latest_rows(db)))
 
 
 if __name__=='__main__':
