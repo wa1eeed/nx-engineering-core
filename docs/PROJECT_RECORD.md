@@ -215,3 +215,7 @@ Owner: apply first on our console; use registered sources especially flohoeller/
 ## D59 — 2026-12-20
 
 Owner emphasis: the three repos must actually be applied, not only referenced. Inspected W17ant/Claude-Office (MIT), ajsahni/agents-office (PolyForm Noncommercial + Sahni.ai terms — patterns only, no code copied), flohoeller/affectui (MIT). Applied in console office screen as original NX implementation: Claude-Office whiteboard task columns (ready/running/done), needs-you blocked banner, per-executor session pills, click-to-inspect seats; agents-office department pods/rooms with task-status panel and LIVE strip; AffectUI one-line tool-call activity cards and thinking/working pill with reduced-motion respect. Presence/activity remain journal-derived; no simulated work, no Pro assets.
+
+## D60 — 2026-12-20
+
+Owner additions: apply design/monitoring also to مكتبة الوسائط / media-office profile, and redesign overview cards «آخر العملاء المحتملين» and «آخر الصفحات». Added overview cards in Admin Hub composition with AffectUI tool-call rows: latest leads derived only from journal service requests (honest empty state + next action, no invented leads), latest pages from linked projects/repos with task counts, and a media-office card covering the registered media-office profile (media + internal-operations) with journal tasks or honest empty state and linking next action. Monitoring/AffectUI patterns cover media-office like every project.
