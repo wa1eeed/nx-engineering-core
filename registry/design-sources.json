@@ -210,7 +210,7 @@
     "status": "adapted",
     "scope": "office",
     "licenseHint": "MIT",
-    "guidance": "Use pinned free MIT Thinking Loader (Clean) in the NX office for active MCP claims only; exact revision and source are recorded in console/app/vendor/affectui/PROVENANCE.md. Evaluate Tool Call Card and Decision Inbox for confirmed events and server-authoritative approvals. Pro items are not included; preserve actual activity, local tokens and reduced motion."
+    "guidance": "Actual free MIT components vendored D70 @e38ca818 (button/card/badge/avatar/decision-inbox/tool-call-card/text-field/empty-state/progress-tracker/segmented-control/separator/thinking-loader/number-ticker) in console/app/vendor/affectui with LICENSE/PROVENANCE. No Pro; journal-derived activity only; reduced motion."
   },
   {
     "name": "remotion-dev/skills",
@@ -445,13 +445,18 @@
     "name": "affectui.com",
     "url": "https://affectui.com",
     "roles": [
-      "ui-ux-designer",
-      "enterprise-ux"
+      "creative-director",
+      "design-reviewer",
+      "design-system-engineer",
+      "enterprise-ux",
+      "frontend-engineer",
+      "motion-designer",
+      "ui-ux-designer"
     ],
     "status": "reference",
     "scope": "office",
     "licenseHint": "check terms",
-    "guidance": "Match the AffectUI repository entry. Check commercial rights for each example."
+    "guidance": "150+ React components catalog (owner-added D70). Free MIT items via flohoeller/affectui repo are the vendoring source with provenance; Pro items never used without license. Priority agent-UI source. Free/license-clear use only; any paid-license item is excluded and deleted from consideration (owner D70)."
   },
   {
     "name": "60fps.design",
@@ -624,5 +629,87 @@
     "scope": "office",
     "licenseHint": "check repository license before reuse",
     "guidance": "Study spatial team presence, task activity and blocked decision queues. Adapt interaction patterns without coupling to a specific provider or copying unverified artwork. Distinguish connected feed, registered connector and active executor."
+  },
+  {
+    "name": "navbar.gallery",
+    "url": "https://navbar.gallery",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer",
+      "creative-director",
+      "landing-designer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check terms per item",
+    "guidance": "Navigation patterns gallery (owner-added D70). Reference for navbar/sidebar structure only; verify rights per item before copying any code/design; NX identity and RTL govern. Free/license-clear use only; any paid-license item is excluded and deleted from consideration (owner D70)."
+  },
+  {
+    "name": "styles.refero.design",
+    "url": "https://styles.refero.design",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer",
+      "creative-director"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check terms per design",
+    "guidance": "2000+ designs with DESIGN.md (owner-added D70). Reference for design-system tokens/layout direction; do not copy third-party brand identity; verify rights before reuse. Free/license-clear use only; any paid-license item is excluded and deleted from consideration (owner D70)."
+  },
+  {
+    "name": "cta.gallery",
+    "url": "https://cta.gallery",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer",
+      "creative-director",
+      "landing-designer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check terms per item",
+    "guidance": "CTA/button patterns gallery (owner-added D70). Reference for call-to-action hierarchy; actual buttons from licensed component sources (AffectUI) with WCAG AA. Free/license-clear use only; any paid-license item is excluded and deleted from consideration (owner D70)."
+  },
+  {
+    "name": "landingfolio.com",
+    "url": "https://landingfolio.com",
+    "roles": [
+      "landing-designer",
+      "ui-ux-designer",
+      "creative-director",
+      "frontend-engineer",
+      "motion-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check terms per item",
+    "guidance": "Landing page inspiration (owner-added D70). Reference only; no copying third-party pages/assets; NX identity, Arabic RTL, measurable conversion structure. Free/license-clear use only; any paid-license item is excluded and deleted from consideration (owner D70)."
+  },
+  {
+    "name": "reactbits.dev",
+    "url": "https://reactbits.dev",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer",
+      "creative-director",
+      "motion-designer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "check license per component (free components)",
+    "guidance": "200+ free React components (owner-added D70). Pilot: verify license/revision per component before vendoring, record provenance, no paid/held assets, reduced-motion. Free/license-clear use only; any paid-license item is excluded and deleted from consideration (owner D70)."
   }
 ]
