@@ -530,31 +530,6 @@ article[role=dialog]{border-radius:22px;box-shadow:var(--nx-shadow-lg)}
 @media(prefers-reduced-motion:reduce){.expert-page,.toast,.expert-task{animation:none;transition:none}}
 
 
-/* D68 bold redesign, ALL pages, registered sources only:
-   AffectUI activity/status surfaces + tool-call cards + thinking pill;
-   Claude-Office whiteboard/needs-you/session pills/rooms-desks;
-   agents-office department pods + LIVE strip patterns only.
-   Solid numerals (no gradient text), glass pods, sticky table heads. */
-body{background:radial-gradient(900px 480px at 85% -10%,rgba(44,116,179,.18),transparent 60%),radial-gradient(700px 420px at 0% 110%,rgba(20,66,114,.14),transparent 60%),var(--nx-canvas)}
-main.page>header{border-radius:24px;box-shadow:0 22px 48px -20px rgba(11,37,69,.5)}
-.command-band{border-radius:24px}
-.command-metrics button{border-radius:18px;backdrop-filter:blur(6px)}
-.stats strong,.kpi-v{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--nx-navy)}
-.stats button,.kpi,.actions button,.profile,.projectcard{border-radius:20px}
-.profile,.projectcard{border-top:4px solid var(--nx-hi)}
-.whiteboard-col{background:#F4F8FC;border:1px solid var(--nx-line);border-radius:18px;padding:.9rem}
-.whiteboard-card{border-radius:16px}
-.toolcall-card{border-radius:16px;border-inline-start:5px solid var(--nx-hi)}
-.needs-you{border-inline-start:6px solid #E6A817}
-.tablewrap{border:1px solid var(--nx-line);background:#fff}
-.table thead th{position:sticky;top:0;z-index:1}
-input,textarea,select{box-shadow:inset 0 1px 3px rgba(11,37,69,.07)}
-input:hover,textarea:hover,select:hover{border-color:#9DBBDC}
-.stage{border-radius:16px}
-.office-room{border-radius:18px}
-.page-settings section,.page-tasks .stats button,.page-roadmap .stats button,.page-knowledge .stats button,.page-projects .stats button,.page-experts .stats button{border-top:4px solid var(--nx-hi)}
-@media(prefers-reduced-motion:reduce){.stats button,.kpi,.actions button,.profile,.projectcard,.whiteboard-card,.toolcall-card{transition:none;transform:none}}
-
 /* D67 consolidated design system: single authoritative layer.
    Root-cause fixes: no !important, no generic section override of dark
    surfaces, explicit foreground on every button variant, modal never
@@ -633,37 +608,73 @@ button{min-height:44px;border-radius:12px;font-weight:700}
 button:focus-visible,a:focus-visible{outline:3px solid rgba(44,116,179,.55);outline-offset:2px}
 .table th:first-child{border-start-start-radius:14px}.table th:last-child{border-start-end-radius:14px}
 .table td{font-variant-numeric:tabular-nums}
-/* D69 AffectUI match (flohoeller/affectui, free MIT): calm white surfaces,
-   hairline borders + soft shadows, Decision Inbox two quick answers,
-   Tool Call Card one-line rows, Thinking Loader pill, staggered reveals.
-   NX identity (navy/blue/Tajawal) dominant; no held-source elements. */
-.decision-inbox{background:#fff;color:var(--nx-ink)}
+
+/* D71 qualitative leap — best registered sources/skills chosen by team:
+   AffectUI actual components (DecisionInbox/ToolCallCard/ThinkingLoader),
+   Claude-Office whiteboard/needs-you/session pills, agents-office pods/LIVE patterns only, transitions.dev free-core motion, motion-primitives/beUI
+   animated surfaces, UI UX Pro Max + Taste Skill + Impeccable critique,
+   Vercel guidelines, Emil motion craft. D68 bold redesign, ALL pages, registered sources only. NX navy/blue/Tajawal identity dominant.
+   Command-center shell: navy gradient header + dark command band with
+   glass metrics on EVERY page, floating bento cards, staggered reveals. */
+body{background:radial-gradient(1100px 560px at 88% -12%,rgba(44,116,179,.22),transparent 62%),radial-gradient(800px 480px at -5% 108%,rgba(20,66,114,.16),transparent 60%),#EDF1F7;color:#0A1A2F}
+aside{background:linear-gradient(180deg,#081A33,#0B2545 55%,#0E2B50);box-shadow:-18px 0 44px -22px rgba(11,37,69,.55)}
+nav button{border-radius:14px;font-weight:700;color:#DCE9FA}
+nav button.sel{background:linear-gradient(120deg,#205295,#2C74B3);color:#fff;box-shadow:0 10px 24px -10px rgba(44,116,179,.8)}
+nav button:hover{background:rgba(255,255,255,.1);color:#fff}
+main.page>header{background:linear-gradient(120deg,#0B2545,#144272 58%,#205295);color:#fff;border:0;border-radius:26px;padding:1.7rem 1.9rem;box-shadow:0 28px 56px -24px rgba(11,37,69,.65);animation:decisionIn .5s cubic-bezier(.22,1,.36,1) both}
+main.page>header h1{color:#fff;font-size:2.15rem;font-weight:900;letter-spacing:-.01em}
+main.page>header p,main.page>header small{color:#DCE9FA}
+main.page>header .pretitle{color:#9FC3EA;font-weight:800}
+main.page>header .cmdk,main.page>header select,main.page>header .tools button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(8px)}
+main.page>header .tools button:hover{background:rgba(255,255,255,.24);color:#fff}
+main.page>header .tools .primary{background:#fff;color:#144272;border-color:#fff}
+.command-band{background:linear-gradient(120deg,#0E2B50,#144272);color:#fff;border:0;border-radius:26px;box-shadow:0 24px 50px -24px rgba(11,37,69,.6);animation:decisionIn .55s .05s cubic-bezier(.22,1,.36,1) both}
+.command-band b,.command-band strong{color:#fff}
+.command-band span{color:#DCE9FA}
+.command-band small{color:#9FC3EA}
+.command-metrics button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:18px;backdrop-filter:blur(8px);transition:transform .22s,background .22s}
+.command-metrics button:hover{background:rgba(255,255,255,.2);color:#fff;transform:translateY(-3px)}
+.command-metrics small{color:#DCE9FA}
+.command-metrics strong{font-size:2.1rem}
+main.page>section,main.page .split>section{border-radius:22px;border:1px solid #DCE5F0;box-shadow:0 2px 4px rgba(11,37,69,.05),0 18px 40px -18px rgba(11,37,69,.22);animation:decisionIn .5s cubic-bezier(.22,1,.36,1) both}
+.stats button,.kpi,.actions button,.profile,.projectcard{border-radius:20px;border-top:4px solid #2C74B3;transition:transform .22s,box-shadow .22s}
+.stats button:hover,.kpi:hover,.actions button:hover,.profile:hover,.projectcard:hover{transform:translateY(-4px);box-shadow:0 22px 42px -18px rgba(11,37,69,.35)}
+.stats strong,.kpi-v{color:#0B2545;font-size:2.2rem;font-weight:900}
+.hero,.expert-hero{border-radius:26px;box-shadow:0 28px 56px -24px rgba(11,37,69,.65)}
+.whiteboard-col{background:#F4F8FC;border:1px solid #D8E1EC;border-radius:18px;padding:.9rem}
+.whiteboard-card{border-radius:16px}
+.toolcall-card{display:flex;align-items:center;gap:.7rem;width:100%;text-align:right;background:#fff;color:#0A1A2F;border:1px solid #D8E1EC;border-inline-start:5px solid #2C74B3;border-radius:16px;padding:.7rem .95rem;margin:.45rem 0;box-shadow:0 1px 2px rgba(11,37,69,.05);transition:transform .2s,box-shadow .2s}
+.toolcall-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(11,37,69,.12);color:#0A1A2F}
+.toolcall-dot{width:9px;height:9px;border-radius:50%;background:#2C74B3;flex:none}
+.toolcall-card time{margin-inline-start:auto;color:#52657A;font-size:.82rem;white-space:nowrap}
+.session-pill{background:#E8EEF6;color:#0B2545;border-radius:999px;padding:.15rem .65rem;font-size:.8rem;font-weight:700;white-space:nowrap}
+.needs-you{border-inline-start:6px solid #E6A817}
+.decision-inbox{background:#fff;color:#0A1A2F}
 .inbox-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
-.inbox-head p{color:var(--nx-muted);max-width:62ch;line-height:1.8}
-.decision-card{background:#fff;color:var(--nx-ink);border:1px solid var(--nx-line);border-radius:18px;box-shadow:0 1px 2px rgba(11,37,69,.05),0 10px 28px rgba(11,37,69,.07);padding:1.15rem 1.25rem;margin:.9rem 0;animation:decisionIn .45s cubic-bezier(.22,1,.36,1) both}
-@keyframes decisionIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.inbox-head p{color:#52657A;max-width:62ch;line-height:1.8}
+.decision-card{background:#fff;color:#0A1A2F;border:1px solid #D8E1EC;border-radius:20px;box-shadow:0 2px 4px rgba(11,37,69,.05),0 16px 36px -16px rgba(11,37,69,.22);padding:1.2rem 1.3rem;margin:.9rem 0;animation:decisionIn .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes decisionIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .decision-card header{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin:0 0 .35rem}
-.decision-card header b{color:var(--nx-navy);font-size:1.08rem}
-.decision-card>small{color:var(--nx-muted)}
+.decision-card header b{color:#0B2545;font-size:1.1rem}
+.decision-card>small{color:#52657A}
 .decision-card .learning-brief{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.7rem;margin:.9rem 0}
-.decision-card .learning-brief>div{background:#F7FAFD;border:1px solid var(--nx-line);border-radius:13px;padding:.7rem .85rem}
-.decision-card .learning-brief b{color:var(--nx-brand);font-size:.82rem}
-.decision-card .learning-brief p{color:var(--nx-ink);margin:.3rem 0 0;line-height:1.75;font-size:.93rem;overflow-wrap:anywhere}
+.decision-card .learning-brief>div{background:#F4F8FC;border:1px solid #D8E1EC;border-radius:14px;padding:.7rem .85rem}
+.decision-card .learning-brief b{color:#144272;font-size:.82rem}
+.decision-card .learning-brief p{color:#0A1A2F;margin:.3rem 0 0;line-height:1.75;font-size:.93rem;overflow-wrap:anywhere}
 .decision-actions{display:flex;gap:.6rem;flex-wrap:wrap}
-.decision-actions .primary,.inbox-head .primary{background:var(--nx-brand);color:#fff;border:1px solid var(--nx-brand);padding:.6rem 1.3rem}
-.decision-actions .primary:hover,.inbox-head .primary:hover{background:var(--nx-navy);color:#fff}
+.decision-actions .primary,.inbox-head .primary{background:#144272;color:#fff;border:1px solid #144272;padding:.6rem 1.3rem}
+.decision-actions .primary:hover,.inbox-head .primary:hover{background:#0B2545;color:#fff}
 .danger-ghost{background:#fff;color:#B42318;border:1px solid #F1B8B2;padding:.6rem 1.3rem}
 .danger-ghost:hover{background:#FDECEA;color:#8A2418}
-.inbox-empty{background:#F7FAFD;border:1px dashed var(--nx-line);border-radius:14px;padding:1rem;color:var(--nx-muted)}
-.learning-history{margin-top:1.1rem;border-top:1px solid var(--nx-line);padding-top:.8rem}
-.learning-history summary{cursor:pointer;font-weight:800;color:var(--nx-navy);min-height:44px;display:flex;align-items:center}
+.inbox-empty{background:#F4F8FC;border:1px dashed #D8E1EC;border-radius:14px;padding:1rem;color:#52657A}
+.learning-history{margin-top:1.1rem;border-top:1px solid #D8E1EC;padding-top:.8rem}
+.learning-history summary{cursor:pointer;font-weight:800;color:#0B2545;min-height:44px;display:flex;align-items:center}
 .learning-entry.decided{opacity:.82}
-/* AffectUI tool-call one-line rows + calm cards across pages */
-.toolcall-card{display:flex;align-items:center;gap:.7rem;width:100%;text-align:right;background:#fff;color:var(--nx-ink);border:1px solid var(--nx-line);border-radius:14px;padding:.65rem .9rem;margin:.45rem 0;box-shadow:0 1px 2px rgba(11,37,69,.05);transition:transform .2s,box-shadow .2s}
-.toolcall-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(11,37,69,.1);color:var(--nx-ink)}
-.toolcall-dot{width:9px;height:9px;border-radius:50%;background:var(--nx-hi);flex:none}
-.toolcall-card time{margin-inline-start:auto;color:var(--nx-muted);font-size:.82rem;white-space:nowrap}
-.session-pill{background:#E8EEF6;color:var(--nx-navy);border-radius:999px;padding:.15rem .65rem;font-size:.8rem;font-weight:700;white-space:nowrap}
-main.page>section{box-shadow:0 1px 2px rgba(11,37,69,.05),0 10px 28px rgba(11,37,69,.06)}
-@media(max-width:700px){.decision-actions button{flex:1}.decision-card .learning-brief{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.decision-card{animation:none}.toolcall-card:hover{transform:none}}
+.tablewrap{border:1px solid #D8E1EC;background:#fff;border-radius:16px}
+.table thead th{position:sticky;top:0;z-index:1;background:#0B2545;color:#fff}
+.stage{border-radius:16px}
+.office-room{border-radius:20px}
+input,textarea,select{box-shadow:inset 0 1px 3px rgba(11,37,69,.07)}
+input:hover,textarea:hover,select:hover{border-color:#9DBBDC}
+@media(max-width:700px){main.page>header{padding:1.2rem}main.page>header h1{font-size:1.6rem}.decision-actions button{flex:1}.decision-card .learning-brief{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){main.page>header,.command-band,main.page>section,.decision-card{animation:none}.command-metrics button:hover,.stats button:hover,.kpi:hover,.actions button:hover,.profile:hover,.projectcard:hover,.toolcall-card:hover{transform:none}}
