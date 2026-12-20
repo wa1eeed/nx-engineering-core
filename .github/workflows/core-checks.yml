@@ -17,3 +17,14 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
       - run: node tests/events.cjs
       - run: python3 scripts/nx_rehearse.py
+      - name: Build and exercise the Coolify container
+        run: |
+          set -eu
+          docker build -t nx-office-ci .
+          export NX_EMAIL=fixture@example.invalid NX_ORIGIN=http://localhost:8080
+          export NX_PASSWORD="$(python3 -c 'import secrets;print(secrets.token_urlsafe(30))')"
+          docker run --detach --name office -p 127.0.0.1:8080:8080 -e NX_EMAIL -e NX_PASSWORD -e NX_ORIGIN -v nx-test:/data nx-office-ci
+          trap 'docker logs office; docker rm -f office' EXIT
+          python3 tests/office_smoke.py
+          docker restart office
+          docker exec office python -c "import sqlite3; assert sqlite3.connect('/data/office.sqlite').execute('SELECT count(*) FROM journal').fetchone()[0]>=6"

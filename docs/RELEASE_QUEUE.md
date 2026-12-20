@@ -16,7 +16,7 @@ Each row is an independently verifiable handoff. Status reflects evidence on 202
 | NX10 | Authenticated dispatch | Planned | cybersecurity-engineer | Enforce issuer, tenant, role, expiration, revocation and idempotent return checks |
 | NX11 | Worker runtime | Planned | backend-engineer | Run a bounded sandbox worker, verify denial, cancellation, timeout and retry limits |
 | NX12 | Provider budgets | Planned | technical-lead | Verify model routing, cost caps, spend reporting and approved data destinations |
-| NX13 | Cloud console | Partial | frontend-engineer | Verify owner login, task updates, history, cross-device persistence and tenant separation on staging |
+| NX13 | VPS console | Partial | frontend-engineer | Verify Coolify login, event stream, redeploy persistence and recovery on staging |
 | NX14 | Administration | Planned | product-manager | Exercise reviewed expert, skill and resource edit PRs with scoped rollout and rollback |
 | NX15 | Virtual office | Partial | motion-designer | Connect live authenticated events, stale indicators, reduced motion and accessible event list |
 | NX16 | Expert evaluations | Planned | design-reviewer | Benchmark blind tasks, first-pass acceptance, regressions, rework and evidence coverage |

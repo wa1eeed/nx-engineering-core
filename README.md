@@ -1,4 +1,6 @@
 # NX Engineering Core
+[Deploy NX Office on Coolify](docs/COOLIFY.md) · Current target is an owner-controlled VPS.
+
 
 [25-item release queue](docs/RELEASE_QUEUE.md) | [Private console source handoff](console/README.md)
 

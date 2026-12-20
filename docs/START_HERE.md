@@ -47,3 +47,5 @@ Read AGENTS.md and docs/START_HERE.md from the current checkout. Inspect the dec
 ## Current console handoff
 
 Start with [release work](RELEASE_QUEUE.md), [console source](../console/README.md) and [continuity log](CONTINUITY.md). Verify authenticated synthetic task persistence across devices before relying on cloud records. Review current PRs and keep the security pilot private.
+
+Latest hosting decision D23 supersedes the earlier hosted console target. Read [the VPS runbook](COOLIFY.md) before any deployment. Keep credentials outside source and verify the deployed revision.

@@ -19,3 +19,7 @@ The [queue protocol](QUEUE.md) now includes a blank return form and scope valida
 ## 2026-12-20 — Private console pilot
 
 Read [the 25-item queue](RELEASE_QUEUE.md) and [console handoff](../console/README.md). The private source revision, rebuild instructions, access boundary, verification and missing checks are recorded there. A successful deploy does not verify signed-in task persistence. Start with NX13, then NX09 and NX10. Keep the independent private security review open. No public repository contains operator records.
+
+## Self-hosted transition — 2026-12-20
+
+Follow [Coolify](COOLIFY.md). The root Dockerfile uses console/app/page.tsx and scripts/nx_office.py. Older D1 server code is excluded. Verify the CI image check and actual VPS login, volume, origin, event stream and recovery with synthetic data. The prior hosted demo is independent. Migration and retirement require separate confirmation. The review CLI and web journal remain separate. Next integrate authenticated worker packets, budgets, repository synchronization and isolated PR execution.

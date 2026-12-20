@@ -1,0 +1,357 @@
+"""Single-owner VPS pilot. Run behind a TLS reverse proxy in one replica."""
+import secrets
+from http.cookies import SimpleCookie
+from urllib.parse import parse_qs
+import hmac
+import json
+import os
+import queue
+import re
+import sqlite3
+import threading
+import time
+import uuid
+from contextlib import closing
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.request import Request, build_opener
+
+from nx_assess import scan
+from nx_checks import NoRedirect
+from nx_console import catalog
+from nx_team import plan
+
+ROOT = Path(__file__).resolve().parents[1]
+DB = os.environ.get('NX_DB', '/data/office.sqlite')
+STATIC = ROOT/'console/vps/public'
+ROLES = {r['id']:r for r in catalog()['roles']}
+PROFILES = json.loads((ROOT/'registry/profiles.json').read_text())['profiles']
+FLOWS = catalog()['flows']
+PROJECTS = json.loads(os.getenv('NX_PROJECTS', '{}'))
+PROVIDERS = json.loads(os.getenv('NX_PROVIDERS', '{}'))
+CHANGES = threading.Condition()
+WORK = queue.Queue()
+SESSIONS = {}
+FAILURES = []
+LOCK = threading.Lock()
+
+
+def token_for(headers):
+    cookie = SimpleCookie()
+    cookie.load(headers.get('Cookie', ''))
+    return cookie['nx_session'].value if 'nx_session' in cookie else ''
+
+
+def signed_in(headers):
+    with LOCK:
+        return SESSIONS.get(token_for(headers), 0) > time.monotonic()
+
+
+def check_login(email, password):
+    with LOCK:
+        now = time.monotonic()
+        FAILURES[:] = [t for t in FAILURES if t > now-60]
+        if len(FAILURES) >= 12:
+            return None
+        same_email = hmac.compare_digest(email.strip().lower().encode(), os.environ['NX_EMAIL'].strip().lower().encode())
+        same_password = hmac.compare_digest(password.encode(), os.environ['NX_PASSWORD'].encode())
+        if not (same_email and same_password):
+            FAILURES.append(now)
+            return None
+        for key in list(SESSIONS):
+            if SESSIONS[key] <= now:
+                del SESSIONS[key]
+        token = secrets.token_urlsafe(32)
+        SESSIONS[token] = now+28800
+        return token
+TRANSITIONS = {'open':['review','blocked'], 'review':['done','blocked','open'],
+               'blocked':['open'], 'done':['open']}
+
+
+def valid(ok):
+    if not ok:
+        raise ValueError('invalid input')
+
+
+def field(data, key, limit=120):
+    value = data.get(key)
+    valid(isinstance(value, str) and 0 < len(value.strip()) <= limit)
+    return value.strip()
+
+
+def config():
+    for key, value in PROJECTS.items():
+        valid(re.fullmatch('[a-z0-9-]+', key) and value.get('profile') in PROFILES)
+        valid(isinstance(value.get('auto', False), bool))
+    for key, value in PROVIDERS.items():
+        valid(re.fullmatch('[a-z0-9-]+', key) and value['url'].startswith('https://')
+              and value['model'] and re.fullmatch('NX_KEY_[A-Z0-9_]+',value['secret']))
+    return dict(projects=PROJECTS, providers=[k for k,v in PROVIDERS.items() if os.getenv(v['secret'])],
+                profiles=list(PROFILES))
+
+
+def connect():
+    return sqlite3.connect(DB,timeout=8)
+
+
+def init():
+    with closing(connect()) as db, db:
+        db.execute('CREATE TABLE IF NOT EXISTS journal (id INTEGER PRIMARY KEY AUTOINCREMENT, task TEXT, seq INTEGER, body TEXT, UNIQUE(task,seq))')
+        db.execute('CREATE TABLE IF NOT EXISTS scans (project TEXT PRIMARY KEY, rev TEXT)')
+        for item in latest_rows(db):
+            if item['state'] in ('running','queued'):
+                append(db,item,'blocked','توقف الخادم أثناء التنفيذ. تحقق قبل إعادة الطلب.')
+
+
+def latest_rows(db):
+    return [json.loads(r[0]) for r in db.execute('SELECT body FROM journal WHERE id IN (SELECT max(id) FROM journal GROUP BY task) ORDER BY id DESC')]
+
+
+def append(db, old, state, note):
+    row = dict(old,state=state,note=note,seq=old.get('seq',0)+1,stamp=int(time.time()*1000))
+    db.execute('INSERT INTO journal(task,seq,body) VALUES(?,?,?)',(row['task'],row['seq'],json.dumps(row)))
+    return row
+
+
+def create(db,data):
+    mode = data.get('mode','manual')
+    project = field(data,'project')
+    expert = field(data,'expert')
+    title = field(data,'title')
+    valid(expert in ROLES and mode in ('manual','plan','scan','provider'))
+    item = dict(task=str(uuid.uuid4()),expert=expert,project=project,title=title,mode=mode)
+    if mode == 'plan':
+        valid(data.get('profile') in PROFILES and data.get('flow') in FLOWS)
+        item.update(profile=data['profile'],flow=data['flow'])
+    if mode == 'scan':
+        valid(project in PROJECTS)
+    if mode == 'provider':
+        valid(data.get('provider') in config()['providers'] and data.get('consent')=='yes')
+        item['provider']=data['provider']
+    note = data.get('note','')
+    valid(isinstance(note,str) and len(note)<=300)
+    item['brief']=note
+    return append(db,item,'open' if mode=='manual' else 'queued',note or 'تم تسجيل الطلب')
+
+
+def transition(db,task,seq,state,note,internal=False):
+    old=db.execute('SELECT body FROM journal WHERE task=? ORDER BY seq DESC LIMIT 1',(task,)).fetchone()
+    valid(old)
+    item=json.loads(old[0])
+    valid(item['seq']==seq and (internal or state in TRANSITIONS.get(item['state'],[])))
+    return append(db,item,state,note)
+
+
+def notify():
+    with CHANGES:
+        CHANGES.notify_all()
+
+
+def write(data):
+    with closing(connect()) as db, db:
+        db.execute('BEGIN IMMEDIATE')
+        if data.get('task'):
+            row=transition(db,field(data,'task'),data['seq'],field(data,'state'),field(data,'note',300))
+        else:
+            row=create(db,data)
+    notify()
+    if row['state']=='queued':
+        WORK.put(row)
+    return row
+
+
+def provider(item):
+    spec=PROVIDERS[item['provider']]
+    body=dict(model=spec['model'],max_tokens=1000,messages=[
+        dict(role='system',content=ROLES[item['expert']]['guide']+'\nAdvisory only. No repository access. Identify unknowns. Reply in Arabic.'),
+        dict(role='user',content=item['title']+'\n'+item['brief'])])
+    request=Request(spec['url'],data=json.dumps(body).encode(),headers={
+        'Authorization':'Bearer '+os.environ[spec['secret']],'Content-Type':'application/json'})
+    with build_opener(NoRedirect()).open(request,timeout=45) as response:
+        output=json.loads(response.read(250000))['choices'][0]['message']['content']
+    valid(isinstance(output,str) and output.strip())
+    return output[:6000]
+
+
+def record_scan(db,project,report):
+    rev=report['revision']
+    before=db.execute('SELECT rev FROM scans WHERE project=?',(project,)).fetchone()
+    if before and before[0]==rev:
+        return 0
+    count=0
+    for c in report['controls']:
+        if c['state']=='unknown':
+            append(db,dict(task=str(uuid.uuid4()),expert=c['owner'],project=project,
+                           title='تحقق من '+c['control'],mode='followup',revision=rev),
+                   'open',c['next_action']+' · '+rev[:12])
+            count+=1
+    db.execute('INSERT OR REPLACE INTO scans VALUES(?,?)',(project,rev))
+    return count
+
+
+def execute(row):
+    def step(old,state,note):
+        with closing(connect()) as db, db:
+            result=transition(db,old['task'],old['seq'],state,note,True)
+        notify()
+        return result
+    current=step(row,'running','بدأ التنفيذ')
+    try:
+        if row['mode']=='plan':
+            p=plan(row['profile'],row['flow'])
+            note='خطة فقط · لم تُنفذ المراحل\n'+'\n'.join(f"{i}. "+' + '.join(stage) for i,stage in enumerate(p['stages'],1))
+        elif row['mode']=='provider':
+            note='مراجعة نصية غير معتمدة · '+row['provider']+'\n'+provider(row)
+        else:
+            report=scan(Path('/projects')/row['project'])
+            with closing(connect()) as db, db:
+                db.execute('BEGIN IMMEDIATE')
+                count=record_scan(db,row['project'],report)
+            note=f"فحص {report['files_read']} ملفا · مستبعد {report['skipped']} · متابعات جديدة {count}\n"+report['revision']+'\n'+'\n'.join(c['control']+' · '+c['state'] for c in report['controls'])
+        step(current,'review',note)
+    except Exception:
+        step(current,'blocked','تعذر التنفيذ. تحقق من ربط المشروع أو إعدادات المزود.')
+
+
+def worker():
+    while True:
+        row=WORK.get()
+        try:
+            execute(row)
+        except Exception:
+            print('Worker transaction failed',flush=True)
+        finally:
+            WORK.task_done()
+
+
+def schedule():
+    while True:
+        for project,spec in PROJECTS.items():
+            if spec.get('auto'):
+                try:
+                    with closing(connect()) as db:
+                        stamp=max((r['stamp'] for r in latest_rows(db) if r['project']==project and r['mode']=='scan'),default=0)
+                    if time.time()*1000-stamp>=86400000:
+                        write(dict(project=project,mode='scan',title='فحص يومي تلقائي',expert='technical-lead'))
+                except Exception:
+                    print('Scheduled check deferred',flush=True)
+        time.sleep(300)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def respond(self,status,data,kind='application/json'):
+        raw=data if isinstance(data,bytes) else json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header('Content-Type',kind)
+        self.send_header('Content-Length',str(len(raw)))
+        self.send_header('Cache-Control','no-store')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Content-Security-Policy',"form-action 'self'; default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
+        if status==401:
+            self.send_header('WWW-Authenticate','Basic realm="NX Office"')
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def redirect(self, path, token=None):
+        self.send_response(303)
+        self.send_header('Location',path)
+        self.send_header('Cache-Control','no-store')
+        if token is not None:
+            flags = '; Secure' if os.environ['NX_ORIGIN'].startswith('https://') else ''
+            self.send_header('Set-Cookie',f'nx_session={token}; Max-Age={28800 if token else 0}; Path=/; HttpOnly; SameSite=Lax'+flags)
+        self.end_headers()
+
+    def allowed(self):
+        if signed_in(self.headers):
+            return True
+        if self.path.startswith('/api/'):
+            self.respond(401,{})
+        else:
+            self.redirect('/login')
+
+    def login(self):
+        try:
+            size=int(self.headers['Content-Length'])
+            valid(0<size<=2048)
+            body=parse_qs(self.rfile.read(size).decode(),max_num_fields=2)
+            token=check_login(body['email'][0],body['password'][0])
+        except (ValueError,KeyError,TypeError):
+            token=None
+        if token:
+            return self.redirect('/',token)
+        self.redirect('/login?retry')
+
+    def stream(self):
+        self.send_response(200)
+        self.send_header('Content-Type','text/event-stream')
+        self.send_header('Cache-Control','no-store')
+        self.send_header('X-Accel-Buffering','no')
+        self.end_headers()
+        last=-1
+        with closing(connect()) as db:
+            while signed_in(self.headers):
+                now=db.execute('SELECT max(id) FROM journal').fetchone()[0] or 0
+                self.wfile.write((f'data: {now}\n\n' if now!=last else ': ping\n\n').encode())
+                self.wfile.flush()
+                last=now
+                with CHANGES:
+                    CHANGES.wait(timeout=10)
+
+    def do_GET(self):
+        if self.path in ('/login','/login?retry'):
+            html=(STATIC/'login.html').read_text()
+            return self.respond(200,html.replace('<!--notice-->', 'تعذر الدخول. تحقق من بياناتك أو حاول بعد دقيقة.' if '?' in self.path else '').encode(),'text/html; charset=utf-8')
+        if self.path=='/app.css':
+            return self.respond(200,(STATIC/'app.css').read_bytes(),'text/css')
+        if self.path=='/health': 
+            return self.respond(200,{'ok':True})
+        if not self.allowed():
+            return
+        if self.path=='/api/events':
+            try:
+                return self.stream()
+            except (BrokenPipeError,ConnectionResetError):
+                return
+        if self.path=='/api/config':
+            return self.respond(200,config())
+        if self.path=='/api/tasks':
+            with closing(connect()) as db:
+                return self.respond(200,[json.loads(x[0]) for x in db.execute('SELECT body FROM journal ORDER BY id DESC')])
+        types={'/':'text/html; charset=utf-8','/app.js':'text/javascript; charset=utf-8','/app.css':'text/css; charset=utf-8'}
+        if self.path in types:
+            return self.respond(200,(STATIC/(self.path[1:] or 'index.html')).read_bytes(),types[self.path])
+        self.respond(404,{})
+
+    def do_POST(self):
+        if self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
+            return self.respond(403,{})
+        if self.path=='/login':
+            return self.login()
+        if self.path=='/logout':
+            with LOCK:
+                SESSIONS.pop(token_for(self.headers),None)
+            return self.redirect('/login','')
+        if not self.allowed():
+            return
+        if self.path!='/api/tasks' or self.headers.get('X-NX')!='console' or self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
+            return self.respond(403,{})
+        try:
+            n=int(self.headers['Content-Length'])
+            valid(0<n<=8000)
+            data=json.loads(self.rfile.read(n))
+            valid(type(data) is dict)
+            result=write(data)
+        except (KeyError,ValueError,TypeError,sqlite3.IntegrityError):
+            return self.respond(409,{})
+        self.respond(200,result)
+
+
+if __name__=='__main__':
+    valid(len(os.environ['NX_PASSWORD'])>=9 and '@' in os.environ['NX_EMAIL'])
+    valid(re.fullmatch(r'https://[a-zA-Z0-9.-]+(?::[0-9]+)?|http://localhost:[0-9]+',os.environ['NX_ORIGIN']))
+    os.umask(0o077)
+    config()
+    init()
+    for target in (worker,schedule):
+        threading.Thread(target=target,daemon=True).start()
+    ThreadingHTTPServer(('0.0.0.0',8080),Handler).serve_forever()
