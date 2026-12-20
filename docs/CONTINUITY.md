@@ -118,3 +118,8 @@ The owner shared the ChatGPT conversation in which Core and the console were bui
 - Owner approved processing IBP through the system. On a local `chore/nx-engineering-core` branch in nx-ibp (base 0161656): Core preview/apply/check passed with zero drift, 127 files installed (12 ibp-profile skills, standards, roles, adapters, manifest), `docs/nx/PROJECT_CONTEXT.md` filled from repository evidence, and AGENTS.md points to the stricter local constitution GUIDELINES.md. Commit 7adf468, not pushed.
 - Content assessment of IBP at the pinned revision ran read-only (52 files, 1 skipped); signals are candidates, not readiness proof. IBP typecheck/e2e were not run in this session (no pnpm; CI on the PR is the gate).
 - Next: push Core stack and IBP branch for reviewed PRs (owner approval), deploy dashboard settings, link IBP in console settings, then first supervised IBP development task through console/MCP with independent review.
+
+## 2026-12-20 — PRs merged on owner instruction; manifest secret-scan fix
+
+- Owner instructed: merge without asking when following his and project instructions. Core PR #9 merged (4d5eed1). Dashboard redeploy from new main is the owner's Coolify action; verify /health revision afterwards.
+- IBP PR #19 CI: build/typecheck passed, e2e 442/443 (one reports failure in a docs-only PR), gitleaks flagged two manifest hashes whose paths contain "api" (generic-api-key false positive). Fix: manifest schema 3 stores {path, sha256} entries; loader still accepts schema 1/2. Re-sync IBP and let CI re-run before merging IBP.

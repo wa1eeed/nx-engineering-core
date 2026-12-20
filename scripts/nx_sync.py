@@ -82,11 +82,20 @@ def load_manifest(root: Path) -> dict:
         return {}
     try:
         m = json.loads(raw)
-        if m["schema"] not in (1,2) or not isinstance(m["files"], dict) or not isinstance(m["blocks"], dict):
+        if m["schema"] not in (1,2,3):
+            raise ValueError("unsupported schema")
+        if m["schema"]==3:
+            # Entries are {path, sha256} objects, not "path": "hash" pairs:
+            # paths containing "api" next to a 64-hex hash trip secret scanners.
+            for field in ("files", "blocks"):
+                if not isinstance(m[field], list):
+                    raise ValueError("unsupported schema")
+                m[field] = {e["path"]: e["sha256"] for e in m[field]}
+        elif not isinstance(m["files"], dict) or not isinstance(m["blocks"], dict):
             raise ValueError("unsupported schema")
         if m["profile"] not in available_profiles():
             raise ValueError("invalid profile")
-        if m["schema"]==2 and (not slug(m.get("project_id")) or not list_of_slugs(m.get("experimental")) or not list_of_slugs(m.get("skills")) or not list_of_slugs(m.get("sectors"))):
+        if m["schema"] in (2,3) and (not slug(m.get("project_id")) or not list_of_slugs(m.get("experimental")) or not list_of_slugs(m.get("skills")) or not list_of_slugs(m.get("sectors"))):
             raise ValueError("invalid skill selection")
         for field in ("files", "blocks"):
             for path, sha in m[field].items():
@@ -213,10 +222,11 @@ def make_plan(root: Path, requested_profile: str | None, requested_id: str | Non
             errors.append(f"Local project context missing: {context}; restore or recreate from reviewed evidence.")
         else:
             writes[context] = (CORE / "profiles" / f"{profile}.md").read_bytes()
-    manifest = {"schema": 2, "version": version, "profile": profile, "project_id": project_id,
+    manifest = {"schema": 3, "version": version, "profile": profile, "project_id": project_id,
                 "experimental": selection["experimental"], "sectors": selection["sectors"],
                 "skills": [x["id"] for x in selection["skills"]],
-                "files": dict(sorted(new_files.items())), "blocks": dict(sorted(new_blocks.items()))}
+                "files": [{"path": k, "sha256": v} for k, v in sorted(new_files.items())],
+                "blocks": [{"path": k, "sha256": v} for k, v in sorted(new_blocks.items())]}
     raw = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
     if read(root, MANIFEST) != raw:
         writes[MANIFEST] = raw
