@@ -52,3 +52,9 @@ Follow [Coolify](COOLIFY.md). The root Dockerfile uses console/app/page.tsx and 
 - Honest boundary: process isolation on a trusted host only; no network namespace/container/VM claim; checkout stays trusted read-only.
 - Verification: 81 Python tests passed (worker success, denial no-retry, transient retry once, timeout kill, environment scrubbing, unauthenticated envelope denied before execution), Node and rehearsal passed.
 - Remaining NX11: container/VM isolation, console cancellation, journal-recorded attempts. Next in plan: NX12 provider budgets.
+
+## 2026-12-20 — D27: provider budgets (NX12)
+
+- Implemented on branch `feat/nx12-provider-budgets` (stacked on `feat/nx11-sandboxed-worker`): NX_BUDGETS caps, deny-by-default, reserve-before-call in the journal DB, settle with usage or at reservation on unknown outcome, caps/spend in console config and MCP status.
+- Verification: 86 Python tests passed (budget reserve/settle, unknown-usage settlement, deny-by-default, per-request and daily caps, release), Node and rehearsal passed.
+- Remaining NX12: model routing, per-project/task caps, invoice reconciliation. Next in plan: NX14 administration via reviewed PRs, NX15 virtual office live events; NX13 owner acceptance still needs the owner on Coolify.

@@ -15,7 +15,7 @@ Each row is an independently verifiable handoff. Status reflects evidence on 202
 | NX09 | Provider handoff | Partial | technical-lead | Run isolated Codex, Claude Code and Muse sessions with identical fixtures, record versions and unrun steps |
 | NX10 | Authenticated dispatch | Partial | cybersecurity-engineer | Signed assignment envelopes + signed returns implemented (D25): issuer/audience/expiry/revocation/single-use nonce tested. Remaining: per-provider key provisioning and rotation, tenant/role binding, console intake wiring |
 | NX11 | Worker runtime | Partial | backend-engineer | Bounded subprocess worker implemented (D26): envelope-gated, rlimits, timeout kill, denial/retry policy tested. Remaining: container/VM isolation, console cancellation, journal-recorded attempts |
-| NX12 | Provider budgets | Planned | technical-lead | Verify model routing, cost caps, spend reporting and approved data destinations |
+| NX12 | Provider budgets | Partial | technical-lead | Daily/per-request caps, reserve/settle ledger and spend reporting implemented (D27), deny-by-default without budget. Remaining: model routing, per-project caps, invoice reconciliation |
 | NX13 | VPS console | Partial | frontend-engineer | Dashboard reachable and login-gated 2026-12-20; /health now reports deployed revision. Owner: redeploy with NX_REVISION build arg, verify /health commit, synthetic task, event stream in two windows, redeploy persistence and isolated restore (see CONTINUITY) |
 | NX14 | Administration | Planned | product-manager | Exercise reviewed expert, skill and resource edit PRs with scoped rollout and rollback |
 | NX15 | Virtual office | Partial | motion-designer | Connect live authenticated events, stale indicators, reduced motion and accessible event list |

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Add provider budget caps and spend ledger (D27): deny-by-default, reserve-before-call, settle with reported usage or at reservation.
 - Add bounded worker runtime (D26): envelope-gated isolated subprocess with rlimits, timeout kill and strict retry policy for evidence reproduction.
 - Add authenticated dispatch envelopes (D25): HMAC-signed assignments with audience, expiry, revocation and single-use nonces, plus signed provider returns verified before queue intake.
 - Add operator MCP server (stdio, read tools by default, write-scope idempotent task creation in the shared journal), dashboard/MCP repository linking for the central and project repos, and decision D24 with docs/MCP.md.

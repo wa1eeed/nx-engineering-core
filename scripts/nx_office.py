@@ -16,6 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import Request, build_opener
 
+import nx_budget
 from nx_assess import scan
 from nx_checks import NoRedirect
 from nx_console import catalog
@@ -114,8 +115,14 @@ def config():
     core_repo = os.getenv('NX_CORE_REPO', 'wa1eeed/nx-engineering-core')
     scopes = [s.strip() for s in os.getenv('NX_MCP_SCOPES', 'read').split(',') if s.strip()]
     valid(all(s in ('read', 'write') for s in scopes))
+    try:
+        with closing(connect()) as db:
+            budget_report = nx_budget.report(db)
+    except Exception:
+        budget_report = {}
     return dict(projects=projects, providers=[k for k,v in PROVIDERS.items() if os.getenv(v['secret'])],
                 profiles=list(PROFILES), core_repo=core_repo, core_url=repo_url(core_repo),
+                budgets=budget_report,
                 mcp=dict(transport='stdio', command='python3 scripts/nx_mcp.py', scopes=scopes))
 
 
@@ -201,10 +208,21 @@ def provider(item):
     body=dict(model=spec['model'],max_tokens=1000,messages=[
         dict(role='system',content=ROLES[item['expert']]['guide']+'\nAdvisory only. No repository access. Identify unknowns. Reply in Arabic.'),
         dict(role='user',content=item['title']+'\n'+item['brief'])])
+    prompt_chars=sum(len(m['content']) for m in body['messages'])
+    with closing(connect()) as db:
+        reservation, _ = nx_budget.reserve(db, item['provider'], prompt_chars, body['max_tokens'])
     request=Request(spec['url'],data=json.dumps(body).encode(),headers={
         'Authorization':'Bearer '+os.environ[spec['secret']],'Content-Type':'application/json'})
-    with build_opener(NoRedirect()).open(request,timeout=45) as response:
-        output=json.loads(response.read(250000))['choices'][0]['message']['content']
+    try:
+        with build_opener(NoRedirect()).open(request,timeout=45) as response:
+            payload=json.loads(response.read(250000))
+    except Exception:
+        with closing(connect()) as db:  # unknown outcome settles at reservation
+            nx_budget.settle(db, reservation, item['provider'])
+        raise
+    with closing(connect()) as db:
+        nx_budget.settle(db, reservation, item['provider'], payload.get('usage'))
+    output=payload['choices'][0]['message']['content']
     valid(isinstance(output,str) and output.strip())
     return output[:6000]
 

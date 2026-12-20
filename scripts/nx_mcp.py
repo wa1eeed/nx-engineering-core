@@ -77,7 +77,7 @@ def call_tool(name, args):
         for row in catalog()['plan']:
             counts[row[2]] = counts.get(row[2], 0) + 1
         return dict(health=office.health(), core_repo=cfg['core_repo'], core_url=cfg['core_url'],
-                    projects=cfg['projects'], profiles=cfg['profiles'], mcp=cfg['mcp'],
+                    projects=cfg['projects'], profiles=cfg['profiles'], mcp=cfg['mcp'], budgets=cfg.get('budgets', {}),
                     release_queue=counts, deployment_authorized=False)
     if name == 'nx_release_queue':
         rows = [dict(id=r[0], capability=r[1], status=r[2], owner=r[3], next=r[4]) for r in catalog()['plan']]

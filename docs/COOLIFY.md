@@ -26,7 +26,7 @@ Optional NX_PROVIDERS runtime JSON example:
 
     {"advisor":{"url":"https://gateway.example.org/v1/chat/completions","model":"approved-model","secret":"NX_KEY_ADVISOR"}}
 
-Configure NX_KEY_ADVISOR separately as a runtime secret. Use only a trusted HTTPS endpoint implementing the chat completions format. Provider mode requires explicit operator consent per request. It sends the selected role guide, title and note. It sends no checkout, previous events or credentials other than the configured provider authorization header. Results are untrusted text for review. Set provider-side quotas. No native Claude, Muse, MCP or code-writing execution is claimed. Provider subscriptions do not automatically supply API access.
+Configure NX_KEY_ADVISOR separately as a runtime secret. Use only a trusted HTTPS endpoint implementing the chat completions format. Provider mode requires explicit operator consent per request. It sends the selected role guide, title and note. It sends no checkout, previous events or credentials other than the configured provider authorization header. Results are untrusted text for review. Set provider-side quotas and `NX_BUDGETS` caps (see D27); a provider without a budget entry is denied by the console. No native Claude, Muse, MCP or code-writing execution is claimed. Provider subscriptions do not automatically supply API access.
 
 ## Recovery and verification
 
