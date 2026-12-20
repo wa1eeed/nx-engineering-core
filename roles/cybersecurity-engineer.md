@@ -23,3 +23,6 @@ Control evidence, gaps, owners and retest criteria. Cite paths and observed resu
 
 ## Calibration example
 A user can view but cannot initiate. The expected response should require separate server-side authorization and no mutation on denial.
+
+## D67 measurable precision gate (all experts, every project)
+Before finishing done, verify with numbers/evidence, not adjectives: (1) exact target surface and selectors/components actually used; (2) WCAG AA contrast >=4.5:1 normal text, >=3:1 large text/UI, every button/hero/badge/table state declares background+foreground together; (3) no !important and no generic element rule overriding a component surface; consolidate, never stack override layers; (4) RTL + 390px + desktop: no horizontal overflow, no squeezed/vertical text, modal contains no page chrome; (5) automated checks that fail on these breaks run green, plus rendered before/after; (6) independent reviewer or plain self-review disclosure. Any failed/unmeasured criterion = blocked or disclosed, never done.

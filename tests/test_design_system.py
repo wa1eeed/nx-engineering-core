@@ -41,9 +41,9 @@ class DesignSystemTests(unittest.TestCase):
 
     def test_core_contrast_pairs(self):
         # Body text on page background, sidebar text, primary button, alert text.
-        pairs = [('#102c37', '#f3f6f7'), ('#d2e4e8', '#102832'),
-                 ('#ffffff', '#087963'), ('#ad3925', '#ffebe9'),
-                 ('#007253', '#dcf8ed'), ('#91570b', '#fff2db')]
+        pairs = [('#0A1A2F', '#F4F6FA'), ('#ffffff', '#144272'), ('#ffffff', '#0B2545'),
+                 ('#DCE9FA', '#0B2545'), ('#144272', '#ffffff'), ('#0B2545', '#E8EEF6'),
+                 ('#ad3925', '#ffebe9'), ('#007253', '#dcf8ed'), ('#91570b', '#fff2db')]
         for foreground, background in pairs:
             self.assertGreaterEqual(contrast(foreground, background), 4.5,
                                     f'{foreground} on {background}')
@@ -58,6 +58,29 @@ class DesignSystemTests(unittest.TestCase):
     def test_no_emoji_as_icons(self):
         emoji = re.compile('[\U0001F300-\U0001FAFF\u2600-\u27BF]')
         self.assertIsNone(emoji.search(PAGE))
+
+    def test_d67_no_important_or_generic_surface_override(self):
+        self.assertNotIn('!important', CSS.replace('no !important',''))
+        self.assertIn('section:not(.command-band):not(.expert-hero):not(.hero)', CSS)
+        self.assertIn('.expert-hero .cardactions button', CSS)
+        self.assertIn('.command-metrics button{', CSS)
+        self.assertIn('minmax(96px,1fr)', CSS)  # metrics never squeeze to vertical text
+
+    def test_d67_modal_has_no_page_chrome_and_rtl_safe_width(self):
+        self.assertEqual(PAGE.count('command-band'), 1)  # page only, never modal
+        self.assertIn('.shade>article[role=dialog]{width:min(760px,100%)', CSS)
+        self.assertIn('word-break:normal', CSS)
+
+    def test_d67_all_experts_measurable_gate(self):
+        import json
+        roles = list((ROOT / 'roles').glob('*.md'))
+        self.assertEqual(len(roles), 21)
+        for role in roles:
+            self.assertIn('D67 measurable precision gate', role.read_text(), role.name)
+        policy = json.loads((ROOT / 'registry/expert-operating-policy.json').read_text())
+        self.assertIn('D67', policy['english']); self.assertIn('D67', policy['arabic'])
+        evidence = (ROOT / 'scripts/nx_engineering_evidence.py').read_text()
+        self.assertIn('measurable-precision', evidence)
 
 
 if __name__ == '__main__':

@@ -9,6 +9,7 @@
 - Await final-head CI, review, owner deployment and real MCP product pilots.
 
 ## Unreleased — design records
+- Radical design-system consolidation (D67): zero !important, explicit button/dark-surface contrast, modal without page chrome, automated contrast/RTL/modal gates in tests and browser acceptance, measurable precision gate for all 21 experts.
 - Root quality solution (D66): auto-carried acceptance standards, visual acceptance gate, independent-review separation, structural all-pages redesign with live activity throughout execution.
 - Owner correction (D53): experts run through MCP providers only; never request AI provider API keys/budgets; decisions only per project instructions, exactly.
 - GitHub webhook intake (D52/NX07): HMAC-verified PR/CI events into the journal with idempotent replay; project linking last, then one deploy.
