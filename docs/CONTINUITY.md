@@ -112,3 +112,9 @@ The owner shared the ChatGPT conversation in which Core and the console were bui
 - Owner confirmed the sequence: complete the dashboard/settings linking, then onboard and develop IBP through the system as the first trial, then other projects.
 - Implemented on branch `feat/dashboard-project-settings` (stacked on `docs/chatgpt-reconciliation`): persistent project registry, /api/projects, settings UI (link form, repo links, MCP snippet, budgets), smoke coverage.
 - Next: push/merge/deploy (owner approval), link IBP in settings, onboard nx-ibp with preview/apply/check and evidence-based project context, first supervised development task.
+
+## 2026-12-20 — IBP onboarding trial started (NX02/NX22)
+
+- Owner approved processing IBP through the system. On a local `chore/nx-engineering-core` branch in nx-ibp (base 0161656): Core preview/apply/check passed with zero drift, 127 files installed (12 ibp-profile skills, standards, roles, adapters, manifest), `docs/nx/PROJECT_CONTEXT.md` filled from repository evidence, and AGENTS.md points to the stricter local constitution GUIDELINES.md. Commit 7adf468, not pushed.
+- Content assessment of IBP at the pinned revision ran read-only (52 files, 1 skipped); signals are candidates, not readiness proof. IBP typecheck/e2e were not run in this session (no pnpm; CI on the PR is the gate).
+- Next: push Core stack and IBP branch for reviewed PRs (owner approval), deploy dashboard settings, link IBP in console settings, then first supervised IBP development task through console/MCP with independent review.

@@ -5,7 +5,7 @@ Each row is an independently verifiable handoff. Status reflects evidence on 202
 | ID | Capability | Status | Owner | Evidence or next acceptance test |
 |---|---|---|---|---|
 | NX01 | Shared registry | Ready | technical-lead | Reproduce team plans for all registered profiles using tests/test_team.py |
-| NX02 | Product onboarding | Partial | technical-lead | Preview on an isolated existing checkout and a new product, preserve local rules and test upgrade rollback |
+| NX02 | Product onboarding | Partial | technical-lead | IBP onboarded on isolated branch 2026-12-20: preview/apply/check zero drift, verified context, local rules preserved. Remaining: PR merge, new-product onboarding, upgrade/rollback test |
 | NX03 | Project knowledge | Partial | software-architect | Map module dependencies, schemas, business decisions and changed paths against reviewed inventory |
 | NX04 | Control coverage | Partial | qa-engineer | Compare unknowns with human findings, test equivalent controls, exception expiry and evidence freshness |
 | NX05 | Review history | Partial | backend-engineer | Exercise SQLite lifecycle via scripts/nx_rehearse.py and reconcile scoped cloud records without losing history |
