@@ -359,7 +359,7 @@ def orchestrate(db, project, title, brief, profile, flow, routing=None, request_
     p = plan(profile, flow)
     pipeline = str(uuid.uuid4())
     if routing:
-        p['stages'] = combine_stages(flow,routing['matches'],FLOWS)
+        p['stages'] = combine_stages(flow,routing['matches'],FLOWS,title+' '+brief)
         p['skills'] = [x['id'] for x in resolve(profile,project_id=project)['skills']]
     linked = {**PROJECTS, **stored_projects()}.get(project, {})
     repo = linked.get('repo') or project

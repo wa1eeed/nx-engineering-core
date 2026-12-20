@@ -9,6 +9,7 @@
 - Await final-head CI, review, owner deployment and real MCP product pilots.
 
 ## Unreleased — design records
+- Strict commitments + no navy dominance (D72): routing assigns every signal-required expert (no silent omission, visible roster, completeness test); promises recorded in AUTO_STANDARDS/roles/policy for any MCP connector; light AffectUI surfaces, NX blue accent only, navy shell removed.
 - Owner design sources/skills registry expansion (D71): 85 deduped free/license-clear sources assigned to design experts; paid/premium deleted (scrolltide, horizonx, boardui, mobbin, logotouse, modulify, iconly) with fail-on-return test.
 - Actual AffectUI component rebuild (D70): vendored free MIT components integrated across all pages, shell replaced in place, D70 no-imitation gate for all 21 experts, knowledge approve-all executed (12).
 - Knowledge Decision Inbox + AffectUI match (D69): pending-only approval cards with direct approve/reject and approve-all, decided history, legacy proposal backfill, MCP nx_learning_review, AffectUI calm surfaces/tool-call rows, D67/D68 gates retained.

@@ -11,7 +11,11 @@ from nx_service import normalize
 
 VERSION = 2
 AUTO_STANDARDS = (
- 'NX identity dominant (navy/blue/Tajawal) unless target project identity governs',
+ 'Light AffectUI-style surfaces; NX blue (#205295/#2C74B3) as accent only — NO navy dominance, no navy headers/sidebar/command bar/hero (owner D72)',
+ 'D72 strict commitments for every MCP connector: team assignment precise and visible (who works on what), never silently omit a required expert, in every project',
+ 'No completion/redesign claim before deployed visual evidence the owner can see; pre-deploy work is awaiting verification, never live success',
+ 'Measurable acceptance criteria and reference screenshots agreed before design work starts; adjectives are not acceptance',
+ 'Central-repo instructions followed literally; explicit capability limits stated before any promise; fix existing breakages before new redesign cycles',
  'Intelligent Design Resource Selection from registered sources with considered/applied/deferred evidence',
  'Verify the actual target surface and that selectors/components are used by that page before editing',
  'WCAG AA contrast on every text/button/hero/badge/table state; no text matching its background',
@@ -105,6 +109,7 @@ def build_brief(row, routing, target):
 
     if row['flow']=='project-intelligence':
         check('project-inventory', 'Read-only discovery: record repo-linked, revision-bound context across architecture, workflows, data/tenancy, interfaces, design, operations, tests, local instructions, reusable assets and unknowns. Cite observed paths or mark unknown. Do not change code, deploy, expose secrets or claim independent verification.')
+    check('strict-commitments', 'D72 strict commitments (every MCP connector, every project): assignment roster is precise and visible — state who works on what; no required expert (design/frontend/motion/enterprise/security/database/release/MCP/mobile/landing per task signals) is silently omitted, and any omission is disclosed with reason before work starts; progress updates at every step so activity is never frozen; no completion claim before deployed visual evidence the owner can see; measurable acceptance + reference screenshots before design work; central-repo instructions literally; explicit limits before promises; fix breakages first. Light AffectUI surfaces, NX blue accent only, no navy dominance.')
     check('measurable-precision', 'D67 gate for every expert: report measured criteria, not adjectives — exact surface/selectors used; WCAG AA contrast ratios (>=4.5:1 normal, >=3:1 large/UI) for every text/button/hero/badge/table state; zero !important and no generic rule overriding component surfaces (consolidate, never stack layers); RTL at 390px and desktop with no horizontal overflow, squeezed/vertical text, or page chrome inside modals; automated fail-on-break checks green plus rendered before/after for visual work; independent reviewer or plain self-review disclosure. Failed/unmeasured criterion means blocked/disclosed, never done.')
     if role in PLANNERS:
         check('acceptance-scenarios', 'Record concrete success and failure scenarios, mapping to the actual surface, and dependencies/review owners.')

@@ -161,6 +161,20 @@ class DesignSystemTests(unittest.TestCase):
         import json as _json
         policy = _json.loads((ROOT / 'registry/expert-operating-policy.json').read_text())
         self.assertIn('D70', policy['english']); self.assertIn('D70', policy['arabic'])
+        # D72 strict commitments + no navy dominance.
+        for role in roles:
+            self.assertIn('D72 strict commitments gate', role.read_text(), role.name)
+            self.assertIn('no navy dominance', role.read_text(), role.name)
+        self.assertIn('D72 strict commitments', policy['english'])
+        self.assertIn('NO navy dominance', policy['english'])
+        self.assertIn('D72', policy['arabic'])
+        for banned in ('main.page>header{background:linear-gradient(120deg,#0B2545',
+                       '.command-band{background:linear-gradient(120deg,#0E2B50',
+                       'aside{background:linear-gradient(180deg,#081A33'):
+            self.assertNotIn(banned, CSS)
+        self.assertIn('main.page>header{background:#FFFFFF', CSS)
+        self.assertIn('.command-band{background:#FFFFFF', CSS)
+        self.assertIn('aside{background:#FFFFFF', CSS)
 
 if __name__ == '__main__':
     unittest.main()
