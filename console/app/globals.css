@@ -531,7 +531,6 @@ article[role=dialog]{border-radius:22px;box-shadow:var(--nx-shadow-lg)}
 .hero,.expert-hero,main.page>header{color:#fff}
 .hero h1,.hero h2,.hero h3,.hero p,.hero small,.expert-hero h1,.expert-hero h2,.expert-hero h3,.expert-hero p,.expert-hero small,.expert-hero em,main.page>header h1,main.page>header p,main.page>header small{color:#fff!important}
 .expert-hero .presence,.expert-hero .badge{background:rgba(255,255,255,.16);color:#fff}
-button:not(.primary){color:var(--nx-ink)}
 nav button,aside button{color:#E6EEF7}
 .table{border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:14px}
 .table th{background:linear-gradient(135deg,#0B2545,#205295);color:#fff;padding:.85rem 1rem;font-weight:800}
