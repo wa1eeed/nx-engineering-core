@@ -1,5 +1,6 @@
 # NX Engineering Core
 
+[Engineering decisions](docs/PROJECT_RECORD.md) | [English documentation kit](documentation-kit/README.md) | [Documentation lifecycle](standards/documentation.md)
 **Private internal engineering standard for NX Solutions | نكس سوليوشنز.**
 Provider-neutral project knowledge for Claude Code, OpenAI Codex and Meta Muse Code. No external AI API, credentials, deployment service or production access is required to install this starter.
 

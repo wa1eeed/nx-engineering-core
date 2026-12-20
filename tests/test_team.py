@@ -8,7 +8,7 @@ from nx_catalog import resolve,load_catalog
 class TeamTests(unittest.TestCase):
     def test_profiles(self):
         for profile in load_catalog()[0]:
-            self.assertEqual(len(team(resolve(profile))['experts']),12)
+            self.assertEqual(len(team(resolve(profile))['experts']),13)
             for task in ('journey','transaction','release'):
                 self.assertEqual(plan(profile,task)['execution'],'plan-only')
 

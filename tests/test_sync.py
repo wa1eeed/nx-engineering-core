@@ -37,25 +37,28 @@ class SyncTests(unittest.TestCase):
 
     def test_install_all_clients_idempotent_and_context(self):
         self.run_sync("--profile", "ibp", "--apply")
+        self.assertTrue((self.root/".nx/documentation-kit/docs/api/openapi.json").exists())
         self.assertIn("IBP", (self.root/"docs/nx/PROJECT_CONTEXT.md").read_text())
         self.assertIn(".nx/AGENT_GUIDE.md", (self.root/"AGENTS.md").read_text())
         self.assertIn("@AGENTS.md", (self.root/"CLAUDE.md").read_text())
-        self.assertEqual(len(list((self.root/".agents/skills").glob("*/SKILL.md"))), 11)
-        self.assertEqual(len(list((self.root/".claude/skills").glob("*/SKILL.md"))), 11)
-        self.assertEqual(len(list((self.root/".agents/agents").glob("*.md"))), 12)
-        self.assertEqual(len(list((self.root/".claude/agents").glob("*.md"))), 12)
+        self.assertEqual(len(list((self.root/".agents/skills").glob("*/SKILL.md"))), 12)
+        self.assertEqual(len(list((self.root/".claude/skills").glob("*/SKILL.md"))), 12)
+        self.assertEqual(len(list((self.root/".agents/agents").glob("*.md"))), 13)
+        self.assertEqual(len(list((self.root/".claude/agents").glob("*.md"))), 13)
         before = self.snapshot()
         self.run_sync("--apply")
         self.run_sync("--check")
         self.assertEqual(before, self.snapshot())
 
     def test_preserve_existing_instructions_and_context(self):
+        (self.root/"README.md").write_text("local guide")
         for file, data in [("AGENTS.md", b"My rules\r\n"), ("CLAUDE.md", b"My Claude rules\n"),
                            ("docs/nx/PROJECT_CONTEXT.md", b"Verified actual project")]:
             p = self.root / file
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(data)
         self.run_sync("--apply")
+        self.assertEqual((self.root/"README.md").read_text(),"local guide")
         self.assertTrue((self.root/"AGENTS.md").read_bytes().startswith(b"My rules\r\n"))
         self.assertTrue((self.root/"CLAUDE.md").read_bytes().startswith(b"My Claude rules\n"))
         (self.root/"AGENTS.md").write_bytes(b"Additional project notes\n"+(self.root/"AGENTS.md").read_bytes())

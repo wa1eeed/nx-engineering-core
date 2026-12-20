@@ -124,6 +124,12 @@ def desired_files(profile: str, selection: dict) -> dict[str, bytes]:
     files[".nx/skill-selection.json"]=(json.dumps(selection,indent=2,sort_keys=True)+"\n").encode()
     files[".nx/team.json"] = (json.dumps(team(selection), indent=2) + "\n").encode()
     include(CORE/"registry/workflows.json", ".nx/workflows.json")
+    include(CORE/"scripts/docs_check.py", ".nx/docs_check.py")
+    for item in sorted((CORE/"documentation-kit").rglob("*")):
+        if item.is_symlink():
+            raise Conflict("Unexpected documentation symlink")
+        if item.is_file():
+            include(item, ".nx/" + item.relative_to(CORE).as_posix())
     for source in sorted((CORE / "roles").glob("*.md")):
         for prefix in (".nx/roles/", ".agents/agents/", ".claude/agents/"):
             include(source, prefix + source.name)

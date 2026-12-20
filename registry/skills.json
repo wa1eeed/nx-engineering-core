@@ -178,6 +178,15 @@
       "projects": [],
       "origin": "adapted",
       "version": "0.2.0"
+    },
+    {
+      "id": "nx-documentation",
+      "scope": "global",
+      "origin": "nx",
+      "version": "0.3.0",
+      "sectors": [],
+      "projects": [],
+      "status": "active"
     }
   ]
 }

@@ -1,5 +1,62 @@
 {
-  "journey": [["technical-lead","product-manager"],["ui-ux-designer","creative-director"],["frontend-engineer"],["qa-engineer","code-reviewer"]],
-  "transaction": [["technical-lead","product-manager"],["software-architect","database-engineer","cybersecurity-engineer"],["backend-engineer"],["qa-engineer","code-reviewer"],["devops-engineer"]],
-  "release": [["technical-lead"],["qa-engineer","cybersecurity-engineer","code-reviewer"],["devops-engineer"]]
+  "journey": [
+    [
+      "technical-lead",
+      "product-manager"
+    ],
+    [
+      "ui-ux-designer",
+      "creative-director"
+    ],
+    [
+      "frontend-engineer"
+    ],
+    [
+      "documentation-engineer"
+    ],
+    [
+      "qa-engineer",
+      "code-reviewer"
+    ]
+  ],
+  "transaction": [
+    [
+      "technical-lead",
+      "product-manager"
+    ],
+    [
+      "software-architect",
+      "database-engineer",
+      "cybersecurity-engineer"
+    ],
+    [
+      "backend-engineer"
+    ],
+    [
+      "documentation-engineer"
+    ],
+    [
+      "qa-engineer",
+      "code-reviewer"
+    ],
+    [
+      "devops-engineer"
+    ]
+  ],
+  "release": [
+    [
+      "technical-lead"
+    ],
+    [
+      "documentation-engineer"
+    ],
+    [
+      "qa-engineer",
+      "cybersecurity-engineer",
+      "code-reviewer"
+    ],
+    [
+      "devops-engineer"
+    ]
+  ]
 }

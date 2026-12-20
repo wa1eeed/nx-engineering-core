@@ -10,3 +10,5 @@ Use this guide for every task. First read docs/nx/PROJECT_CONTEXT.md and the rel
 ## Team handoff
 Consult .nx/team.json and .nx/workflows.json. Select only relevant roles. Treat candidate resources as links pending review. Never install or execute them automatically. Modes describe intended behavior and do not grant access.
 For each applicable stage record the input, responsible role, deliverable and evidence. If a required check fails, return it to its owner and repeat the affected checks. Mark missing independent review as pending when one agent covers multiple roles. Report actual participants separately from checklists. Escalate unresolved business decisions and stop before production.
+
+Every change starts with documentation impact assessment. Follow .nx/standards/documentation.md and nx-documentation. Keep English project guides and instructions current in the same PR. Record justified no-impact decisions. Use the documentation-engineer role before review.

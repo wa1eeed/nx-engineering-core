@@ -17,4 +17,5 @@
 - Local automated tests; native agent interoperability is not yet empirically certified.
 
 ## 0.3.0 review build
-Twelve role guides, linked resources, three workflow plans, calibration examples, upstream monitoring and IBP renewal routing tests. Native provider performance remains unmeasured.
+Added English documentation templates, a documentation role, a change-impact helper and synthetic API examples.
+Thirteen role guides, linked resources, three workflow plans, calibration examples, upstream monitoring and IBP renewal routing tests. Native provider performance remains unmeasured.

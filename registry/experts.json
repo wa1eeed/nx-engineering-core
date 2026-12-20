@@ -195,6 +195,21 @@
         "scenario": "A green build omits a business invariant",
         "criterion": "request focused regression evidence before recommending merge"
       }
+    },
+    {
+      "id": "documentation-engineer",
+      "title": "Documentation Engineer",
+      "instructions": "roles/documentation-engineer.md",
+      "version": "0.3.0",
+      "skills": [
+        "nx-documentation"
+      ],
+      "resources": [],
+      "mode": "propose-edits",
+      "evaluation": {
+        "scenario": "An API becomes asynchronous",
+        "criterion": "Update consumer contract, recovery, examples, billing and migration evidence"
+      }
     }
   ]
 }
