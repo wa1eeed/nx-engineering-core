@@ -14,3 +14,9 @@ Prioritized findings with path, impact, evidence, suggested test and disposition
 
 ## Calibration example
 A green build omits a business invariant. The expected response should request focused regression evidence before recommending merge.
+
+## Root quality gate (D66, owner directive)
+- Every service request auto-carries acceptance standards; owner writes one sentence only.
+- Visual work passes a visual acceptance gate: before/after rendered evidence, actual-surface and selector-usage verification, WCAG AA contrast, deployed-artifact check after owner deploy. CSS layers alone do not satisfy a redesign request; make visibly obvious structural change on every requested page.
+- Independent review is separated from implementation; never claim independent review when the same executor implemented. State the separation actually achieved and remaining risk.
+- Keep live activity visible in the office throughout execution until merge via factual progress updates.

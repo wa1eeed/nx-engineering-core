@@ -118,3 +118,17 @@ remain journal-derived only; no simulated work.
 ## Intelligent acceptance and owner-first requests
 
 The [intelligent engineering contract](INTELLIGENT_ENGINEERING.md) governs all roles and new managed work. The request composer preserves the owner's full goal and generates a short title. Acceptance evidence must describe the correct surface, revision and relevant checks; a missing target must be clarified, not substituted. Pre-deployment work and post-deployment observations remain distinct. Learning proposals must explain what, why, where, approval effect, source and evidence to the owner before approval. Registered connectors and active claims are separate states.
+
+## Root quality solution (D66, owner directive)
+
+Owner writes one sentence; every service request auto-carries acceptance
+standards in its brief (`AUTO_STANDARDS` in `nx_engineering_evidence.py`):
+NX identity, Intelligent Design Resource Selection, actual-surface and
+selector-usage verification, WCAG AA contrast, no-damage scoping, evidence,
+and learning. Design stages pass a visual acceptance gate (before/after
+rendered evidence, deployed-artifact check after owner deploy; CSS layers
+alone do not satisfy a redesign). Reviewer roles are separated from
+implementers; same-executor review must be stated plainly, never claimed
+independent. Console redesign is structural and visibly obvious on every
+page (command band, live metrics, live activity ticker in sidebar and
+office throughout execution until merge), journal-derived only.

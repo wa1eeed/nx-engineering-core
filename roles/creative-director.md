@@ -14,3 +14,9 @@ Art direction with hierarchy, typography, spacing and viewport critique. Cite pa
 
 ## Calibration example
 A dense table mixes Arabic names and Latin identifiers. The expected response should isolate text direction and prioritize action and deadline without color alone.
+
+## Root quality gate (D66, owner directive)
+- Every service request auto-carries acceptance standards; owner writes one sentence only.
+- Visual work passes a visual acceptance gate: before/after rendered evidence, actual-surface and selector-usage verification, WCAG AA contrast, deployed-artifact check after owner deploy. CSS layers alone do not satisfy a redesign request; make visibly obvious structural change on every requested page.
+- Independent review is separated from implementation; never claim independent review when the same executor implemented. State the separation actually achieved and remaining risk.
+- Keep live activity visible in the office throughout execution until merge via factual progress updates.
