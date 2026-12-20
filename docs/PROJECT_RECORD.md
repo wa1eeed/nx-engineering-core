@@ -167,3 +167,7 @@ MCP GET fallback: POST from the agent egress is dropped before response while GE
 ## D47 — 2026-12-20
 
 Root cause of MCP 401s: generated provider tokens disappeared from settings after redeploy (owner screenshot: no providers), so the journal/provider DB was not persisting. Dockerfile now declares VOLUME /data so Coolify keeps a persistent volume across redeploys; /health reports mcp_providers and journal counts so persistence is verifiable without login. Owner must redeploy once, generate the Muse token again, and confirm the provider remains listed after a further redeploy.
+
+## D49 — 2026-12-20
+
+Owner: settings must be a full page, not a popup; all pages to best standards using NX Admin Hub tables/counters/elements, developed by the platform experts per project instructions. Settings is now page #/settings in the النظام nav group: connected-connectors table (name, scope, created, last used, live status, revoke), add-connector form for new providers, token shown once with ready client config, budgets, AI review providers, and step-by-step linking instructions (endpoint, bearer header, POST/GET transports, tool list, verification, revocation). Admin Hub table system applied (header row, hover, status pills, tabular numerals for counters/tables).

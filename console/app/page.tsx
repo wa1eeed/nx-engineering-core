@@ -4,11 +4,11 @@ import {LayoutDashboard,Users,ClipboardCheck,BookOpen,Flag,History,Plus,ArrowUpL
 import {roles,skills,sources,plan,flows} from './catalog.json'
 const names=['قائد التقنية','مدير المنتج','معماري البرمجيات','تجربة المستخدم','المدير الإبداعي','هندسة الواجهات','هندسة الخلفية','قواعد البيانات','الأمن السيبراني','تشغيل الأنظمة','ضمان الجودة','مراجعة الكود','التوثيق الهندسي','هندسة MCP','الربط الحكومي','تجربة الأنظمة','تجربة الجوال','نظام التصميم','تصميم الحركة','جودة التصميم','صفحات التسويق']
 const titles=['سجل الفريق','تهيئة المشاريع','فهم بنية المشروع','تغطية المعايير','سجل المراجعات','مراقبة فحوصات المركز','مراقبة المشاريع','إعادة التحقق','استلام مزودي الذكاء','التحقق من الهوية','تشغيل الوكلاء','ميزانية النماذج','اللوحة السحابية','إدارة التحديثات','المكتب الافتراضي','تقييم الخبراء','نظام التصميم','الامتثال','المراجعة الأمنية','صلاحيات MCP','التشغيل والتعافي','تجربة IBP','التحسين المستمر','التوثيق','اعتماد الإطلاق']
-const tabs=['نظرة عامة','المكتب الافتراضي','المهام','فريق الخبراء','خطة الإطلاق','مكتبة المعرفة','سجل الأحداث','مشاريعنا']
-const icons=[LayoutDashboard,Building2,ClipboardCheck,Users,Flag,BookOpen,History,GitBranch]
+const tabs=['نظرة عامة','المكتب الافتراضي','المهام','فريق الخبراء','خطة الإطلاق','مكتبة المعرفة','سجل الأحداث','مشاريعنا','الإعدادات وربط MCP']
+const icons=[LayoutDashboard,Building2,ClipboardCheck,Users,Flag,BookOpen,History,GitBranch,Settings]
 const navOrder=[0,7,1,2,3,4,5,6]
-const routes=['overview','office','tasks','experts','roadmap','knowledge','events','projects']
-const intros=['حالة المنظومة ومشاريعها وخبرائها في لمحة، وكل إجراء رئيسي من هنا.','غرفة العمليات: حضور الخبراء وخطوط عملهم لحظة بلحظة من السجل.','كل مهمة مسندة لخبير، بحالتها ودليلها، قابلة للبحث والتصفية.','فريق الخبراء: تخصص كل خبير وسجله وأداؤه من عمله الفعلي.','خطة إطلاق المنظومة ومراحلها وحالة كل مرحلة.','المعايير والمهارات ومصادر التصميم التي يعمل بها الخبراء.','سجل أحداث المنظومة كاملاً بترتيبه الزمني.','كل مشاريع NX: ربط الريبو، طلب خدمة من الخبراء، ومتابعة التقدم.']
+const routes=['overview','office','tasks','experts','roadmap','knowledge','events','projects','settings']
+const intros=['حالة المنظومة ومشاريعها وخبرائها في لمحة، وكل إجراء رئيسي من هنا.','غرفة العمليات: حضور الخبراء وخطوط عملهم لحظة بلحظة من السجل.','كل مهمة مسندة لخبير، بحالتها ودليلها، قابلة للبحث والتصفية.','فريق الخبراء: تخصص كل خبير وسجله وأداؤه من عمله الفعلي.','خطة إطلاق المنظومة ومراحلها وحالة كل مرحلة.','المعايير والمهارات ومصادر التصميم التي يعمل بها الخبراء.','سجل أحداث المنظومة كاملاً بترتيبه الزمني.','كل مشاريع NX: ربط الريبو، طلب خدمة من الخبراء، ومتابعة التقدم.','موصلات MCP المربوطة، إضافة مزودين جدد، تعليمات الربط، والميزانيات.']
 const states:any={queued:"في الانتظار",waiting:'بانتظار المرحلة السابقة',running:"قيد التنفيذ",open:'مسندة',review:'للمراجعة',blocked:'متوقفة',done:'منجزة',Ready:'متحقق',Partial:'جزئي',Planned:'مخطط'}
 const next:any={running:[],queued:[],waiting:['open','blocked'],open:['review','blocked'],review:['done','blocked','open'],blocked:['open'],done:['open']}
 const role=(id:string)=>names[roles.findIndex(r=>r.id===id)]||id
@@ -76,7 +76,7 @@ export default function Page(){
  return <button className="line" key={id} onClick={()=>M({test,title:titles[i],id,owner,status})}><em>{id}</em><div><b>{titles[i]}</b><small>{role(owner)}</small></div>{badge(status)}<ChevronLeft size={15}/></button>})}
  return <div className="shell" onKeyDown={e=>{if(e.key==='Escape')M(null)}}>
  <aside><div className="brand"><strong>NX</strong><div>المكتب الهندسي<small>ENGINEERING CORE</small></div></div>
- <nav>{[[[0,7],'المنظومة'],[[1,2,3],'العمليات'],[[4,5,6],'المعرفة والإطلاق']].map(([idx,g]:any)=><div key={g} className="navgroup"><span>{g}</span>{idx.map((i:number)=>{const Icon=icons[i];return <button key={tabs[i]} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{tabs[i]}</button>})}</div>)}<button onClick={()=>M({settings:true})}><Settings size={19}/>الإعدادات وربط MCP</button></nav>
+ <nav>{[[[0,7],'المنظومة'],[[1,2,3],'العمليات'],[[4,5,6],'المعرفة والإطلاق'],[[8],'النظام']].map(([idx,g]:any)=><div key={g} className="navgroup"><span>{g}</span>{idx.map((i:number)=>{const Icon=icons[i];return <button key={tabs[i]} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{tabs[i]}</button>})}</div>)}</nav>
  <form method="post" action="/logout"><button>تسجيل الخروج</button></form><a className="source" href={cfg.core_url||repo} target="_blank" rel="noreferrer"><GitBranch size={18}/>المستودع المركزي<ArrowUpLeft size={17}/></a></aside>
  <main><header><div><small>NX SOLUTIONS　 /　 {live?(stale?"● البث متصل لكنه صامت منذ فترة — البيانات قد تكون قديمة":"● بث الأحداث متصل"):"○ البث غير متصل — البيانات قد تكون قديمة"}</small><span className="pretitle">NX Engineering Core · {tab===7||tab===0?'المنظومة':tab<4?'العمليات':'المعرفة والإطلاق'}</span><h1>{tabs[tab]}</h1><p className="pageintro">{intros[tab]}</p></div><div className="tools"><button className="cmdk" onClick={()=>PA(true)} aria-label="بحث سريع">بحث سريع <kbd>Ctrl K</kbd></button><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
  <select aria-label="المشروع" value={project} onChange={e=>P(e.target.value)}><option value="">كل المشاريع</option>{[...new Set([...Object.keys(cfg.projects),...current.map(r=>r.project)])].map(v=><option key={v}>{v}</option>)}</select>
@@ -88,7 +88,7 @@ export default function Page(){
 <button onClick={()=>add(0,'فحص مشروع قائم','scan')}>فحص مشروع قائم<small>{Object.keys(cfg.projects).length} مشروع مربوط بالقراءة فقط</small></button>
 <button onClick={()=>add(0,'','provider')}>طلب رأي خبير<small>{cfg.providers.length} مزود مهيأ · لا يغير الكود</small></button>
 <button onClick={()=>go(7)}>مشاريعنا<small>{Object.keys(cfg.projects).length} مشروع مربوط · ربط وتطوير</small></button>
-<button onClick={()=>M({settings:true})}>الإعدادات وربط MCP<small>مزودون وتوكنات وميزانيات</small></button>
+<button onClick={()=>go(8)}>الإعدادات وربط MCP<small>مزودون وتوكنات وميزانيات</small></button>
 </div><div className="hero"><div><small>خطة الإطلاق　 /　 NX CORE</small><h2>جاهزية المنظومة</h2><p>المراجعة مستمرة · لم يُعتمد الإطلاق الإنتاجي</p>
  <div className="bar">{['Ready','Partial','Planned'].flatMap(s=>plan.filter(a=>a[2]===s).map(x=><i key={x[0]} className={s}/>))}</div>
  <div className="legend">{['Ready','Partial','Planned'].map(s=><b key={s}>{plan.filter(x=>x[2]===s).length} {states[s]}</b>)}</div></div>
@@ -141,14 +141,13 @@ export default function Page(){
 <button onClick={()=>{PA(false);add(0,'','orchestrate')}}>طلب خدمة جديد من فريق الخبراء</button>
 </div></article></div>}
 {toast&&<div className="toast" role="status">{toast}</div>}
- <footer>نسخة تجريبية خاصة · بيانات الفريق والخطة من لقطة المستودع · سجل المهام {connected?'متصل':'غير متصل'}</footer>
- </main>
- {modal&&<div className="shade" onClick={()=>M(null)}><article role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>M(null)} aria-label="إغلاق"><X/></button>
- {error&&<p role="alert">{error}</p>}
- {modal.settings?<><h2>الإعدادات وربط MCP</h2><p>المشاريع وربط الريبو في صفحة «مشاريعنا» بالقائمة الرئيسية. هنا إعدادات المنظومة وربط مزودي MCP فقط.</p>
+{tab===8&&<><section><h3>الموصلات المربوطة</h3><p>المشاريع وربط الريبو في صفحة «مشاريعنا» بالقائمة الرئيسية. هنا إعدادات المنظومة وربط مزودي MCP فقط.</p>
 <h3>مزودو MCP — ربط الوكلاء بالمنظومة</h3>
 <p>ولّد توكن باسم كل مزود أو منفذ ‏(Muse، Codex، Claude…) واربطه مباشرة بنقطة MCP. التوكن يظهر مرة واحدة ويحفظ في الخادم مشفرا بالهاش فقط. صلاحية القراءة للمراقبة، والكتابة لإطلاق خطوط عمل الخبراء والتحكم بالمهام.</p>
-{(cfg.mcp?.providers||[]).map((v:any)=><div className="log" key={v.id}><b>{v.name}</b> · {v.scopes.includes('write')?'قراءة وكتابة':'قراءة فقط'} · أنشئ {new Date(v.stamp).toLocaleDateString('ar-SA-u-ca-gregory')}{v.last_used?' · آخر استخدام '+ago(v.last_used):' · لم يستخدم بعد'}<button onClick={()=>saveMcp({action:'remove',id:v.id})}>إلغاء الربط</button></div>)}
+<div className="tablewrap"><table className="table"><thead><tr><th>الموصل</th><th>الصلاحية</th><th>أُنشئ</th><th>آخر استخدام</th><th>الحالة</th><th></th></tr></thead><tbody>
+{(cfg.mcp?.providers||[]).map((v:any)=><tr key={v.id}><td><b>{v.name}</b></td><td>{v.scopes.includes('write')?'قراءة وكتابة':'قراءة فقط'}</td><td>{new Date(v.stamp).toLocaleDateString('ar-SA-u-ca-gregory')}</td><td>{v.last_used?ago(v.last_used):'لم يستخدم بعد'}</td><td><span className={v.last_used?'done':'review'}>{v.last_used?'متصل':'بانتظار أول اتصال'}</span></td><td><button onClick={()=>saveMcp({action:'remove',id:v.id})}>إلغاء الربط</button></td></tr>)}
+{!(cfg.mcp?.providers||[]).length&&<tr><td colSpan={6}>لا موصلات مربوطة بعد.</td></tr>}
+</tbody></table></div>
 {!(cfg.mcp?.providers||[]).length&&<p>لا مزودين مربوطين بعد. ابدأ بتوليد توكن باسم Muse بصلاحية كتابة.</p>}
 <form onSubmit={e=>{e.preventDefault();saveMcp(Object.fromEntries(new FormData(e.currentTarget)));e.currentTarget.reset()}}>
 <label>اسم المزود أو المنفذ<input required name="name" maxLength={60} placeholder="Muse"/></label>
@@ -162,7 +161,20 @@ export default function Page(){
 <h3>ميزانيات المزودين</h3>{Object.keys(cfg.budgets||{}).length?Object.entries(cfg.budgets).map(([k,v]:any)=><div className="log" key={k}>{k} · صرف اليوم ${v.spent_today_usd} من ${v.daily_usd} · سقف الطلب ${v.per_request_usd}</div>):<p>لا ميزانيات مهيأة؛ أي مزود بلا ميزانية مرفوض افتراضيا.</p>}
 <h3>مراجعة الذكاء الاصطناعي</h3><p>{cfg.providers.join('، ')||'لم يربط أي مزود'}</p>
 <p>لا يوجد تنفيذ أو نشر تلقائي للكود. أدوات MCP للقراءة افتراضيا، والكتابة مقصورة على تسجيل مهمة يدوية بمفتاح عدم تكرار عند تفعيل نطاق write.</p>
-<a href={repo+'/blob/main/docs/COOLIFY.md'} target="_blank" rel="noreferrer">دليل الربط والتشغيل ←</a></>:modal.add?<form onSubmit={e=>{e.preventDefault();save(Object.fromEntries(new FormData(e.currentTarget)))}}><h2>كيف تريد التعامل مع الطلب؟</h2>
+<a href={repo+'/blob/main/docs/COOLIFY.md'} target="_blank" rel="noreferrer">دليل الربط والتشغيل ←</a>
+<h3>تعليمات الربط</h3>
+<ol className="steps">
+<li>ولّد توكن باسم المزود ‏(Muse، Codex، Claude…) واختر الصلاحية: قراءة للمراقبة، قراءة وكتابة لإطلاق خطوط عمل الخبراء والتحكم بالمهام والمشاريع.</li>
+<li>انسخ التوكن فور ظهوره — يظهر مرة واحدة ويحفظ في الخادم بالهاش فقط — وأعطه للمزود عبر قناة آمنة، لا في محادثة عامة ولا في Git.</li>
+<li>يربط المزود على نقطة MCP: <code dir="ltr">{location.origin}/mcp</code> بترويسة <code dir="ltr">Authorization: Bearer &lt;token&gt;</code> ‏(POST JSON-RPC، وGET بديل للشبكات التي تسقط POST).</li>
+<li>الأدوات: nx_status، nx_tasks، nx_orchestrate، nx_task_create، nx_task_transition، nx_project_link. الكتابة تفرض من الخادم حسب صلاحية التوكن.</li>
+<li>تحقق من نجاح الربط: يظهر الموصل في الجدول أعلاه بحالة «متصل» وآخر استخدام محدث. إلغاء الربط يوقف التوكن فوراً.</li>
+</ol></section></>}
+  <footer>نسخة تجريبية خاصة · بيانات الفريق والخطة من لقطة المستودع · سجل المهام {connected?'متصل':'غير متصل'}</footer>
+ </main>
+ {modal&&<div className="shade" onClick={()=>M(null)}><article role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>M(null)} aria-label="إغلاق"><X/></button>
+ {error&&<p role="alert">{error}</p>}
+ {modal.add?<form onSubmit={e=>{e.preventDefault();save(Object.fromEntries(new FormData(e.currentTarget)))}}><h2>كيف تريد التعامل مع الطلب؟</h2>
 <label>طريقة العمل<select name="mode" value={mode} onChange={e=>A(e.target.value)}>
 <option value="orchestrate">تنفيذ عبر فريق الخبراء (توزيع تلقائي)</option><option value="manual">تسجيل يدوي بلا تشغيل</option><option value="plan">توليد خطة فريق محلية</option><option value="scan">تشغيل فحص المستودع</option><option value="provider">مراجعة نصية عبر مزود</option></select></label>
 {mode==='scan'?<><p>يفحص آخر نسخة Git موجودة على الخادم وينشئ متابعات للنقاط غير المحسومة. لا يرسل الكود لأي مزود.</p>
