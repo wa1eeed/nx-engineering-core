@@ -139,3 +139,7 @@ HTTP MCP control endpoint on the console (`POST /mcp`, JSON-RPC, bearer `NX_MCP_
 ## D40 — 2026-12-20
 
 Named MCP provider registry in console settings: owner generates a token per provider/port (Muse, Codex, Claude, …) with read or read+write scope, shown once with a ready MCP client config (endpoint + bearer header); only the SHA-256 hash is stored, last-used is tracked, revocation is immediate, and read-only tokens are denied write tools server-side. Multiple providers connect to the same live journal concurrently. First provider to connect: Muse, to continue building the system through its own MCP.
+
+## D41 — 2026-12-20
+
+Information architecture correction (owner): projects are a primary surface, not a settings section. New «مشاريعنا» page in main navigation (second item): every NX project as a card with profile, repo link, scan mode, task/pipeline progress, and direct actions (request service from expert team, project tasks, repo scan, unlink), plus the link-project form. Settings now contains only system/MCP concerns: named MCP providers/tokens, budgets, AI review providers. Full console audit against the quality gate: request service, office, tasks, experts, roadmap, knowledge, events, projects, settings/MCP all reachable from persistent navigation or visible primary actions; command palette covers search across all of them.

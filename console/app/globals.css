@@ -72,3 +72,11 @@ article[role=dialog]{animation:rise2 .22s ease}
 details{margin-top:16px;border:1px solid var(--line);border-radius:13px;padding:12px 15px}
 details summary{cursor:pointer;font-weight:800}
 @media (max-width:640px){.profilehead{flex-direction:column;align-items:flex-start}.profilehead .avatar{width:140px}}
+
+/* Projects page (D41) */
+.projectcard{display:flex;flex-direction:column;gap:6px}
+.projectcard b{font-size:21px}
+.cardactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cardactions button{border:1px solid var(--line);border-radius:11px;padding:8px 13px;font-weight:700;background:#fff}
+.cardactions button:hover{border-color:var(--accent-2)}
+.cardactions .primary{background:var(--accent);color:#fff;border-color:var(--accent)}

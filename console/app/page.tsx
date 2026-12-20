@@ -4,8 +4,9 @@ import {LayoutDashboard,Users,ClipboardCheck,BookOpen,Flag,History,Plus,ArrowUpL
 import {roles,skills,sources,plan,flows} from './catalog.json'
 const names=['قائد التقنية','مدير المنتج','معماري البرمجيات','تجربة المستخدم','المدير الإبداعي','هندسة الواجهات','هندسة الخلفية','قواعد البيانات','الأمن السيبراني','تشغيل الأنظمة','ضمان الجودة','مراجعة الكود','التوثيق الهندسي','هندسة MCP','الربط الحكومي','تجربة الأنظمة','تجربة الجوال','نظام التصميم','تصميم الحركة','جودة التصميم','صفحات التسويق']
 const titles=['سجل الفريق','تهيئة المشاريع','فهم بنية المشروع','تغطية المعايير','سجل المراجعات','مراقبة فحوصات المركز','مراقبة المشاريع','إعادة التحقق','استلام مزودي الذكاء','التحقق من الهوية','تشغيل الوكلاء','ميزانية النماذج','اللوحة السحابية','إدارة التحديثات','المكتب الافتراضي','تقييم الخبراء','نظام التصميم','الامتثال','المراجعة الأمنية','صلاحيات MCP','التشغيل والتعافي','تجربة IBP','التحسين المستمر','التوثيق','اعتماد الإطلاق']
-const tabs=['نظرة عامة','المكتب الافتراضي','المهام','فريق الخبراء','خطة الإطلاق','مكتبة المعرفة','سجل الأحداث']
-const icons=[LayoutDashboard,Building2,ClipboardCheck,Users,Flag,BookOpen,History]
+const tabs=['نظرة عامة','المكتب الافتراضي','المهام','فريق الخبراء','خطة الإطلاق','مكتبة المعرفة','سجل الأحداث','مشاريعنا']
+const icons=[LayoutDashboard,Building2,ClipboardCheck,Users,Flag,BookOpen,History,GitBranch]
+const navOrder=[0,7,1,2,3,4,5,6]
 const states:any={queued:"في الانتظار",waiting:'بانتظار المرحلة السابقة',running:"قيد التنفيذ",open:'مسندة',review:'للمراجعة',blocked:'متوقفة',done:'منجزة',Ready:'متحقق',Partial:'جزئي',Planned:'مخطط'}
 const next:any={running:[],queued:[],waiting:['open','blocked'],open:['review','blocked'],review:['done','blocked','open'],blocked:['open'],done:['open']}
 const role=(id:string)=>names[roles.findIndex(r=>r.id===id)]||id
@@ -69,7 +70,7 @@ export default function Page(){
  return <button className="line" key={id} onClick={()=>M({test,title:titles[i],id,owner,status})}><em>{id}</em><div><b>{titles[i]}</b><small>{role(owner)}</small></div>{badge(status)}<ChevronLeft size={15}/></button>})}
  return <div className="shell" onKeyDown={e=>{if(e.key==='Escape')M(null)}}>
  <aside><div className="brand"><strong>NX</strong><div>المكتب الهندسي<small>ENGINEERING CORE</small></div></div>
- <nav>{tabs.map((v,i)=>{const Icon=icons[i];return <button key={v} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{v}</button>})}<button onClick={()=>M({settings:true})}><Settings size={19}/>الإعدادات وربط MCP</button></nav>
+ <nav>{navOrder.map(i=>{const Icon=icons[i];return <button key={tabs[i]} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{tabs[i]}</button>})}<button onClick={()=>M({settings:true})}><Settings size={19}/>الإعدادات وربط MCP</button></nav>
  <form method="post" action="/logout"><button>تسجيل الخروج</button></form><a className="source" href={cfg.core_url||repo} target="_blank" rel="noreferrer"><GitBranch size={18}/>المستودع المركزي<ArrowUpLeft size={17}/></a></aside>
  <main><header><div><small>NX SOLUTIONS　 /　 {live?(stale?"● البث متصل لكنه صامت منذ فترة — البيانات قد تكون قديمة":"● بث الأحداث متصل"):"○ البث غير متصل — البيانات قد تكون قديمة"}</small><h1>{tabs[tab]}</h1></div><div className="tools"><button className="cmdk" onClick={()=>PA(true)} aria-label="بحث سريع">بحث سريع <kbd>Ctrl K</kbd></button><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
  <select aria-label="المشروع" value={project} onChange={e=>P(e.target.value)}><option value="">كل المشاريع</option>{[...new Set([...Object.keys(cfg.projects),...current.map(r=>r.project)])].map(v=><option key={v}>{v}</option>)}</select>
@@ -80,7 +81,8 @@ export default function Page(){
 <button onClick={()=>add(0,'خطة مشروع جديد','plan')}>تخطيط مشروع جديد<small>اختيار الخبراء والمهارات</small></button>
 <button onClick={()=>add(0,'فحص مشروع قائم','scan')}>فحص مشروع قائم<small>{Object.keys(cfg.projects).length} مشروع مربوط بالقراءة فقط</small></button>
 <button onClick={()=>add(0,'','provider')}>طلب رأي خبير<small>{cfg.providers.length} مزود مهيأ · لا يغير الكود</small></button>
-<button onClick={()=>M({settings:true})}>إعدادات المنظومة<small>ربط المشاريع والريبو وMCP</small></button>
+<button onClick={()=>go(7)}>مشاريعنا<small>{Object.keys(cfg.projects).length} مشروع مربوط · ربط وتطوير</small></button>
+<button onClick={()=>M({settings:true})}>الإعدادات وربط MCP<small>مزودون وتوكنات وميزانيات</small></button>
 </div><div className="hero"><div><small>خطة الإطلاق　 /　 NX CORE</small><h2>جاهزية المنظومة</h2><p>المراجعة مستمرة · لم يُعتمد الإطلاق الإنتاجي</p>
  <div className="bar">{['Ready','Partial','Planned'].flatMap(s=>plan.filter(a=>a[2]===s).map(x=><i key={x[0]} className={s}/>))}</div>
  <div className="legend">{['Ready','Partial','Planned'].map(s=><b key={s}>{plan.filter(x=>x[2]===s).length} {states[s]}</b>)}</div></div>
@@ -98,6 +100,29 @@ export default function Page(){
  {tab===2&&<section>{visible.map(task)}{!visible.length&&<p>لا توجد مهام مطابقة.</p>}</section>}
  {tab===4&&<section><p>خطة المركز المشتركة · تفاصيل وآلية قبول لكل بند</p>{roadmap()}</section>}
  {tab===5&&<section>{[...skills.map(x=>({kind:'skills',name:x.id,info:x})),...sources.map(x=>({kind:'sources',name:x.name,info:x})),...Object.entries(flows).map(([name,info])=>({kind:'flows',name,info}))].filter(x=>(!filter||x.kind===filter)&&match(x.name)).map(x=><button className="line" key={x.kind+x.name} onClick={()=>M({item:x})}><b dir="ltr">{x.name}</b><small>{x.kind}</small><ChevronLeft size={16}/></button>)}</section>}
+ {tab===7&&<><p>كل مشاريع NX في مكان واحد: اربط كل مشروع بريبوه وملفه، واطلب خدمة من فريق الخبراء لأي مشروع، وتابع مهامه وخطوط عمله من بطاقته.</p>
+<div className="grid">{Object.entries(cfg.projects).map(([k,v]:any)=>{const mine=current.filter((r:any)=>r.project===k);const open=mine.filter((r:any)=>r.state!=='done');return <article className="profile projectcard" key={k}>
+<em>{v.profile}</em><b>{k}</b>
+{v.repo_url?<a href={v.repo_url} target="_blank" rel="noreferrer">{v.repo} ↗</a>:<small>لا ريبو مربوط</small>}
+<small>{v.auto?'فحص تلقائي كل 24 ساعة':'فحص عند الطلب'} · {v.source==='env'?'من بيئة الخادم':'مربوط من اللوحة'}</small>
+<span className="perfbar"><i style={{width:(mine.length?Math.round(100*mine.filter((r:any)=>r.state==='done').length/mine.length):0)+'%'}}/></span>
+<small>{open.length} مهمة جارية · {mine.filter((r:any)=>r.state==='done').length} منجزة · {mine.filter((r:any)=>r.pipeline).length} مرحلة خط عمل</small>
+<div className="cardactions">
+<button className="primary" onClick={()=>{P(k);add(0,'','orchestrate')}}>اطلب خدمة</button>
+<button onClick={()=>{P(k);go(2)}}>مهام المشروع</button>
+<button onClick={()=>{P(k);add(0,'فحص مشروع قائم','scan')}}>فحص الريبو</button>
+{v.source!=='env'&&<button onClick={()=>saveProject({id:k,profile:v.profile,action:'remove'})}>فك الربط</button>}
+</div></article>})}
+{!Object.keys(cfg.projects).length&&<p>لا مشاريع مربوطة بعد. اربط أول مشروع من النموذج التالي، وابدأ بـ IBP.</p>}
+</div>
+<section><h3>ربط مشروع جديد</h3>
+<form onSubmit={e=>{e.preventDefault();saveProject(Object.fromEntries(new FormData(e.currentTarget)));e.currentTarget.reset()}}>
+<label>معرف المشروع<input required name="id" pattern="[a-z0-9][a-z0-9-]*" placeholder="ibp" maxLength={60}/></label>
+<label>ملف المشروع<select name="profile">{cfg.profiles.map((v:string)=><option key={v}>{v}</option>)}</select></label>
+<label>رابط الريبو أو owner/name<input name="repo" dir="ltr" placeholder="https://github.com/wa1eeed/nx-ibp" maxLength={120}/></label>
+<label><input type="checkbox" name="auto" value="yes"/> فحص محلي تلقائي كل 24 ساعة (يتطلب نسخة Git على الخادم)</label>
+<button className="primary" disabled={busy}>ربط المشروع</button></form>
+<p>الربط هوية وتنقل وتهيئة للفحص والتطوير عبر المنظومة. تطوير المشروع بفرع وPR مراجع، لا كتابة مباشرة.</p></section></>}
  {tab===6&&<section>{history(rows.filter(t=>(!project||t.project===project)&&match(t.note+t.title)))}{!rows.length&&<p>سيظهر هنا كل تغيير تحفظه.</p>}</section>}
  </>}
  {palette&&<div className="shade top" onClick={()=>PA(false)}><article role="dialog" aria-modal="true" aria-label="بحث سريع" className="palette" onClick={e=>e.stopPropagation()}>
@@ -114,18 +139,7 @@ export default function Page(){
  </main>
  {modal&&<div className="shade" onClick={()=>M(null)}><article role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>M(null)} aria-label="إغلاق"><X/></button>
  {error&&<p role="alert">{error}</p>}
- {modal.settings?<><h2>إعدادات المنظومة</h2><h3>المشاريع المربوطة</h3>
-{Object.keys(cfg.projects).length===0&&<p>لا توجد مشاريع مربوطة بعد. أضف أول مشروع من النموذج التالي، وابدأ بـ IBP.</p>}
-{Object.entries(cfg.projects).map(([k,v]:any)=><div className="log" key={k}><b>{k}</b> · {v.profile} · {v.auto?'فحص كل 24 ساعة':'فحص عند الطلب'} · {v.source==='env'?'من بيئة الخادم':'من إعدادات اللوحة'}{v.repo_url&&<> · <a href={v.repo_url} target="_blank" rel="noreferrer">{v.repo} ↗</a></>}{v.source!=='env'&&<button onClick={()=>saveProject({id:k,profile:v.profile,action:'remove'})}>إزالة</button>}</div>)}
-<form onSubmit={e=>{e.preventDefault();saveProject(Object.fromEntries(new FormData(e.currentTarget)))}}>
-<h3>ربط مشروع</h3>
-<label>معرف المشروع<input required name="id" pattern="[a-z0-9][a-z0-9-]*" placeholder="ibp" maxLength={60}/></label>
-<label>ملف المشروع<select name="profile">{cfg.profiles.map((v:string)=><option key={v}>{v}</option>)}</select></label>
-<label>رابط الريبو أو owner/name<input name="repo" dir="ltr" placeholder="https://github.com/wa1eeed/nx-ibp" maxLength={120}/></label>
-<label><input type="checkbox" name="auto" value="yes"/> فحص محلي تلقائي كل 24 ساعة (يتطلب نسخة Git مربوطة على الخادم)</label>
-<button className="primary" disabled={busy}>حفظ الربط</button></form>
-<p>الربط هنا هوية وتنقّل وتهيئة للفحص والتطوير عبر المنظومة. فحص الكود يحتاج نسخة Git للقراءة فقط على الخادم عند ‎/projects/&lt;id&gt;‎، وتطوير المشروع يتم بفرع وPR مراجع، لا بكتابة مباشرة.</p>
-<h3>المستودع المركزي</h3><p><a href={cfg.core_url||repo} target="_blank" rel="noreferrer">{cfg.core_repo||'wa1eeed/nx-engineering-core'} ↗</a></p>
+ {modal.settings?<><h2>الإعدادات وربط MCP</h2><p>المشاريع وربط الريبو في صفحة «مشاريعنا» بالقائمة الرئيسية. هنا إعدادات المنظومة وربط مزودي MCP فقط.</p>
 <h3>مزودو MCP — ربط الوكلاء بالمنظومة</h3>
 <p>ولّد توكن باسم كل مزود أو منفذ ‏(Muse، Codex، Claude…) واربطه مباشرة بنقطة MCP. التوكن يظهر مرة واحدة ويحفظ في الخادم مشفرا بالهاش فقط. صلاحية القراءة للمراقبة، والكتابة لإطلاق خطوط عمل الخبراء والتحكم بالمهام.</p>
 {(cfg.mcp?.providers||[]).map((v:any)=><div className="log" key={v.id}><b>{v.name}</b> · {v.scopes.includes('write')?'قراءة وكتابة':'قراءة فقط'} · أنشئ {new Date(v.stamp).toLocaleDateString('ar-SA-u-ca-gregory')}{v.last_used?' · آخر استخدام '+ago(v.last_used):' · لم يستخدم بعد'}<button onClick={()=>saveMcp({action:'remove',id:v.id})}>إلغاء الربط</button></div>)}
