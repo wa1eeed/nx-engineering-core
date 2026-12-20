@@ -1,6 +1,6 @@
 # NX Engineering Core decision register
 
-Technical baseline for maintainers. Reviewed against v0.2.0 and the proposed v0.3.0 branch. Verify current merge and runtime status before continuing. This record captures decisions and rationale without private conversation content.
+Historical decisions and current handoff. See [START_HERE](START_HERE.md) for merged work, verification and remaining tasks. This record captures decisions and rationale without private conversation content.
 
 ## Accepted direction and status
 
@@ -23,7 +23,7 @@ Grow toward specialized leadership, product/design, engineering, operations, sec
 Next work covers [operational controls](../documentation-kit/docs/operations/runbook.md), project discovery and conflicts, design specialization, blind evaluations and the IBP pilot. Confirm product onboarding before expanding across the portfolio. For each new decision record date, status, reason, alternatives, scope, superseded decision, owner and proof in an [ADR](../templates/ADR.md). Update this register, [change history](../CHANGELOG.md) and [handoff](../templates/HANDOFF.md) in the same PR. Record unresolved issues and the exact next check.
 
 ## D10 — Agent access
-Evaluate internal platform operations and delegated third-party use separately for every feature. See [MCP policy](../standards/mcp.md). Role, workflow and worksheet are available in the review branch. Provisioning, runtime enforcement, live integration tests, SDK and gateway remain product work.
+Evaluate internal platform operations and delegated third-party use separately for every feature. See [MCP policy](../standards/mcp.md). Role, workflow and worksheet are merged in PR 1. Provisioning, runtime enforcement, live integration tests, SDK and gateway remain product work.
 
 ## D11–D14 — 2026-12-20 design review
 
@@ -31,7 +31,7 @@ Evaluate internal platform operations and delegated third-party use separately f
 |---|---|---|
 | D11 | Build, maintain, improve and learn even between feature releases. Start with cheap deterministic checks. | [Operating model](CONTINUOUS_ENGINEERING.md). Proposed automation, no runtime or deployment delegation. |
 | D12 | Preserve stronger controls and distinguish missing evidence from an absent capability. | Pilot on a private branch, compare with a human inventory and measure missed controls and false positives. |
-| D13 | Separate technical security evidence, contractual duties, regulatory admission and authorization to operate. | [Readiness procedure](REGULATORY_READINESS.md). Shared specialist and planning workflow in review. No regulator submissions or approval claims. |
+| D13 | Separate technical security evidence, contractual duties, regulatory admission and authorization to operate. | [Readiness procedure](REGULATORY_READINESS.md). Shared specialist and planning workflow merged in PR 1. No regulator submissions or approval claims. |
 | D14 | Reuse reviewed lessons without exposing customer or product evidence. | Require an anonymized example, independent review, license check and target-specific tests before distribution. |
 
 Maintain this as a decision history. Preserve previous entries, record supersession and link material changes to PR, verification and dated owner decision. Keep private deliberations and evidence outside public Git. This is a technical synthesis, not a transcript.
@@ -42,8 +42,12 @@ Use a [role-based review queue](DESIGN_INTAKE.md). Separate design guidance, pro
 
 ## D16 — 2026-12-20
 
-Six design specialists, four planning routes, scoped web foundation, path discovery and local snapshot viewer enter review. See [pilot procedure](DESIGN_PILOT.md). Preserve existing product typography. No fleet-wide writes or autonomous grants.
+Six design specialists, four planning routes, scoped web foundation, path discovery and local snapshot viewer merged in PR 1. See [pilot procedure](DESIGN_PILOT.md). Preserve existing product typography. No fleet-wide writes or autonomous grants.
 
 ## D17 — 2026-12-20
 
 [Evidence review](EVIDENCE_REVIEW.md) separates file matches, observed job results and human acceptance. Preserve provenance, avoid attributing checks to agents and keep private findings outside Core. Verify operational readiness independently.
+
+## D18 — 2026-12-20
+
+Keep Core public and store only sanitized, reusable decisions here. Start new sessions from [the maintainer handoff](START_HERE.md). The owner can use an authorized cloud checkout from another device. Use explicit file reads when native instruction discovery is unavailable. Repository access does not convey chat history. Verify each provider independently before claiming automatic discovery.
