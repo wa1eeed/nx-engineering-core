@@ -56,19 +56,15 @@
     "name": "pbakaus/impeccable",
     "url": "https://github.com/pbakaus/impeccable",
     "roles": [
-      "creative-director",
-      "design-reviewer",
-      "design-system-engineer",
-      "enterprise-ux",
-      "frontend-engineer",
-      "motion-designer",
+      "ui-ux-designer",
       "qa-engineer",
-      "ui-ux-designer"
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "pilot",
     "scope": "web",
     "licenseHint": "Apache-2.0",
-    "guidance": "Run a separate visual critique after implementation. Compare actionable findings with human review. Free/license-clear only (owner D70); paid-license items excluded/deleted."
+    "guidance": "Run a separate visual critique after implementation. Compare actionable findings with human review."
   },
   {
     "name": "magicuidesign/magicui",
@@ -386,70 +382,52 @@
     "url": "https://github.com/Leonxlnx/taste-skill",
     "roles": [
       "creative-director",
-      "design-reviewer",
-      "design-system-engineer",
-      "enterprise-ux",
-      "frontend-engineer",
-      "landing-designer",
-      "motion-designer",
-      "ui-ux-designer"
+      "landing-designer"
     ],
     "status": "reference",
     "scope": "marketing",
     "licenseHint": "MIT",
-    "guidance": "Explore differing art directions without overriding the product identity. Free/license-clear only (owner D70); paid-license items excluded/deleted."
+    "guidance": "Explore differing art directions without overriding the product identity."
   },
   {
     "name": "jakubkrehel/make-interfaces-feel-better",
     "url": "https://github.com/jakubkrehel/make-interfaces-feel-better",
     "roles": [
-      "creative-director",
-      "design-reviewer",
+      "ui-ux-designer",
       "design-system-engineer",
-      "enterprise-ux",
-      "frontend-engineer",
-      "motion-designer",
-      "ui-ux-designer"
+      "design-reviewer"
     ],
     "status": "reference",
     "scope": "web",
     "licenseHint": "MIT",
-    "guidance": "Review spacing, edges, hierarchy and interaction feedback in a second pass. Free/license-clear only (owner D70); paid-license items excluded/deleted."
+    "guidance": "Review spacing, edges, hierarchy and interaction feedback in a second pass."
   },
   {
     "name": "vercel-labs/web-interface-guidelines",
     "url": "https://github.com/vercel-labs/web-interface-guidelines",
     "roles": [
-      "creative-director",
-      "design-reviewer",
-      "design-system-engineer",
-      "enterprise-ux",
-      "frontend-engineer",
-      "motion-designer",
       "qa-engineer",
-      "ui-ux-designer"
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "pilot",
     "scope": "web",
     "licenseHint": "MIT",
-    "guidance": "Compare keyboard, form and accessibility findings against a manual checklist. Pin reviewed guidance. Free/license-clear only (owner D70); paid-license items excluded/deleted."
+    "guidance": "Compare keyboard, form and accessibility findings against a manual checklist. Pin reviewed guidance."
   },
   {
     "name": "emilkowalski/skills",
     "url": "https://github.com/emilkowalski/skills",
     "roles": [
-      "creative-director",
-      "design-reviewer",
-      "design-system-engineer",
-      "enterprise-ux",
+      "ui-ux-designer",
       "frontend-engineer",
-      "motion-designer",
-      "ui-ux-designer"
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "reference",
     "scope": "web",
     "licenseHint": "MIT",
-    "guidance": "Review motion duration and interruption behavior. Test rapid input and reduced motion. Free/license-clear only (owner D70); paid-license items excluded/deleted."
+    "guidance": "Review motion duration and interruption behavior. Test rapid input and reduced motion."
   },
   {
     "name": "inspora.design",
@@ -478,7 +456,7 @@
     "status": "reference",
     "scope": "office",
     "licenseHint": "check terms",
-    "guidance": "150+ React components catalog (owner-added D70). Free MIT items via flohoeller/affectui repo are the vendoring source with provenance; Pro items never used without license. Priority agent-UI source. Free/license-clear use only; any paid-license item is excluded and deleted from consideration (owner D70). Free/license-clear only (owner D70); paid-license items excluded/deleted."
+    "guidance": "150+ React components catalog (owner-added D70). Free MIT items via flohoeller/affectui repo are the vendoring source with provenance; Pro items never used without license. Priority agent-UI source. Free/license-clear use only; any paid-license item is excluded and deleted from consideration (owner D70)."
   },
   {
     "name": "60fps.design",
@@ -569,53 +547,40 @@
     "name": "impeccable.style",
     "url": "https://impeccable.style",
     "roles": [
-      "creative-director",
-      "design-reviewer",
-      "design-system-engineer",
-      "enterprise-ux",
-      "frontend-engineer",
-      "motion-designer",
       "qa-engineer",
-      "ui-ux-designer"
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "reference",
     "scope": "web",
     "licenseHint": "check terms",
-    "guidance": "Companion to the Impeccable repository. Do not count twice in evaluations. Free/license-clear only (owner D70); paid-license items excluded/deleted."
+    "guidance": "Companion to the Impeccable repository. Do not count twice in evaluations."
   },
   {
     "name": "thinkui.xyz",
     "url": "https://thinkui.xyz",
     "roles": [
-      "creative-director",
-      "design-reviewer",
+      "ui-ux-designer",
       "design-system-engineer",
-      "enterprise-ux",
-      "frontend-engineer",
-      "motion-designer",
-      "ui-ux-designer"
+      "design-reviewer"
     ],
     "status": "hold",
     "scope": "web",
     "licenseHint": "check terms",
-    "guidance": "Evaluate external MCP reference retrieval only after data-flow and permission review. Free/license-clear only (owner D70); paid-license items excluded/deleted."
+    "guidance": "Evaluate external MCP reference retrieval only after data-flow and permission review."
   },
   {
     "name": "uizze.com",
     "url": "https://uizze.com",
     "roles": [
-      "creative-director",
-      "design-reviewer",
+      "ui-ux-designer",
       "design-system-engineer",
-      "enterprise-ux",
-      "frontend-engineer",
-      "motion-designer",
-      "ui-ux-designer"
+      "design-reviewer"
     ],
     "status": "reference",
     "scope": "web",
     "licenseHint": "check terms",
-    "guidance": "Use as critique prompts for generic UI. Validate specific findings against user tasks. Free/license-clear only (owner D70); paid-license items excluded/deleted."
+    "guidance": "Use as critique prompts for generic UI. Validate specific findings against user tasks."
   },
   {
     "name": "wa1eeed/nx-website (NX Admin Hub)",
