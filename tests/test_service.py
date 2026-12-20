@@ -87,6 +87,38 @@ class ManagedServiceTests(unittest.TestCase):
         report,_=app.acceptance.validate_report(task['acceptance_brief'],raw,'done')
         self.assertEqual(report['reuse_evidence']['revision'],'b'*40)
 
+    def test_project_intelligence_read_only_context_and_reuse(self):
+        request=dict(self.request,title='فهم المشروع',note='Read-only repository inspection',flow='project-intelligence')
+        with self.assertRaises(ValueError):
+            app.write(dict(request,deployment_required=True))
+        row=app.write(request)
+        self.assertEqual(row['experts'],['technical-lead'])
+        packet=app.claim_work(self.a,{'pipeline':row['pipeline']})
+        task=packet['task']
+        self.assertIn('Read-only project intelligence',packet['instruction'])
+        self.assertIsNone(packet['previous_project_context'])
+        finish=dict(task=task['task'],claim_id=task['claim_id'],seq=task['seq'],evidence='Synthetic inspection',state='done',**acceptance_report(task))
+        with self.assertRaises(ValueError):
+            app.update_work(self.a,finish,finish=True)
+        report=dict(repository='org/ibp',revision=FIXTURE_REVISION,sections={
+            k:dict(state='unknown',summary='Synthetic unknown',paths=[]) for k in app.context.SECTIONS})
+        report['sections']['architecture']=dict(state='observed',summary='Fixture architecture',paths=[])
+        with self.assertRaises(ValueError):
+            app.update_work(self.a,dict(finish,project_context=report),finish=True)
+        report['sections']['architecture']['paths']=['README.md']
+        with self.assertRaises(ValueError):
+            app.update_work(self.a,dict(finish,project_context=dict(report,repository='org/wrong')),finish=True)
+        with self.assertRaises(ValueError):
+            app.update_work(self.a,dict(finish,project_context=dict(report,revision='b'*40)),finish=True)
+        completed=app.update_work(self.a,dict(finish,project_context=report),finish=True)
+        self.assertEqual(completed['project_context_revision'],FIXTURE_REVISION)
+        row=app.write(dict(self.request,idempotency_key='fixture-followup'))
+        packet=app.claim_work(self.a,{'pipeline':row['pipeline']})
+        self.assertEqual(packet['previous_project_context']['revision'],FIXTURE_REVISION)
+        self.assertEqual(packet['previous_project_context']['verification'],'provider-reported')
+        with app.connect() as db:
+            self.assertIsNone(app.context.get(db,'ibp','org/remapped'))
+
     def test_classification(self):
         for title,flow in [('تصميم لوحة التحكم','enterprise'),('مراجعة قاعدة البيانات','database'),
                            ('ربط MCP','mcp'),('اختبار الأمن السيبراني','security'),('رفع staging','release'),

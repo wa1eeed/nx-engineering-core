@@ -195,6 +195,24 @@ with sync_playwright() as playwright:
     expect(dialog).to_contain_text('ولا يطبق تغيير تلقائي')
     dialog.get_by_role('button',name='اعتماد لإعداد PR').click()
     expect(entry).to_contain_text('معتمد لإعداد PR')
+    page.keyboard.press('Escape')
+    page.goto(ORIGIN+'/#/projects')
+    card=page.locator('article').filter(has_text='fixture/core')
+    expect(card).to_have_count(1)
+    expect(card).to_contain_text('لا توجد خريطة معرفة بعد')
+    card.get_by_role('button',name='فهم المشروع',exact=True).click()
+    expect(page.locator('.workflow-card .request-title')).to_have_text('فهم المشروع')
+    task=mcp('nx_work_claim',{'project':'fixture-core'})['task']
+    assert task['expert']=='technical-lead' and task['flow']=='project-intelligence'
+    sections={k:dict(state='unknown',summary='Synthetic unknown',paths=[]) for k in
+              ('architecture','business_workflows','data_and_tenancy','interfaces','design_identity',
+               'operations','tests_and_quality','local_instructions','reusable_assets','unknowns')}
+    sections['architecture']=dict(state='observed',summary='Synthetic architecture map',paths=['README.md'])
+    assert mcp('nx_work_finish',dict(finish_report(task),project_context=dict(repository='fixture/core',revision=REVISION,sections=sections)))['state']=='done'
+    page.goto(ORIGIN+'/#/projects')
+    expect(card).to_contain_text('خريطة معرفة مقدمة من المنفذ')
+    card.get_by_text('عرض خريطة معرفة المشروع',exact=True).click()
+    expect(card).to_contain_text('Synthetic architecture map')
     assert not errors,errors
     browser.close()
     print('Browser: owner-goal routing, 21 desks, dual-window SSE, offline/reconnect, named claim/progress, font, mobile, acceptance, owner deployment attestation, learning review passed')

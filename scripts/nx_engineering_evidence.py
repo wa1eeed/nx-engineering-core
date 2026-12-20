@@ -92,6 +92,8 @@ def build_brief(row, routing, target):
         check('asset-origin', 'Inspect the exact authorized read-only source '+source['repo']+' and named '+source['asset_type']+' at a full revision. Cite original paths and dependencies, source rights and behavior. Do not edit the source or copy secrets/data. Block if the asset or source permissions cannot be verified.')
         check('asset-adaptation', 'Explain direct reuse, compatible adaptation, a shared versioned asset or why reuse is unsuitable. Preserve the owner-requested characteristics; for design compare visual structure and interactions while applying target branding; for logic preserve intended semantics, auth, tenancy, contracts and error paths. Cite receiving paths and observations. No unrelated rewrite.')
 
+    if row['flow']=='project-intelligence':
+        check('project-inventory', 'Read-only discovery: record repo-linked, revision-bound context across architecture, workflows, data/tenancy, interfaces, design, operations, tests, local instructions, reusable assets and unknowns. Cite observed paths or mark unknown. Do not change code, deploy, expose secrets or claim independent verification.')
     if role in PLANNERS:
         check('acceptance-scenarios', 'Record concrete success and failure scenarios, mapping to the actual surface, and dependencies/review owners.')
     if role in DESIGN_PLANNERS or (role in PLANNERS and design):

@@ -21,7 +21,7 @@ const gateLabels:Record<string,string>={planned:'معايير القبول جا�
 const learningFields=[['owner_summary','ما المقترح؟'],['why','لماذا نحتاجه؟'],['where','أين سيطبق؟'],['acceptance_effect','ماذا يحدث عند الاعتماد؟'],['evidence','الدليل']]
 const learningComplete=(v:any)=>learningFields.every(([key])=>typeof v[key]==='string'&&v[key].trim())&&Boolean(v.source)
 const isWorking=(r:Row,now:number)=>r.managed&&r.state==='running'&&typeof r.claim_until==='number'&&r.claim_until>now
-const flowName=(v:string)=>({journey:'رحلة المستخدم',enterprise:'تصميم الأنظمة',office:'مراقبة الوكلاء',mobile:'تطبيقات الجوال',landing:'التصميم التسويقي',mcp:'تكامل MCP',release:'التشغيل والإطلاق','government-integration':'ربط حكومي',transaction:'عمليات تجارية',security:'الأمن السيبراني',database:'قواعد البيانات',documentation:'التوثيق',engineering:'التطوير الهندسي',triage:'تقييم الطلب'} as any)[v]||v
+const flowName=(v:string)=>({journey:'رحلة المستخدم',enterprise:'تصميم الأنظمة',office:'مراقبة الوكلاء',mobile:'تطبيقات الجوال',landing:'التصميم التسويقي',mcp:'تكامل MCP',release:'التشغيل والإطلاق','government-integration':'ربط حكومي',transaction:'عمليات تجارية',security:'الأمن السيبراني',database:'قواعد البيانات',documentation:'التوثيق',engineering:'التطوير الهندسي',triage:'تقييم الطلب','project-intelligence':'فهم المشروع (قراءة فقط)'} as any)[v]||v
 function Desk({i,active}:{i:number,active:boolean}){
  const col=['#1baf93','#6479e0','#dc8e46','#a67bd9','#34668a','#aa647f'][i%6]
  const skin=['#e8a679','#b97451','#eac5a1','#967054','#d49a76'][i%5]
@@ -64,9 +64,10 @@ function ExpertGuide({expert}:{expert:any}){
 export default function Page(){
  const [tab,T]=useState(1),[rows,R]=useState<Row[]>([]),[modal,M]=useState<any>(null),[q,Q]=useState(''),[filter,F]=useState(''),[project,P]=useState(''),[error,E]=useState(''),[busy,B]=useState(false),[connected,C]=useState(false)
  const [cfg,K]=useState<any>({projects:{},providers:[],profiles:[]}),[mode,A]=useState('service'),[live,L]=useState(false),[seen,S]=useState(0),[now,N]=useState(Date.now()),[perf,PF]=useState<any[]>([]),[toast,TO]=useState(''),[newToken,NT]=useState<any>(null),[palette,PA]=useState(false),[pq,PQ]=useState('')
+ const [contexts,Contexts]=useState<Record<string,any>>({})
  const [networkOnline,NetworkOnline]=useState(typeof navigator==='undefined'||navigator.onLine)
  const [floorWide,FloorWide]=useState(false),[visiblePage,VisiblePage]=useState(true),[focus,Focus]=useState(''),[learning,Learn]=useState<any[]>([]),[draftId,DraftId]=useState(()=>crypto.randomUUID())
- async function refresh(){try{const r=await fetch('/api/tasks',{cache:'no-store'});if(r.status===401){location.assign('/login');return}if(!r.ok)throw Error();R(await r.json());C(true);E('');fetch('/api/experts',{cache:'no-store'}).then(x=>x.ok?x.json():[]).then(PF).catch(()=>{});fetch('/api/learning',{cache:'no-store'}).then(x=>x.ok?x.json():[]).then(Learn).catch(()=>{});fetch('/api/config',{cache:'no-store'}).then(x=>x.ok?x.json():null).then(x=>x&&K(x)).catch(()=>{})}catch{C(false);E('تعذر الاتصال بسجل الخادم. حدّث الصفحة.')}}
+ async function refresh(){try{const r=await fetch('/api/tasks',{cache:'no-store'});if(r.status===401){location.assign('/login');return}if(!r.ok)throw Error();R(await r.json());C(true);E('');fetch('/api/experts',{cache:'no-store'}).then(x=>x.ok?x.json():[]).then(PF).catch(()=>{});fetch('/api/project-contexts',{cache:'no-store'}).then(x=>x.ok?x.json():{}).then(Contexts).catch(()=>{});fetch('/api/learning',{cache:'no-store'}).then(x=>x.ok?x.json():[]).then(Learn).catch(()=>{});fetch('/api/config',{cache:'no-store'}).then(x=>x.ok?x.json():null).then(x=>x&&K(x)).catch(()=>{})}catch{C(false);E('تعذر الاتصال بسجل الخادم. حدّث الصفحة.')}}
  useEffect(()=>{
  const feed=new EventSource('/api/events')
  const beat=()=>{if(!navigator.onLine)return;L(true);S(Date.now());N(Date.now())};feed.onmessage=()=>{beat();refresh()};feed.addEventListener('beat',()=>{beat();refresh()})
@@ -235,12 +236,12 @@ export default function Page(){
 <em>{v.profile}</em><b>{k}</b>
 {v.repo_url?<a href={v.repo_url} target="_blank" rel="noreferrer">{v.repo} ↗</a>:<small>لا ريبو مربوط</small>}
 <small>{v.auto?'فحص تلقائي كل 24 ساعة':'فحص عند الطلب'} · {v.source==='env'?'من بيئة الخادم':'مربوط من اللوحة'}</small>
-<span className="perfbar"><i style={{width:(mine.length?Math.round(100*mine.filter((r:any)=>r.state==='done').length/mine.length):0)+'%'}}/></span>
+<small>{contexts[k]?'خريطة معرفة مقدمة من المنفذ · '+contexts[k].revision.slice(0,12):'لا توجد خريطة معرفة بعد'}</small>{contexts[k]&&<details><summary>عرض خريطة معرفة المشروع</summary><p>إفادة المنفذ عند إصدار محدد، وليست تحقق مستقل أو تأكيدا لحداثة الريبو.</p>{Object.entries(contexts[k].sections).map(([section,v]:any)=><div key={section} className="log"><b>{({architecture:'المعمارية',business_workflows:'رحلات العمل',data_and_tenancy:'البيانات والعزل',interfaces:'الواجهات والعقود',design_identity:'الهوية والتصميم',operations:'التشغيل',tests_and_quality:'الاختبارات والجودة',local_instructions:'تعليمات المشروع',reusable_assets:'الأصول القابلة لإعادة الاستخدام',unknowns:'المعلومات غير المؤكدة'} as any)[section]||section} · {({observed:'مرصود حسب الإفادة',unknown:'غير مؤكد','not-applicable':'غير منطبق'} as any)[v.state]}</b><p>{v.summary}</p><small dir="ltr">{v.paths.join(' · ')}</small></div>)}</details>}<span className="perfbar"><i style={{width:(mine.length?Math.round(100*mine.filter((r:any)=>r.state==='done').length/mine.length):0)+'%'}}/></span>
 <small>{open.length} مهمة جارية · {mine.filter((r:any)=>r.state==='done').length} منجزة · {mine.filter((r:any)=>r.pipeline).length} مرحلة خط عمل</small>
 <div className="cardactions">
 <button className="primary" onClick={()=>{P(k);add(0,'','service')}}>اطلب خدمة</button>
 <button onClick={()=>{P(k);go(2)}}>مهام المشروع</button>
-<button onClick={()=>{P(k);add(0,'فحص مشروع قائم','scan')}}>فحص الريبو</button>
+<button onClick={()=>{P(k);save({mode:'service',project:k,title:'فهم المشروع',note:'حلل المشروع قراءة فقط عند الإصدار الفعلي، وسجل خريطة المعرفة والأصول دون تعديل الكود.',flow:'project-intelligence',deployment_required:false,idempotency_key:crypto.randomUUID()})}} disabled={busy||!v.repo}>فهم المشروع</button><button onClick={()=>{P(k);add(0,'فحص مشروع قائم','scan')}}>فحص الريبو المحلي</button>
 {v.source!=='env'&&<button onClick={()=>saveProject({id:k,profile:v.profile,action:'remove'})}>فك الربط</button>}
 </div></article>})}
 {!Object.keys(cfg.projects).length&&<p>لا مشاريع مربوطة بعد. اربط أول مشروع من النموذج التالي، وابدأ بـ IBP.</p>}

@@ -27,6 +27,7 @@ from nx_service import classify, combine_stages
 from nx_design import selection_policy, validate_selection, DESIGN_REVIEW_SCHEMA
 import nx_engineering_evidence as acceptance
 import nx_expert_guides as guides
+import nx_project_context as context
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = os.environ.get('NX_DB', '/data/office.sqlite')
@@ -264,6 +265,7 @@ def init():
         db.execute('CREATE TABLE IF NOT EXISTS mcp_providers (id TEXT PRIMARY KEY, name TEXT, token_hash TEXT, scopes TEXT, stamp INTEGER, last_used INTEGER)')
         db.execute('CREATE TABLE IF NOT EXISTS learning (id TEXT PRIMARY KEY, body TEXT)')
         guides.init(db)
+        context.init(db)
 
 def recover():
     with closing(connect()) as db, db:
@@ -447,6 +449,8 @@ def service_request(db, data):
     valid(isinstance(brief, str) and len(brief) <= 3000)
     idem = field(data, 'idempotency_key', 80)
     valid(re.fullmatch(r'[A-Za-z0-9._-]{8,80}', idem))
+    if data.get('flow')=='project-intelligence':
+        valid(not any(data.get(k) for k in ('target_environment','target_url','surface_hint','deployment_required','reuse_source')))
     new_context=any(data.get(k) for k in ('target_environment','target_url','surface_hint','deployment_required','reuse_source'))
     for r in latest_rows(db):
         if r.get('request_id') == idem and r.get('request_head'):
@@ -466,6 +470,8 @@ def service_request(db, data):
     if requested and requested != 'auto':
         valid(requested in FLOWS)
         routing = dict(routing, flow=requested, method='owner-override', needs_triage=False)
+        if requested=='project-intelligence':
+            routing['matches']=[]
     routing['requested_flow'] = requested or 'auto'
     return orchestrate(db, project, title, brief, spec['profile'], routing['flow'],
                        routing=routing, request_id=idem,
@@ -476,7 +482,7 @@ def pipeline_brief(db, row):
     others = [x for x in latest_rows(db) if x.get('pipeline') == row.get('pipeline')]
     role = ROLES[row['expert']]
     design_policy=row.get('design_policy')
-    return dict(task=row, instructions=row.get('instruction_snapshot',{}).get('text') or role['guide']+'\n\n## NX shared operating policy\n'+role['policy_en'], role_mode=role['mode'],
+    return dict(task=row, previous_project_context=context.get(db,row['project'],row['repo']), instructions=row.get('instruction_snapshot',{}).get('text') or role['guide']+'\n\n## NX shared operating policy\n'+role['policy_en'], role_mode=role['mode'],
                 instruction_version=row.get('instruction_snapshot',{}).get('version') or dict(role=role['version'],sha256=role['guide_hash'],policy_sha256=role['policy_hash']),
                 core_repo=os.getenv('NX_CORE_REPO','wa1eeed/nx-engineering-core'), project_context='docs/nx/PROJECT_CONTEXT.md',
                 skill_paths=['skills/'+s+'/SKILL.md' for s in row['skills']],
@@ -491,7 +497,7 @@ def pipeline_brief(db, row):
                 instruction='Read the target repository instructions and scoped skills. Only execute within '
                             'the owner request and role; use a feature branch and reviewed PR for changes. '
                             'Report verifiable progress, evidence and learning. Do not merge, deploy, '
-                            'publish private data, or assume permission to modify another repository.')
+                            'publish private data, or assume permission to modify another repository. ' + ('Read-only project intelligence: no product edits; produce project_context with all ten evidence sections; do not include customer data or secrets.' if row.get('flow')=='project-intelligence' else 'Revalidate any previous context against the actual current Git revision; never assume it is current.'))
 
 
 def expire_claims(db):
@@ -626,6 +632,9 @@ def update_work(actor,data,finish=False):
             if row.get('acceptance_brief'):
                 report,gate=acceptance.validate_report(row['acceptance_brief'],data.get('acceptance'),state)
                 row=dict(row,acceptance=report,acceptance_gate=gate)
+                if state=='done' and row.get('flow')=='project-intelligence':
+                    snapshot=context.save(db,row,data.get('project_context'),report['revision'])
+                    row=dict(row,project_context_revision=snapshot['revision'])
             if state=='done' and row.get('design_policy'):
                 row=dict(row,design_review=validate_selection(row['design_policy'],data.get('design_review')))
             if state=='done' and row['expert']=='documentation-engineer':
@@ -905,6 +914,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,config())
         if self.path=='/api/experts':
             return self.respond(200,experts())
+        if self.path=='/api/project-contexts':
+            with closing(connect()) as db: return self.respond(200,context.all_contexts(db,{**PROJECTS,**stored_projects()}))
         if self.path=='/api/expert-guides':
             with closing(connect()) as db: return self.respond(200,guides.items(db))
         if self.path=='/api/learning':
@@ -942,7 +953,7 @@ class Handler(BaseHTTPRequestHandler):
           dict(name='nx_service_request',description='Request a service with automatic routing; requires a linked project. Does not launch an external model.',inputSchema=dict(type='object',required=['project','title','idempotency_key'],properties=dict(project=dict(type='string'),title=dict(type='string'),note=dict(type='string'),idempotency_key=dict(type='string'),flow=dict(type='string'),surface_hint=dict(type='string'),source_project=dict(type='string'),asset_type=dict(type='string',enum=list(acceptance.ASSET_TYPES)),asset_locator=dict(type='string'),target_url=dict(type='string'),target_environment=dict(type='string',enum=list(acceptance.ENVIRONMENTS)),deployment_required=dict(type='boolean')))),
           dict(name='nx_work_claim',description='Claim next eligible managed expert task and receive its brief, skills and prior results. One active assignment per named token.',inputSchema=dict(type='object',properties=dict(project=dict(type='string'),pipeline=dict(type='string')))),
           dict(name='nx_work_progress',description='Report a factual activity update and renew the claim lease. Explicit context_status mismatch or unclear with clarification blocks a new managed task. Use latest seq from response.',inputSchema=dict(type='object',required=['task','claim_id','seq','note'],properties=dict(task=dict(type='string'),claim_id=dict(type='string'),seq=dict(type='integer'),note=dict(type='string'),context_status=dict(type='string',enum=['matched','unclear','mismatch']),clarification=dict(type='string'),repository=dict(type='string'),surface=dict(type='string')))),
-          dict(name='nx_work_finish',description='Submit evidence or block the claimed task; automatically opens next stage when all peers finish. Documentation engineer must provide learning assessment. Design work with design_policy requires design_review. New managed tasks with acceptance_brief require a structured acceptance report; no unobserved or deployed success claims.',inputSchema=dict(type='object',required=['task','claim_id','seq','evidence','state'],properties=dict(task=dict(type='string'),claim_id=dict(type='string'),seq=dict(type='integer'),evidence=dict(type='string'),state=dict(type='string',enum=['done','blocked']),design_review=DESIGN_REVIEW_SCHEMA,acceptance=acceptance.ACCEPTANCE_SCHEMA,learning=dict(type='object',properties=dict(kind=dict(type='string'),scope=dict(type='string'),title=dict(type='string'),summary=dict(type='string'),source=dict(type='string'),owner_summary=dict(type='string'),why=dict(type='string'),where=dict(type='string'),acceptance_effect=dict(type='string'),evidence=dict(type='string')))))),
+          dict(name='nx_work_finish',description='Submit evidence or block the claimed task; automatically opens next stage when all peers finish. Documentation engineer must provide learning assessment. Design work with design_policy requires design_review. New managed tasks with acceptance_brief require a structured acceptance report; no unobserved or deployed success claims.',inputSchema=dict(type='object',required=['task','claim_id','seq','evidence','state'],properties=dict(task=dict(type='string'),claim_id=dict(type='string'),seq=dict(type='integer'),evidence=dict(type='string'),state=dict(type='string',enum=['done','blocked']),design_review=DESIGN_REVIEW_SCHEMA,acceptance=acceptance.ACCEPTANCE_SCHEMA,project_context=context.SCHEMA,learning=dict(type='object',properties=dict(kind=dict(type='string'),scope=dict(type='string'),title=dict(type='string'),summary=dict(type='string'),source=dict(type='string'),owner_summary=dict(type='string'),why=dict(type='string'),where=dict(type='string'),acceptance_effect=dict(type='string'),evidence=dict(type='string')))))),
           dict(name='nx_expert_guide_proposals',description='Read owner-accepted expert instruction proposals for a reviewed central repository PR; never activates draft instructions',inputSchema=dict(type='object',properties={})),
           dict(name='nx_learning',description='Read private learning candidates and owner review state.',inputSchema=dict(type='object',properties={})),
         ]
