@@ -153,3 +153,17 @@ section>*:last-child{margin-bottom:1.1rem}
 .line{padding:.8rem .2rem}
 .search input{padding:.65rem .9rem}
 @media(max-width:1050px){main{padding:1rem}header{flex-direction:column}}
+
+/* Settings page + tables/counters (D49, Admin Hub) */
+.tablewrap{overflow-x:auto;margin:0 1.2rem 1rem}
+.table{width:100%;border-collapse:collapse;font-size:.92rem}
+.table th{text-align:right;color:var(--nx-muted);font-weight:700;font-size:.8rem;padding:.6rem .7rem;border-bottom:2px solid var(--nx-line);white-space:nowrap}
+.table td{padding:.75rem .7rem;border-bottom:1px solid var(--nx-line);vertical-align:middle}
+.table tbody tr:hover{background:#F8FAFC}
+.table td span{font-size:13px;padding:3px 10px;border-radius:8px}
+.table td .done{background:#E6F4EC;color:var(--nx-ok)}
+.table td .review{background:#FFF4E0;color:var(--nx-warn)}
+.table td button{color:var(--nx-bad);font-weight:700}
+.steps{margin:0 1.2rem 1.2rem;padding-inline-start:1.4rem;color:var(--nx-ink-2);line-height:1.9}
+.steps code{background:#E8EEF6;border-radius:6px;padding:1px 7px;font-size:.85em}
+.stats strong,.perfgrid strong,.table td{font-variant-numeric:tabular-nums}
