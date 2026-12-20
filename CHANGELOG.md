@@ -62,3 +62,6 @@ Fifteen role guides, linked resources, five workflow plans, calibration examples
 - Existing sessions, project registry and SQLite data are retained. External MCP execution sessions and a real product pilot still need verification. No product repository writes or deployment.
 
 - Managed office: connected room layout, safety regressions and optional MCP runner contract.
+
+### Bold redesign all pages (2026-12-20, D63)
+- Creative NX visual system across all nine console pages from AffectUI, Claude-Office and agents-office patterns (license rules respected), NX identity dominant, reduced-motion support.

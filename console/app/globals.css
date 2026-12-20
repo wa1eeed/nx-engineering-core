@@ -417,3 +417,68 @@ body{background:var(--nx-canvas)}
 .thinking-pill{color:var(--nx-brand-2)}.thinking-pill i{background:var(--nx-hi)}
 .office-seat.working{box-shadow:0 0 0 2px rgba(44,116,179,.35),0 8px 18px rgba(11,37,69,.12)}
 .floor-live-strip{background:#EEF3F9;border-bottom-color:var(--nx-line)}
+
+/* Bold creative redesign (D63): all pages. Intelligent Design Resource Selection:
+   AffectUI (MIT) activity/toolcall cards + thinking pill + agent status surfaces;
+   Claude-Office (MIT) whiteboard/needs-you/session pills/rooms-desks;
+   agents-office (PolyForm Noncommercial) department pods + LIVE strip PATTERNS ONLY.
+   Original NX implementation, NX identity dominant, journal-derived activity only. */
+:root{--nx-glow:rgba(44,116,179,.28);--nx-grad:linear-gradient(120deg,#0B2545,#144272 55%,#205295);--nx-grad-soft:linear-gradient(135deg,#EEF3F9,#FFFFFF 60%);--nx-radius:18px;--nx-shadow-lg:0 18px 44px -18px rgba(11,37,69,.35);--nx-shadow-md:0 10px 28px -14px rgba(11,37,69,.28)}
+body{background:radial-gradient(900px 480px at 85% -10%,rgba(44,116,179,.16),transparent 60%),radial-gradient(700px 420px at 0% 110%,rgba(20,66,114,.12),transparent 60%),var(--nx-canvas)}
+aside{background:linear-gradient(180deg,#081C36,#0B2545 45%,#0E2B50);box-shadow:12px 0 34px -18px rgba(11,37,69,.55)}
+.brand strong{font-size:2.1rem;background:linear-gradient(90deg,#fff,#9CC3E8);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav button{border-radius:12px;transition:transform .18s,background .18s,color .18s}
+nav button:hover{transform:translateX(-3px)}
+nav button.sel{background:linear-gradient(90deg,rgba(44,116,179,.45),rgba(44,116,179,.12));box-shadow:inset 0 0 0 1px rgba(156,195,232,.35),0 8px 20px -10px var(--nx-glow)}
+main.page{animation:pagein .3s cubic-bezier(.2,.85,.3,1)}
+main.page>header{position:relative;overflow:hidden;border:0;border-radius:22px;padding:1.5rem 1.7rem;color:#DCE8F5;background:var(--nx-grad);box-shadow:var(--nx-shadow-lg)}
+main.page>header::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 220px at 12% -40%,rgba(156,195,232,.45),transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 44px);pointer-events:none}
+main.page>header>*{position:relative;z-index:1}
+main.page>header h1{color:#fff;font-size:2rem;font-weight:800;letter-spacing:-.01em}
+main.page>header .pretitle{color:#9CC3E8;text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}
+main.page>header .pageintro,main.page>header small{color:#C9D6E6}
+main.page.is-live>header small::after{content:" LIVE";color:#52E09B;font-weight:800;letter-spacing:.12em}
+main.page>header .cmdk,main.page>header .tools>button,main.page>header select{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;backdrop-filter:blur(6px)}
+main.page>header .cmdk kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);color:#fff}
+main.page>header select option{color:var(--nx-ink)}
+main.page>header .primary{background:#fff;color:var(--nx-brand);box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
+section,.nx-card,.whiteboard,.toolcalls,.request-card,.floor-panel,.workflow-card,.executor-card,.event-card{border-radius:var(--nx-radius);box-shadow:var(--nx-shadow-md)}
+section>h3{font-weight:800;font-size:1.05rem}
+.stats button,.kpi,.actions button{border-radius:var(--nx-radius);background:var(--nx-grad-soft);transition:transform .2s,box-shadow .2s}
+.stats button:hover,.kpi:hover,.actions button:hover{transform:translateY(-4px);box-shadow:var(--nx-shadow-lg)}
+.stats strong,.kpi-v{background:var(--nx-grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.actions button{position:relative;overflow:hidden}
+.actions button::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(90deg,var(--nx-brand),var(--nx-hi),#9CC3E8)}
+.hero{border-radius:22px;box-shadow:var(--nx-shadow-lg)}
+.chip,.presence,.session-pill,.badge{box-shadow:0 4px 14px -8px rgba(11,37,69,.4)}
+.pulse .chip.working{border-color:rgba(44,116,179,.5);background:#EEF5FC}
+.toolcall-card,.office-event,.line{border-radius:14px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.toolcall-card:hover,.office-event:hover{transform:translateX(-3px);box-shadow:var(--nx-shadow-md);border-color:#B9CBDE}
+.tablewrap{border-radius:14px}
+.table th{background:var(--nx-grad);color:#fff}
+.table tbody tr{transition:background .15s}
+.table tbody tr:hover{background:#EEF3F9}
+.profile,.desk,.projectcard{border-radius:var(--nx-radius);transition:transform .2s,box-shadow .2s}
+.profile:hover,.projectcard:hover{transform:translateY(-4px);box-shadow:var(--nx-shadow-lg)}
+.profile em{color:var(--nx-hi);font-weight:800;letter-spacing:.1em}
+.perfbar{height:9px}.perfbar i{background:linear-gradient(90deg,var(--nx-brand),var(--nx-hi),#9CC3E8)}
+.pipeline,.stage{border-radius:16px}
+.stage.running{box-shadow:0 0 0 2px var(--nx-glow),var(--nx-shadow-md)}
+.office-head{border-radius:22px;box-shadow:var(--nx-shadow-lg)}
+.office-floor{border-radius:0 0 18px 18px}
+.office-room{border-radius:16px!important;box-shadow:var(--nx-shadow-md)}
+.room-label{font-weight:800;color:var(--nx-brand)}
+.office-seat{border-radius:14px}
+.office-seat.working{background:linear-gradient(180deg,#EEF5FC,#fff);border-color:var(--nx-hi)}
+.whiteboard-card{border-radius:14px;box-shadow:0 8px 22px -14px rgba(11,37,69,.35);transition:transform .18s}
+.whiteboard-card:hover{transform:translateY(-3px) rotate(-.4deg)}
+.needs-you{border-radius:18px;box-shadow:var(--nx-shadow-md)}
+.floor-live-strip{font-weight:700}
+.page-tasks .stats button,.page-roadmap .stats button,.page-knowledge .stats button,.page-projects .stats button,.page-experts .stats button{border-top:4px solid var(--nx-hi)}
+.page-events .table td:first-child{font-weight:700;color:var(--nx-brand)}
+.page-settings section{border-top:4px solid var(--nx-brand)}
+.page-knowledge .learning-entry{border-radius:14px;background:var(--nx-grad-soft);margin:.6rem 1.2rem}
+article[role=dialog]{border-radius:22px;box-shadow:var(--nx-shadow-lg)}
+.toast{background:var(--nx-grad);border-radius:16px;box-shadow:var(--nx-shadow-lg)}
+@media(max-width:1050px){main.page>header h1{font-size:1.55rem}nav button:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){main.page,.stats button,.kpi,.actions button,.toolcall-card,.office-event,.profile,.projectcard,.whiteboard-card,nav button{animation:none!important;transition:none!important;transform:none!important}}
