@@ -586,6 +586,7 @@ class Handler(BaseHTTPRequestHandler):
           dict(name='nx_tasks',description='Latest journal tasks',inputSchema=dict(type='object',properties=dict(limit=dict(type='integer')))),
           dict(name='nx_orchestrate',description='Request a service: staged expert pipeline by profile/flow',inputSchema=dict(type='object',required=['project','profile','flow','title'],properties=dict(project=dict(type='string'),profile=dict(type='string'),flow=dict(type='string'),title=dict(type='string'),note=dict(type='string')))),
           dict(name='nx_task_create',description='Record a manual expert task (idempotency_key required)',inputSchema=dict(type='object',required=['project','expert','title','idempotency_key'],properties=dict(project=dict(type='string'),expert=dict(type='string'),title=dict(type='string'),note=dict(type='string'),idempotency_key=dict(type='string')))),
+          dict(name='nx_project_link',description='Link a project repo to the system (id, profile, repo)',inputSchema=dict(type='object',required=['id','profile'],properties=dict(id=dict(type='string'),profile=dict(type='string'),repo=dict(type='string')))),
           dict(name='nx_task_transition',description='Move a task state with evidence note; done advances its pipeline',inputSchema=dict(type='object',required=['task','seq','state','note'],properties=dict(task=dict(type='string'),seq=dict(type='integer'),state=dict(type='string'),note=dict(type='string')))),
         ]
         try:
@@ -595,12 +596,14 @@ class Handler(BaseHTTPRequestHandler):
                 result=dict(tools=tools)
             elif method=='tools/call':
                 name=params.get('name'); args=params.get('arguments') or {}
-                if name in ('nx_orchestrate','nx_task_create','nx_task_transition') and 'write' not in scopes:
+                if name in ('nx_orchestrate','nx_task_create','nx_task_transition','nx_project_link') and 'write' not in scopes:
                     raise PermissionError('provider token is read-only')
                 if name=='nx_status':
                     result=dict(config=config(),experts=experts())
                 elif name=='nx_tasks':
                     with closing(connect()) as db: result=dict(tasks=latest_rows(db)[:min(100,max(1,int(args.get('limit',50))))])
+                elif name=='nx_project_link':
+                    result=save_project(dict(id=args.get('id'),profile=args.get('profile'),repo=args.get('repo','')))
                 elif name=='nx_orchestrate':
                     result=write(dict(project=args.get('project'),expert='technical-lead',title=args.get('title'),note=args.get('note',''),mode='orchestrate',profile=args.get('profile'),flow=args.get('flow')))
                 elif name=='nx_task_create':
