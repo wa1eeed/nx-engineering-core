@@ -9,6 +9,7 @@
 - Await final-head CI, review, owner deployment and real MCP product pilots.
 
 ## Unreleased — design records
+- Actual AffectUI component rebuild (D70): vendored free MIT components integrated across all pages, shell replaced in place, D70 no-imitation gate for all 21 experts, knowledge approve-all executed (12).
 - Knowledge Decision Inbox + AffectUI match (D69): pending-only approval cards with direct approve/reject and approve-all, decided history, legacy proposal backfill, MCP nx_learning_review, AffectUI calm surfaces/tool-call rows, D67/D68 gates retained.
 - Registered-sources redesign (D68): Admin Hub elements removed from console and its registry source held by owner direction; all pages redesigned per AffectUI/Claude-Office/agents-office patterns, NX identity, D67 gates retained.
 - Radical design-system consolidation (D67): zero !important, explicit button/dark-surface contrast, modal without page chrome, automated contrast/RTL/modal gates in tests and browser acceptance, measurable precision gate for all 21 experts.

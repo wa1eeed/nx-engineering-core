@@ -135,6 +135,32 @@ class DesignSystemTests(unittest.TestCase):
         self.assertIn('D69 professionalism', policy['english'])
         self.assertIn('D69', policy['arabic'])
 
+    def test_d70_actual_affectui_components_no_imitation(self):
+        # Actual vendored components imported and rendered, not CSS imitation.
+        for comp in ('Button','Card','Badge','Avatar','DecisionInbox',
+                     'ToolCallCard','TextField','EmptyState','ProgressTracker',
+                     'SegmentedControl','NumberTicker'):
+            self.assertIn(comp, PAGE, comp)
+            self.assertIn("vendor/affectui/", PAGE)
+        vendor = ROOT / 'console/app/vendor/affectui'
+        for f in ('button-clean.tsx','decision-inbox-clean.tsx',
+                  'tool-call-card-clean.tsx','LICENSE','PROVENANCE.md'):
+            self.assertTrue((vendor / f).exists(), f)
+        self.assertIn('MIT', (vendor / 'LICENSE').read_text())
+        self.assertIn('e38ca818', (vendor / 'PROVENANCE.md').read_text())
+        # No held-source revival, no !important.
+        self.assertNotIn('--tblr', CSS)
+        import re as _re
+        self.assertEqual(_re.findall(r'[^/*]\s*!important',
+                         _re.sub(r'/\*.*?\*/', '', CSS, flags=_re.S)), [])
+        # D70 gate in every expert role + policy.
+        roles = sorted((ROOT / 'roles').glob('*.md'))
+        self.assertEqual(len(roles), 21)
+        for role in roles:
+            self.assertIn('D70 no-imitation gate', role.read_text(), role.name)
+        import json as _json
+        policy = _json.loads((ROOT / 'registry/expert-operating-policy.json').read_text())
+        self.assertIn('D70', policy['english']); self.assertIn('D70', policy['arabic'])
 
 if __name__ == '__main__':
     unittest.main()

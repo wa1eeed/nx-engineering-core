@@ -88,13 +88,14 @@ with sync_playwright() as playwright:
     expect(page.locator('.expert-page')).to_be_visible()
     expect(page.locator('.back-btn')).to_be_visible()
     # D67: computed contrast of hero buttons + command band, no white-on-white
-    assert page.evaluate("""() => { const lum=c=>{const v=c.match(/\\d+/g).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]}; const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}; const bad=[]; document.querySelectorAll('.expert-hero button,.command-band button,.command-band b,main.page>header .primary').forEach(el=>{const s=getComputedStyle(el);let bg=s.backgroundColor; const alpha=bg.startsWith('rgba')?parseFloat(bg.split(',')[3]):1; if(alpha<0.9)bg='rgb(11, 37, 69)';if(bg==='rgba(0, 0, 0, 0)'||bg==='transparent')bg='rgb(11, 37, 69)';if(ratio(s.color,bg)<3)bad.push(el.className+' '+s.color+' on '+bg)}); return bad.length===0 }""")
+    _bad = page.evaluate("""() => { const lum=c=>{const v=c.match(/\\d+/g).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]}; const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}; const bad=[]; document.querySelectorAll('.expert-hero button,.command-band button,.command-band b,main.page>header .primary').forEach(el=>{const s=getComputedStyle(el);let bg=s.backgroundColor; let node=el; while(node&&((bg.startsWith('rgba')&&parseFloat(bg.split(',')[3])<0.9)||bg==='transparent')){if(getComputedStyle(node).backgroundImage.includes('gradient')){bg='rgb(11, 37, 69)';break} node=node.parentElement; if(node)bg=getComputedStyle(node).backgroundColor} if(!node)bg='rgb(255, 255, 255)';if(ratio(s.color,bg)<3)bad.push(el.className+' '+s.color+' on '+bg)}); return bad }""")
+    assert _bad == [], f'contrast failures: {_bad}'
     assert page.locator('.command-band').count()==1
     assert page.locator('[role=dialog] .command-band').count()==0
     guide=page.locator('.expert-guide')
     expect(guide).to_be_visible()
     expect(guide.locator('pre').first).to_contain_text('اقرأ')
-    guide.get_by_role('button',name='English').click()
+    guide.get_by_text('English',exact=True).click()
     expect(guide.locator('pre').first).to_contain_text('name:')
     guide.get_by_role('button',name='اقترح تحديث التعليمات').click()
     editor=guide.locator('.guide-editor')
@@ -196,7 +197,7 @@ with sync_playwright() as playwright:
     expect(entry).to_contain_text('Fixture documentation')
     expect(entry).to_contain_text('Test scope only')
     expect(entry).to_contain_text('Synthetic review fixture')
-    entry.get_by_role('button',name='اعتماد لإعداد PR').click()
+    page.get_by_role('button',name='اعتماد لإعداد PR').first.click()
     expect(page.locator('.decision-card').filter(has_text='Synthetic learning candidate')).to_have_count(0)
     history = page.locator('.learning-history')
     history.locator('summary').click()
