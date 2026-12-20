@@ -11,9 +11,11 @@ from pathlib import Path
 if __package__:
     from .nx_assess import RULES
     from .nx_jobs import observations
+    from .nx_checks import collect, evaluate
 else:
     from nx_assess import RULES
     from nx_jobs import observations
+    from nx_checks import collect, evaluate
 
 
 def require(ok, message):
@@ -131,7 +133,33 @@ def snapshot(db, project, component):
     return [dict(json.loads(body), seq=seq, control=name, at=stamp) for seq,name,stamp,body in rows]
 
 
-def gate(rows, revision):
+def record_checks(db, project, component, revision, policy, checks):
+    require((policy["project"], policy["component"]) == (project, component), "Policy scope mismatch")
+    expected = evaluate(policy, revision, [])
+    require([c["control"] for c in expected] == [c["control"] for c in checks], "Incomplete inventory")
+    count = 0
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        for c in checks:
+            key = project, component, c["control"]
+            old = latest(db, key)
+            evidence = dict(owner=c["owner"], gate="release", signal=c["signal"],
+                            action="Confirm required workflow result", check=c, policy=policy,
+                            refs=[f"run {c['run']} / attempt {c['attempt']} / job {c['job']}"])
+            if old and old["revision"] == revision and old["evidence"]["policy"] == policy:
+                prior = old["evidence"]["check"]
+                if prior == c:
+                    continue
+                if c["run"] is not None:
+                    require((c["number"], c["attempt"]) >= (prior["number"], prior["attempt"]),
+                            "Older workflow result")
+            append(db, key, dict(revision=revision, evidence=evidence, state=c["signal"],
+                                 reviewer=None, due=None, proof=None, reason=evidence["refs"][0]))
+            count += 1
+    return count
+
+
+def gate(rows, revision, policy=None):
     require(re.fullmatch("[0-9a-f]{40}", revision), "Pin a full revision")
     current = {}
     for item in rows:
@@ -142,14 +170,21 @@ def gate(rows, revision):
         e = r["evidence"]
         if e["gate"] != "release":
             continue
+        if name.startswith("check/"):
+            continue
         if name.startswith("job-"):
             if e["signal"] != "passed" and (r["revision"] == revision or r["state"] != "accepted"):
                 blockers.add(name)
         elif r["revision"] != revision or r["state"] != "accepted" or e["skipped"]:
             blockers.add(name)
-    if not any(r["control"].startswith("job-") and r["revision"] == revision and
-               r["evidence"]["signal"] == "passed" for r in current.values()):
-        blockers.add("no-passing-job-at-revision")
+    if not policy:
+        blockers.add("required-inventory-missing")
+    else:
+        for c in evaluate(policy, revision, []):
+            row = current.get(c["control"])
+            if (not row or row["revision"] != revision or row["evidence"]["policy"] != policy
+                    or row["evidence"]["signal"] != "passed"):
+                blockers.add(c["control"])
     return sorted(blockers)
 
 
@@ -199,6 +234,11 @@ def main():
         cmd.add_argument("revision")
         if mode != "gate":
             cmd.add_argument("file", type=Path)
+        else:
+            cmd.add_argument("--policy", type=Path)
+    refresh = sub.add_parser("refresh")
+    refresh.add_argument("revision")
+    refresh.add_argument("policy", type=Path)
     for mode in ("assign", "accept", "reopen"):
         cmd = sub.add_parser(mode)
         cmd.add_argument("control")
@@ -221,6 +261,11 @@ def main():
     if args.mode in ("import", "jobs"):
         result = {"changes": ingest(db, *scope, json.loads(args.file.read_text()),
                                     args.revision, args.mode == "jobs")}
+    elif args.mode == "refresh":
+        policy = json.loads(args.policy.read_text())
+        require((policy["project"], policy["component"]) == scope, "Policy scope mismatch")
+        checks = collect(policy, args.revision)
+        result = {"changes": record_checks(db, *scope, args.revision, policy, checks)}
     elif args.mode == "packet":
         result = packet(db, (*scope, args.control), args.seq)
     elif args.mode in ("assign", "accept", "reopen"):
@@ -230,7 +275,13 @@ def main():
     else:
         rows = snapshot(db, *scope)
         if args.mode == "gate":
-            blocks = gate(rows, args.revision)
+            policy = json.loads(args.policy.read_text()) if args.policy else None
+            if policy:
+                require((policy["project"], policy["component"]) == scope, "Policy scope mismatch")
+                checks = collect(policy, args.revision)
+                record_checks(db, *scope, args.revision, policy, checks)
+                rows = snapshot(db, *scope)
+            blocks = gate(rows, args.revision, policy)
             print(json.dumps(dict(review_blockers=blocks, deployment_authorized=False)))
             return 2 if blocks else 0
         result = rows if args.mode == "list" else export(rows, *scope)

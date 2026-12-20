@@ -55,3 +55,7 @@ Keep Core public and store only sanitized, reusable decisions here. Start new se
 ## D19 — 2026-12-20
 
 Use [a private offline review queue](QUEUE.md) for the first end-to-end exercise. Keep the owner in control and use scoped, dated evidence. A passing job cannot clear an unrelated failure. A changed revision reopens review even if the filenames are unchanged. A local reviewer identifier is an assertion. Require authenticated actors before shared operation. Track unfinished capabilities and clean-session tests in the [launch matrix](LAUNCH.md).
+
+## D20 — 2026-12-20
+
+[Required workflow inventory](CHECK_INVENTORY.md) supersedes single-job presence for queue review. Prefer explicit policy and attempt-specific evidence over release inference from an unrelated success. Keep legacy imports readable. A deterministic reproduction worker can confirm observations but never grant approval. Follow the [handoff log](CONTINUITY.md) for rollout checks.

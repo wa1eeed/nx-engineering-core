@@ -10,8 +10,8 @@ One owner should be able to hand work between providers, inspect evidence and re
 |---|---|---|
 | Shared foundation | Registry, adapters, planning, design source catalog and tests | Technical lead verifies installed client behavior and release provenance |
 | Project knowledge | Path and content indicators, workflow imports | Architect maps module dependencies, source freshness, local exceptions and drift |
-| Review queue | [Offline pilot](QUEUE.md), synthetic rehearsal, viewer | QA verifies scoped authorization, required job inventory, stable rerun identity, multi-device persistence and recovery |
-| Controlled execution | Planning and offline read-only packet | Lead delivers authenticated dispatch, sandboxed read-only worker, bounded budget, cancellation, retries and artifact verification before any edits |
+| Review queue | [Offline pilot](QUEUE.md), synthetic rehearsal, viewer | QA verifies scoped authorization, required job inventory, live inventory coverage across products, multi-device persistence and recovery |
+| Controlled execution | Planning, offline packet and deterministic [read-only verifier](CHECK_INVENTORY.md) | Lead delivers authenticated dispatch, sandboxed read-only worker, bounded budget, cancellation, retries and artifact verification before any edits |
 | Product pilot | [Pilot protocol](IBP_PILOT.md) | Owner verifies private security remediation, tenant isolation, API contract, maintenance write gate, staging and restore evidence. Require independent review before product changes |
 | Continuous operation | [Proposed control plane](CONTROL_PLANE.md) and local snapshots | Operations authenticates event producers, redacts logs and measures latency, cost, acceptance, rework and regressions. Show stale states explicitly. Build accessible live office after verified events |
 | Shared learning | [Design intake](DESIGN_INTAKE.md) and limited upstream monitoring | Design and documentation leads verify accessibility, native mobile, licenses and reusable pattern tests. Add expert management and selective update PRs with rollback |

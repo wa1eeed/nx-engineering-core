@@ -1,0 +1,14 @@
+{
+  "repository": "wa1eeed/nx-engineering-core",
+  "project": "core",
+  "component": "main",
+  "branch": "main",
+  "event": "push",
+  "workflows": [
+    {
+      "id": 460949352,
+      "path": ".github/workflows/core-checks.yml",
+      "jobs": {"installer": "qa-engineer"}
+    }
+  ]
+}
