@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Add bounded worker runtime (D26): envelope-gated isolated subprocess with rlimits, timeout kill and strict retry policy for evidence reproduction.
 - Add authenticated dispatch envelopes (D25): HMAC-signed assignments with audience, expiry, revocation and single-use nonces, plus signed provider returns verified before queue intake.
 - Add operator MCP server (stdio, read tools by default, write-scope idempotent task creation in the shared journal), dashboard/MCP repository linking for the central and project repos, and decision D24 with docs/MCP.md.
 - Report deployed revision and version from the console `/health` endpoint (NX_REVISION build argument) so the VPS build can be verified against the reviewed commit; correct stale console handoff and owner-guide notes to the D23 self-hosted target.

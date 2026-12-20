@@ -14,7 +14,7 @@ Each row is an independently verifiable handoff. Status reflects evidence on 202
 | NX08 | Read-only reproduction | Ready | qa-engineer | Run scripts/nx_rehearse.py and verify changed revision rejection |
 | NX09 | Provider handoff | Partial | technical-lead | Run isolated Codex, Claude Code and Muse sessions with identical fixtures, record versions and unrun steps |
 | NX10 | Authenticated dispatch | Partial | cybersecurity-engineer | Signed assignment envelopes + signed returns implemented (D25): issuer/audience/expiry/revocation/single-use nonce tested. Remaining: per-provider key provisioning and rotation, tenant/role binding, console intake wiring |
-| NX11 | Worker runtime | Planned | backend-engineer | Run a bounded sandbox worker, verify denial, cancellation, timeout and retry limits |
+| NX11 | Worker runtime | Partial | backend-engineer | Bounded subprocess worker implemented (D26): envelope-gated, rlimits, timeout kill, denial/retry policy tested. Remaining: container/VM isolation, console cancellation, journal-recorded attempts |
 | NX12 | Provider budgets | Planned | technical-lead | Verify model routing, cost caps, spend reporting and approved data destinations |
 | NX13 | VPS console | Partial | frontend-engineer | Dashboard reachable and login-gated 2026-12-20; /health now reports deployed revision. Owner: redeploy with NX_REVISION build arg, verify /health commit, synthetic task, event stream in two windows, redeploy persistence and isolated restore (see CONTINUITY) |
 | NX14 | Administration | Planned | product-manager | Exercise reviewed expert, skill and resource edit PRs with scoped rollout and rollback |

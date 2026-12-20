@@ -45,3 +45,10 @@ Follow [Coolify](COOLIFY.md). The root Dockerfile uses console/app/page.tsx and 
 - Boundary kept: authentication covers the channel, not the findings. Returns stay unverified evidence; separate human acceptance still required; no envelope authorizes edits, approvals or deployment.
 - Verification: 75 Python tests passed (dispatch denial cases: tamper, wrong audience, expiry, revocation, replay, wrong provider key, weak/missing secret), Node events and rehearsal passed.
 - Remaining NX10: per-provider key provisioning/rotation, tenant/role binding, console intake wiring. Next in plan order: NX13 owner acceptance on Coolify (needs owner), NX09 clean provider sessions, NX11 sandboxed worker design.
+
+## 2026-12-20 — D26: bounded worker runtime (NX11)
+
+- Implemented on branch `feat/nx11-sandboxed-worker` (stacked on `feat/nx10-authenticated-dispatch`): envelope-gated subprocess worker with scrubbed environment, temp cwd, closed stdin, output cap, rlimits, timeout process-group kill, denial-never-retried / transient-retry-once policy, and approval-boundary output rejection.
+- Honest boundary: process isolation on a trusted host only; no network namespace/container/VM claim; checkout stays trusted read-only.
+- Verification: 81 Python tests passed (worker success, denial no-retry, transient retry once, timeout kill, environment scrubbing, unauthenticated envelope denied before execution), Node and rehearsal passed.
+- Remaining NX11: container/VM isolation, console cancellation, journal-recorded attempts. Next in plan: NX12 provider budgets.
