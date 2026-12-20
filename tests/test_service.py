@@ -248,6 +248,28 @@ class ManagedServiceTests(unittest.TestCase):
         with app.connect() as db:
             self.assertTrue(all(x['state']=='done' for x in app.latest_rows(db)))
 
+    def test_design_frontend_motion_routing_trio(self):
+        # Owner D70: Enterprise UX NX/16, Senior Frontend NX/06, Motion NX/19
+        # must be assigned explicitly on design/frontend/motion tasks, even
+        # when another flow (release/deploy) is primary.
+        import sys, json
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+        from nx_service import classify, combine_stages
+        flows = json.loads((Path(__file__).resolve().parents[1] / 'registry/workflows.json').read_text())
+        for title, brief in [
+            ('إعادة بناء الواجهة بمكونات AffectUI', 'design dashboard deploy frontend motion'),
+            ('تصميم لوحة', 'dashboard design'),
+            ('مراقبة الخبراء', 'virtual office motion'),
+        ]:
+            r = classify(title, brief)
+            stages = combine_stages(r['flow'], r['matches'], flows)
+            assigned = {e for s in stages for e in s}
+            for expert in ('enterprise-ux', 'frontend-engineer', 'motion-designer'):
+                self.assertIn(expert, assigned, (title, stages))
+        for flow in ('enterprise', 'office', 'landing', 'mobile'):
+            assigned = {e for s in flows[flow] for e in s}
+            for expert in ('enterprise-ux', 'frontend-engineer', 'motion-designer'):
+                self.assertIn(expert, assigned, flow)
 
 if __name__=='__main__':
     unittest.main()
