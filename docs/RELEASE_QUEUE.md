@@ -10,7 +10,7 @@ Each row is an independently verifiable handoff. Status reflects evidence on 202
 | NX04 | Control coverage | Partial | qa-engineer | Compare unknowns with human findings, test equivalent controls, exception expiry and evidence freshness |
 | NX05 | Review history | Partial | backend-engineer | Exercise SQLite lifecycle via scripts/nx_rehearse.py and reconcile scoped cloud records without losing history |
 | NX06 | Core check inventory | Ready | devops-engineer | See verified main observer links in docs/CONTINUITY.md |
-| NX07 | Product monitoring | Planned | devops-engineer | Pin required checks for each authorized product and test missing runs, webhook replay and outages |
+| NX07 | Product monitoring | Partial | devops-engineer | Dashboard/MCP repo linking implemented (D24): NX_CORE_REPO + per-project repo links. Remaining: pin required checks per authorized product, test missing runs, webhook replay and outages |
 | NX08 | Read-only reproduction | Ready | qa-engineer | Run scripts/nx_rehearse.py and verify changed revision rejection |
 | NX09 | Provider handoff | Partial | technical-lead | Run isolated Codex, Claude Code and Muse sessions with identical fixtures, record versions and unrun steps |
 | NX10 | Authenticated dispatch | Planned | cybersecurity-engineer | Enforce issuer, tenant, role, expiration, revocation and idempotent return checks |
@@ -23,7 +23,7 @@ Each row is an independently verifiable handoff. Status reflects evidence on 202
 | NX17 | Design system | Partial | design-system-engineer | Test Arabic and English stories, keyboard, native mobile, assets and license boundaries |
 | NX18 | Compliance | Partial | government-integration-specialist | Verify service-specific applicability, private evidence, external decisions and expiry reminders |
 | NX19 | Security review | Partial | cybersecurity-engineer | Close private findings with independent retests before any affected release |
-| NX20 | MCP | Partial | mcp-architect | Test internal and delegated scopes separately, including denial and revocation |
+| NX20 | MCP | Partial | mcp-architect | Operator stdio MCP implemented (D24, docs/MCP.md): read tools default, write-scope task creation with idempotency, denial tested. Remaining: delegated third-party surface, HTTP authorization, revocation and client-version matrix |
 | NX21 | Operations | Planned | devops-engineer | Separate staging and production, rehearse write freeze, callback replay, rollback and restore with measured recovery |
 | NX22 | IBP pilot | Partial | qa-engineer | Complete one authorized private renewal task through staging, evidence and independent acceptance |
 | NX23 | Improvement cycle | Partial | technical-lead | Verify alerts, recurring reviews, sanitized cross-project learning and stale source handling |

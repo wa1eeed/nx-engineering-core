@@ -90,15 +90,33 @@ def health():
     return dict(ok=True, revision=revision, version=version or 'unknown')
 
 
+REPO = r'[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9][A-Za-z0-9._-]*'
+
+
+def repo_url(repo):
+    valid(isinstance(repo, str) and re.fullmatch(REPO, repo) and '..' not in repo)
+    return 'https://github.com/' + repo
+
+
 def config():
+    projects = {}
     for key, value in PROJECTS.items():
         valid(re.fullmatch('[a-z0-9-]+', key) and value.get('profile') in PROFILES)
         valid(isinstance(value.get('auto', False), bool))
+        entry = dict(profile=value['profile'], auto=value.get('auto', False))
+        if value.get('repo'):
+            entry['repo'] = value['repo']
+            entry['repo_url'] = repo_url(value['repo'])
+        projects[key] = entry
     for key, value in PROVIDERS.items():
         valid(re.fullmatch('[a-z0-9-]+', key) and value['url'].startswith('https://')
               and value['model'] and re.fullmatch('NX_KEY_[A-Z0-9_]+',value['secret']))
-    return dict(projects=PROJECTS, providers=[k for k,v in PROVIDERS.items() if os.getenv(v['secret'])],
-                profiles=list(PROFILES))
+    core_repo = os.getenv('NX_CORE_REPO', 'wa1eeed/nx-engineering-core')
+    scopes = [s.strip() for s in os.getenv('NX_MCP_SCOPES', 'read').split(',') if s.strip()]
+    valid(all(s in ('read', 'write') for s in scopes))
+    return dict(projects=projects, providers=[k for k,v in PROVIDERS.items() if os.getenv(v['secret'])],
+                profiles=list(PROFILES), core_repo=core_repo, core_url=repo_url(core_repo),
+                mcp=dict(transport='stdio', command='python3 scripts/nx_mcp.py', scopes=scopes))
 
 
 def connect():
@@ -142,6 +160,9 @@ def create(db,data):
     note = data.get('note','')
     valid(isinstance(note,str) and len(note)<=300)
     item['brief']=note
+    if data.get('idem'):
+        valid(isinstance(data['idem'],str) and re.fullmatch(r'[A-Za-z0-9._-]{8,80}',data['idem']))
+        item['idem']=data['idem']
     return append(db,item,'open' if mode=='manual' else 'queued',note or 'تم تسجيل الطلب')
 
 
@@ -161,6 +182,10 @@ def notify():
 def write(data):
     with closing(connect()) as db, db:
         db.execute('BEGIN IMMEDIATE')
+        if data.get('idem') and not data.get('task'):
+            for row in latest_rows(db):
+                if row.get('idem') == data['idem']:
+                    return row
         if data.get('task'):
             row=transition(db,field(data,'task'),data['seq'],field(data,'state'),field(data,'note',300))
         else:

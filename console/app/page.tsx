@@ -61,9 +61,9 @@ export default function Page(){
  return <div className="shell" onKeyDown={e=>{if(e.key==='Escape')M(null)}}>
  <aside><div className="brand"><strong>NX</strong><div>المكتب الهندسي<small>ENGINEERING CORE</small></div></div>
  <nav>{tabs.map((v,i)=>{const Icon=icons[i];return <button key={v} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{v}</button>})}</nav>
- <form method="post" action="/logout"><button>تسجيل الخروج</button></form><a className="source" href={repo} target="_blank" rel="noreferrer"><GitBranch size={18}/>المستودع المركزي<ArrowUpLeft size={17}/></a></aside>
+ <form method="post" action="/logout"><button>تسجيل الخروج</button></form><a className="source" href={cfg.core_url||repo} target="_blank" rel="noreferrer"><GitBranch size={18}/>المستودع المركزي<ArrowUpLeft size={17}/></a></aside>
  <main><header><div><small>NX SOLUTIONS　 /　 {live?"● بث الأحداث متصل":"البث غير متصل"}</small><h1>{tabs[tab]}</h1></div><div className="tools"><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
- <select aria-label="المشروع" value={project} onChange={e=>P(e.target.value)}><option value="">كل المشاريع</option>{[...new Set(current.map(r=>r.project))].map(v=><option key={v}>{v}</option>)}</select>
+ <select aria-label="المشروع" value={project} onChange={e=>P(e.target.value)}><option value="">كل المشاريع</option>{[...new Set([...Object.keys(cfg.projects),...current.map(r=>r.project)])].map(v=><option key={v}>{v}</option>)}</select>
  <button className="primary" onClick={()=>add()}><Plus size={18}/>إنشاء طلب</button></div></header>
  {error&&<p role="alert">{error}</p>}
  {tab===0?<><div className="actions">
@@ -93,9 +93,11 @@ export default function Page(){
  {error&&<p role="alert">{error}</p>}
  {modal.settings?<><h2>سياسة التشغيل</h2><h3>الفحص المحلي</h3>
 {Object.keys(cfg.projects).length===0&&<p>لا توجد مشاريع مربوطة. اربط نسخة Git للقراءة فقط عبر Coolify.</p>}
-{Object.entries(cfg.projects).map(([k,v]:any)=><div className="log" key={k}>{k} · {v.auto?'كل 24 ساعة':'عند الطلب'}</div>)}
+{Object.entries(cfg.projects).map(([k,v]:any)=><div className="log" key={k}>{k} · {v.profile} · {v.auto?'كل 24 ساعة':'عند الطلب'}{v.repo_url&&<> · <a href={v.repo_url} target="_blank" rel="noreferrer">{v.repo} ↗</a></>}</div>)}
+<h3>المستودع المركزي</h3><p><a href={cfg.core_url||repo} target="_blank" rel="noreferrer">{cfg.core_repo||'wa1eeed/nx-engineering-core'} ↗</a></p>
+<h3>واجهة MCP للمشغل</h3><p>{cfg.mcp?<>النقل {cfg.mcp.transport} · النطاقات {cfg.mcp.scopes.join('، ')} · <span dir="ltr">{cfg.mcp.command}</span></>:'غير مهيأة'}</p>
 <h3>مراجعة الذكاء الاصطناعي</h3><p>{cfg.providers.join('، ')||'لم يربط أي مزود'}</p>
-<p>تضبط الاتصالات في متغيرات بيئة الخادم. لا يوجد تنفيذ أو نشر تلقائي للكود. لا يتصل هذا الإصدار بخوادم MCP.</p>
+<p>تضبط الاتصالات في متغيرات بيئة الخادم. لا يوجد تنفيذ أو نشر تلقائي للكود. أدوات MCP للقراءة افتراضيا، والكتابة مقصورة على تسجيل مهمة يدوية بمفتاح عدم تكرار عند تفعيل نطاق write.</p>
 <a href={repo+'/blob/main/docs/COOLIFY.md'} target="_blank" rel="noreferrer">دليل الربط والتشغيل ←</a></>:modal.add?<form onSubmit={e=>{e.preventDefault();save(Object.fromEntries(new FormData(e.currentTarget)))}}><h2>كيف تريد التعامل مع الطلب؟</h2>
 <label>طريقة العمل<select name="mode" value={mode} onChange={e=>A(e.target.value)}>
 <option value="manual">تسجيل يدوي بلا تشغيل</option><option value="plan">توليد خطة فريق محلية</option><option value="scan">تشغيل فحص المستودع</option><option value="provider">مراجعة نصية عبر مزود</option></select></label>

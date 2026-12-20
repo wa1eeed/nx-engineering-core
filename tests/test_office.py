@@ -23,6 +23,16 @@ class OfficeTests(unittest.TestCase):
             self.assertEqual(app.health()['revision'], 'unknown')
 
 
+    def test_config_links_repos_and_mcp(self):
+        spec = {'demo': dict(profile='generic', repo='wa1eeed/demo', auto=False)}
+        with patch.dict(app.PROJECTS, spec, clear=True):
+            cfg = app.config()
+            self.assertEqual(cfg['projects']['demo']['repo_url'], 'https://github.com/wa1eeed/demo')
+            self.assertEqual(cfg['core_url'], 'https://github.com/wa1eeed/nx-engineering-core')
+            self.assertEqual(cfg['mcp']['transport'], 'stdio')
+        with patch.dict(app.PROJECTS, {'demo': dict(profile='generic', repo='../evil')}, clear=True):
+            self.assertRaises(ValueError, app.config)
+
     def test_project_scan_followups(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(app,'DB',folder+'/db'):
             app.init()

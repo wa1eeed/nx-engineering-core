@@ -1,0 +1,69 @@
+# NX operator MCP server
+
+Decision D24. The platform's own MCP surface is `scripts/nx_mcp.py`: a
+dependency-free stdio server implementing the Model Context Protocol
+(initialize, tools, resources, prompts) so Claude Code, Codex and Muse
+can inspect and steer NX Engineering Core through the same records the
+owner console uses. It follows [the agent interface standard](../standards/mcp.md):
+deny by default, filtered discovery, no generic shell/database/credential
+tools, and server-side scope enforcement rather than annotation trust.
+
+## Scopes
+
+- `NX_MCP_SCOPES=read` (default): read tools only. The write tool is not
+  listed and is denied if called.
+- `NX_MCP_SCOPES=read,write`: additionally allows `nx_task_create`.
+
+## Tools
+
+| Tool | Scope | Effect |
+|---|---|---|
+| `nx_status` | read | Health, deployed revision, central repo, linked project repos, profiles, MCP scopes, release-queue counts. `deployment_authorized` is always false here. |
+| `nx_release_queue` | read | NX01–NX25 with status, owner and next acceptance test; optional status filter. |
+| `nx_team_plan` | read | Plan-only expert team for a profile + workflow. Invokes no model. |
+| `nx_experts` | read | Registered expert ids and titles. |
+| `nx_tasks` | read | Latest console tasks from the shared office journal (`NX_DB`). |
+| `nx_task_create` | write | Records a manual task in the shared journal. Requires a stable `idempotency_key`; replaying it returns the original task instead of duplicating. Executes no code, calls no provider, approves nothing. |
+
+Resources expose the written handoff (`nx://start-here`, `nx://release-queue`,
+`nx://continuity`, `nx://project-record`, `nx://mcp-standard`, `nx://coolify`)
+so a fresh provider session starts from Git, not chat history. The
+`nx_continue` prompt emits the portable continuation request.
+
+Deferred by design (recorded, not silently absent): provider execution,
+repository scanning, code edits, PR creation, approvals and releases through
+MCP. Those require NX10 authenticated dispatch, NX11 sandboxed worker and
+NX12 budgets first, plus per-action owner approval bound to exact inputs.
+
+## Client configuration
+
+Run from a trusted Core checkout. Keep `NX_DB` pointing at the console
+journal only on a machine authorized for operator records; otherwise omit
+it and task reads return an explicit empty note.
+
+```json
+{
+  "mcpServers": {
+    "nx-engineering-core": {
+      "command": "python3",
+      "args": ["/path/to/nx-engineering-core/scripts/nx_mcp.py"],
+      "env": { "NX_MCP_SCOPES": "read", "NX_DB": "/path/to/private/office.sqlite" }
+    }
+  }
+}
+```
+
+Enable `read,write` only for the owner's own client. Audit lines
+(tool, decision, scopes; no payloads) go to stderr, never stdout.
+
+## Repository linking
+
+The console and MCP share one linking model. `NX_CORE_REPO` names the
+central repository (default `wa1eeed/nx-engineering-core`). Each entry in
+`NX_PROJECTS` may carry `repo: "owner/name"` alongside `profile` and
+`auto`; the console shows the link and MCP `nx_status` reports it. A repo
+link is identity and navigation only — it grants no file access. Scanning
+still requires a trusted read-only checkout mounted at `/projects/<id>`
+(see [Coolify runbook](COOLIFY.md)). GitHub write access (branches, PRs)
+remains future work under a narrow GitHub App installation per repository,
+per [the control-plane contract](CONTROL_PLANE.md).
