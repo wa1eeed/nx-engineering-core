@@ -117,7 +117,8 @@ class SyncTests(unittest.TestCase):
         self.run_sync("--apply")
         manifest=json.loads((self.root/".nx/manifest.json").read_text())
         self.assertEqual(manifest["version"], (CORE/"VERSION").read_text().strip())
-        for name,sha in manifest["files"].items():
+        for entry in manifest["files"]:
+            name,sha=entry["path"],entry["sha256"]
             self.assertEqual(hashlib.sha256((self.root/name).read_bytes()).hexdigest(),sha)
         for name in manifest["skills"]:
             for source in (CORE/"skills"/name).iterdir():
@@ -199,9 +200,11 @@ class SyncTests(unittest.TestCase):
         for k in ("project_id","experimental","sectors","skills"):
             data.pop(k)
         data["schema"]=1
+        for field in ("files","blocks"):
+            data[field]={e["path"]:e["sha256"] for e in data[field]}
         p.write_text(json.dumps(data))
         self.run_sync("--apply")
-        self.assertEqual(json.loads(p.read_text())["schema"],2)
+        self.assertEqual(json.loads(p.read_text())["schema"],3)
         self.run_sync("--check")
 
 if __name__=="__main__":
