@@ -171,3 +171,37 @@ section>*:last-child{margin-bottom:1.1rem}
 .table td .open,.table td .queued{background:#E8EEF6;color:var(--nx-brand)}
 .table td .running{background:#E6F4EC;color:var(--nx-ok)}
 .table td .waiting{background:#EEF1F5;color:var(--nx-muted)}
+
+/* Interactive office floor (D51): employees visible, animated, journal-driven */
+.grid:has(.desk){grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
+.desk{background:linear-gradient(180deg,#F8FAFC,#EDF2F7);border:1px solid var(--nx-line);border-radius:14px;padding:1rem;position:relative;overflow:hidden}
+.desk::before{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(180deg,transparent,rgba(20,66,114,.08));pointer-events:none}
+.desk svg{height:120px}
+.desk b{display:block;font-size:1rem;color:var(--nx-ink);margin-top:.4rem}
+.desk small{color:var(--nx-muted)}
+.desk .bubble{background:#fff;border:1px solid var(--nx-line);box-shadow:0 2px 8px rgba(11,37,69,.06);border-radius:10px;padding:.45rem .7rem;font-size:.82rem;white-space:normal;min-height:2.4em}
+.desk.working{border-color:#9AD8BC;box-shadow:0 6px 20px rgba(31,122,77,.12)}
+.desk.working svg{animation:bob 2.2s ease-in-out infinite}
+.desk.review{border-color:#F0D29A}
+.desk.blocked{border-color:#F0B3AB;box-shadow:0 6px 20px rgba(180,35,24,.10)}
+.desk.assigned{border-color:#B9C8EC}
+.desk.idle svg{opacity:.82}
+.presence{margin-top:.5rem}
+.profile{background:#fff}
+.profile b{display:block;font-size:1rem;margin-top:.4rem}
+/* Admin Hub KPI + toolbar + badges */
+.stats button{position:relative;overflow:hidden}
+.stats button::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,var(--nx-brand),var(--nx-hi))}
+.tools.search{background:#fff;border:1px solid var(--nx-line);border-radius:12px;padding:.55rem .8rem;margin-bottom:1rem;box-shadow:0 1px 2px rgba(11,37,69,.04)}
+.tools.search input{border:0;background:transparent}
+.line span,.badge{border-radius:999px;font-weight:700}
+section>h3{display:flex;align-items:center;justify-content:space-between}
+section>h3 button{color:var(--nx-brand-2);font-weight:700;font-size:.88rem}
+@media(prefers-reduced-motion:reduce){.desk.working svg{animation:none}}
+
+/* Sidebar scroll (owner): full-height, independently scrollable */
+aside{height:100dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+aside::-webkit-scrollbar{width:6px}
+aside::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:99px}
+nav{flex:1}
+@media(max-width:1050px){aside{height:auto;overflow:visible}nav{display:flex;overflow-x:auto}}

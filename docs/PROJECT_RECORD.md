@@ -179,3 +179,7 @@ Owner: settings must be a full page, not a popup; all pages to best standards us
 ## D50 — 2026-12-20
 
 All pages rebuilt to NX Admin Hub composition by expert role (UI/UX: page structure and intros; Enterprise UX: settings/connectors and instructions; Design System: tables, counters, status pills, tabular numerals; Frontend: hash routing, scroll restore, build/CI verification): overview KPI + actions + office pulse; projects KPI + cards + linking; office pipelines + presence; tasks KPI + table; experts KPI + performance cards; roadmap KPI + table; knowledge KPI + table; events table; settings connectors table + add provider + instructions. One owner deploy after this batch; no intermediate deploys.
+
+## D51 — 2026-12-20
+
+Owner: analyze NX Admin Hub and have design/platform experts apply it in detail; automation per project instructions and original build conversation; virtual employees visible in an interactive dashboard. docs/ADMIN_HUB_ANALYSIS.md records the analysis and expert application map. Interactive office floor: employee cards with animated desks, presence states, speech bubbles from journal current task, performance bars, profile modal; KPI accent bars, filter toolbar card, badge pills. Persistence lesson recorded: Coolify anonymous volumes do not survive redeploy; named volume on /data required (owner added it 2026-12-20).
