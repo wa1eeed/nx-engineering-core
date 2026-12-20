@@ -43,3 +43,7 @@ Current pilot: [private review queue](QUEUE.md). Run python3 scripts/nx_rehearse
 ## Portable opening request
 
 Read AGENTS.md and docs/START_HERE.md from the current checkout. Inspect the decision record, changelog, open work and relevant code. Summarize what exists, what is proposed, and the next verifiable task. Follow the scope I give you. Report any missing access or unrun checks. Preserve private boundaries and leave a written handoff.
+
+## Current console handoff
+
+Start with [release work](RELEASE_QUEUE.md), [console source](../console/README.md) and [continuity log](CONTINUITY.md). Verify authenticated synthetic task persistence across devices before relying on cloud records. Review current PRs and keep the security pilot private.

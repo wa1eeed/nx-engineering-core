@@ -1,0 +1,31 @@
+# Release queue
+
+Each row is an independently verifiable handoff. Status reflects evidence on 2026-12-20. Ready means the scoped step is demonstrated, not product launch. Partial means remaining work is mandatory within that scope. Planned means no execution claimed. Reconcile this file with [launch gates](LAUNCH.md), [decisions](PROJECT_RECORD.md), [handoff](CONTINUITY.md) and actual PRs. Update the row and evidence when closing a task. Never paste customer details here.
+
+| ID | Capability | Status | Owner | Evidence or next acceptance test |
+|---|---|---|---|---|
+| NX01 | Shared registry | Ready | technical-lead | Reproduce team plans for all registered profiles using tests/test_team.py |
+| NX02 | Product onboarding | Partial | technical-lead | Preview on an isolated existing checkout and a new product, preserve local rules and test upgrade rollback |
+| NX03 | Project knowledge | Partial | software-architect | Map module dependencies, schemas, business decisions and changed paths against reviewed inventory |
+| NX04 | Control coverage | Partial | qa-engineer | Compare unknowns with human findings, test equivalent controls, exception expiry and evidence freshness |
+| NX05 | Review history | Partial | backend-engineer | Exercise SQLite lifecycle via scripts/nx_rehearse.py and reconcile scoped cloud records without losing history |
+| NX06 | Core check inventory | Ready | devops-engineer | See verified main observer links in docs/CONTINUITY.md |
+| NX07 | Product monitoring | Planned | devops-engineer | Pin required checks for each authorized product and test missing runs, webhook replay and outages |
+| NX08 | Read-only reproduction | Ready | qa-engineer | Run scripts/nx_rehearse.py and verify changed revision rejection |
+| NX09 | Provider handoff | Partial | technical-lead | Run isolated Codex, Claude Code and Muse sessions with identical fixtures, record versions and unrun steps |
+| NX10 | Authenticated dispatch | Planned | cybersecurity-engineer | Enforce issuer, tenant, role, expiration, revocation and idempotent return checks |
+| NX11 | Worker runtime | Planned | backend-engineer | Run a bounded sandbox worker, verify denial, cancellation, timeout and retry limits |
+| NX12 | Provider budgets | Planned | technical-lead | Verify model routing, cost caps, spend reporting and approved data destinations |
+| NX13 | Cloud console | Partial | frontend-engineer | Verify owner login, task updates, history, cross-device persistence and tenant separation on staging |
+| NX14 | Administration | Planned | product-manager | Exercise reviewed expert, skill and resource edit PRs with scoped rollout and rollback |
+| NX15 | Virtual office | Partial | motion-designer | Connect live authenticated events, stale indicators, reduced motion and accessible event list |
+| NX16 | Expert evaluations | Planned | design-reviewer | Benchmark blind tasks, first-pass acceptance, regressions, rework and evidence coverage |
+| NX17 | Design system | Partial | design-system-engineer | Test Arabic and English stories, keyboard, native mobile, assets and license boundaries |
+| NX18 | Compliance | Partial | government-integration-specialist | Verify service-specific applicability, private evidence, external decisions and expiry reminders |
+| NX19 | Security review | Partial | cybersecurity-engineer | Close private findings with independent retests before any affected release |
+| NX20 | MCP | Partial | mcp-architect | Test internal and delegated scopes separately, including denial and revocation |
+| NX21 | Operations | Planned | devops-engineer | Separate staging and production, rehearse write freeze, callback replay, rollback and restore with measured recovery |
+| NX22 | IBP pilot | Partial | qa-engineer | Complete one authorized private renewal task through staging, evidence and independent acceptance |
+| NX23 | Improvement cycle | Partial | technical-lead | Verify alerts, recurring reviews, sanitized cross-project learning and stale source handling |
+| NX24 | Documentation | Partial | documentation-engineer | Validate API contract, Postman examples, ADRs, support runbook and fresh-session handoff |
+| NX25 | Release | Planned | technical-lead | Pin reviewed version, verify install, rollback, budget, operational ownership and explicit release decision |
