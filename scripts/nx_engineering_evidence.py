@@ -9,7 +9,17 @@ from urllib.parse import urlsplit
 
 from nx_service import normalize
 
-VERSION = 1
+VERSION = 2
+AUTO_STANDARDS = (
+ 'NX identity dominant (navy/blue/Tajawal) unless target project identity governs',
+ 'Intelligent Design Resource Selection from registered sources with considered/applied/deferred evidence',
+ 'Verify the actual target surface and that selectors/components are used by that page before editing',
+ 'WCAG AA contrast on every text/button/hero/badge/table state; no text matching its background',
+ 'No damage: scoped changes only, no unscoped overrides, no other-project elements without owner clarification',
+ 'Evidence before done: branch/PR/commit, tests, rendered before/after for visual work, deployed-artifact check after owner deploy',
+ 'Record learning assessment; propose shared learning plainly (what/why/where/acceptance effect/evidence)',
+ 'Owner writes one sentence; these standards auto-carry in every service-request brief',
+)
 DESIGN_FLOWS = frozenset(('journey', 'enterprise', 'mobile', 'landing', 'office'))
 ENVIRONMENTS = ('local', 'preview', 'staging', 'production')
 ASSET_TYPES = ('design','component','engine','module','workflow','architecture','feature')
@@ -83,6 +93,7 @@ def build_brief(row, routing, target):
         checks.append(dict(id=ident, instruction=instruction, allow_not_applicable=conditional))
 
     check('target-context', 'Inspect the linked repository and project context at a real commit. Identify the exact requested page, screen, route, API, workflow, document or infrastructure surface; distinguish source/reference from target. Cite actual paths and observable behavior. If missing, ambiguous or mismatched, block and ask a specific clarification before editing.')
+    check('auto-standards', 'Auto-carried acceptance standards apply without owner repetition: ' + '; '.join(AUTO_STANDARDS) + '. Report compliance or explicit deviation with reason.')
     check('request-fit', 'Translate the owner outcome into observable acceptance criteria; report how this role satisfies them, boundaries, and unresolved questions. Do not silently substitute a different surface, environment or task.')
     check('resource-selection', 'Select applicable registered skills, project patterns and technical resources for this role and objective. Explain the chosen approach, relevant considered alternatives, compatibility, rights/security and evidence; avoid unnecessary dependencies or unapproved reuse.')
     check('baseline-preservation', 'Identify the actual known project baseline revision, relevant current behavior, existing design or technical contracts, and what must remain unchanged. For new projects identify absence of an existing baseline and explicit assumptions. Compare the requested outcome with this baseline; provide observed evidence of preservation or block the material regression.')
@@ -125,12 +136,16 @@ def build_brief(row, routing, target):
     if requires_render:
         check('rendered-ui', 'Open the real changed route/screen on a running candidate, not just its source or a mock. Record actual actions, viewport/device, expected and observed visual/interaction results, and artifact link/revision.')
         check('design-conformance', 'Check relevant design identity/component choices, Arabic RTL and mixed text where supported, desktop/mobile breakpoints, accessibility, loading/error and reduced motion as applicable. Record findings and retest.')
+    if design and role in ('creative-director','ui-ux-designer','enterprise-ux','design-system-engineer','motion-designer','frontend-engineer','qa-engineer','design-reviewer'):
+        check('visual-acceptance', 'Visual acceptance gate: provide before/after evidence of the actual rendered surface (screenshot or rendered observation with viewport), verify selectors/components are used by the target page, check contrast/RTL/responsive/reduced-motion, and after owner deploy verify the deployed artifact before claiming visible success. CSS-only layers without visible structural change do not pass a redesign request.')
+    if role in ('design-reviewer','code-reviewer','qa-engineer'):
+        check('independent-review', 'Independent reviewer separation: reviewer must not be the implementer of the stage under review; if the same executor performed implementation, state that plainly, do not claim independent review, and record what separate check was done (fresh rendered inspection, tests, diff audit) plus remaining risk.')
     if role == 'design-reviewer':
         check('review-evidence', 'Review the rendered experience against owner outcomes and previous design-source evidence. Identify material defects and retest; distinguish independent review from self-review.')
 
     return dict(version=VERSION, target=dict(project=row['project'], repo=row['repo'], profile=row['profile'], **target['target']),
         deployment_required=target['deployment_required'], deployment_reason=target['deployment_reason'],
-        rendered_artifact_required=requires_render, native_surface_allowed=row['flow']=='mobile', checks=checks,
+        rendered_artifact_required=requires_render, auto_standards=list(AUTO_STANDARDS), native_surface_allowed=row['flow']=='mobile', checks=checks,
         instruction='Complete every applicable acceptance check with concrete evidence. Do not invent pass results. On missing access, failed checks, unresolved ambiguity or mismatched target, finish blocked with the reason and next clarification. A valid report is provider-attested, not independently verified. Do not merge, deploy or write to other repositories without separate owner authorization. When deployment is required, pre-deploy completion is awaiting deployment verification, never a claim of live success.')
 
 

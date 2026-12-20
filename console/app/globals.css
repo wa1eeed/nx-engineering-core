@@ -552,3 +552,34 @@ section,.nx-card,.kpi,.profile,.desk{border-radius:18px;box-shadow:0 10px 28px r
 @media(prefers-reduced-motion:reduce){.stage,.stage i,section,.nx-card,.profile{animation:none!important;transition:none!important;transform:none!important}}
 html,body{overflow-x:hidden}
 .tablewrap{overflow-x:auto;max-width:100%}
+
+/* D66 structural redesign: command band + live ticker on every page, bold sections */
+.command-band{display:grid;grid-template-columns:1.4fr 2fr;gap:1rem;background:linear-gradient(120deg,#0B2545,#144272 55%,#2C74B3);color:#fff;border-radius:22px;padding:1.1rem 1.25rem;margin:0 0 1.1rem;box-shadow:0 22px 48px rgba(11,37,69,.28)}
+.command-live{display:flex;flex-direction:column;gap:.35rem;justify-content:center}
+.command-live b{font-size:1.35rem;font-weight:900;color:#fff}
+.command-live span{color:#DCE9FA;font-size:.92rem;line-height:1.7}
+.command-live i{width:12px;height:12px;border-radius:50%;background:#4ce9ad;box-shadow:0 0 0 6px rgba(76,233,173,.18)}
+.command-live i.signal-off{background:#ffb020;box-shadow:0 0 0 6px rgba(255,176,32,.18)}
+.command-metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem}
+.command-metrics button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:16px;color:#fff;padding:.8rem .6rem;display:flex;flex-direction:column;gap:.2rem;transition:transform .18s,background .18s}
+.command-metrics button:hover{transform:translateY(-3px);background:rgba(255,255,255,.2)}
+.command-metrics small{color:#DCE9FA;font-weight:700}
+.command-metrics strong{font-size:1.9rem;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.live-ticker{width:100%;text-align:right;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:14px;padding:.75rem .85rem;margin:.8rem 0;display:flex;flex-direction:column;gap:.25rem;font-weight:800}
+.live-ticker i{width:10px;height:10px;border-radius:50%;background:#8aa3bd}
+.live-ticker.on i{background:#4ce9ad;box-shadow:0 0 0 5px rgba(76,233,173,.2);animation:activityPulse 1.6s ease-in-out infinite}
+.live-ticker small{color:#C8D6E8;font-weight:600;line-height:1.6}
+main.page>section,main.page .split>section{background:#fff;border:1px solid #E6EAF0;border-radius:20px;padding:1.15rem 1.25rem;box-shadow:0 14px 34px rgba(11,37,69,.08);margin-bottom:1rem}
+main.page h3{font-size:1.15rem;font-weight:900;color:#0B2545}
+.actions button{border-radius:20px;padding:1.2rem;background:linear-gradient(160deg,#fff,#EEF4FB);border:1px solid #C8D6E8;box-shadow:0 16px 36px rgba(11,37,69,.1);transition:transform .18s,box-shadow .18s;text-align:right}
+.actions button:hover{transform:translateY(-4px);box-shadow:0 24px 48px rgba(11,37,69,.16)}
+.hero{border-radius:24px;background:linear-gradient(120deg,#0B2545,#205295);color:#fff;padding:1.6rem;box-shadow:0 26px 56px rgba(11,37,69,.3)}
+.hero h2,.hero p,.hero small{color:#fff}
+.stats button{border-radius:20px;background:#fff;border-top:5px solid #2C74B3;box-shadow:0 16px 36px rgba(11,37,69,.1)}
+.table{border-radius:16px;overflow:hidden}
+.table th{background:linear-gradient(90deg,#0B2545,#205295);color:#fff;padding:.95rem 1rem}
+.table td{padding:.9rem 1rem;color:#10243E}
+.grid .profile,.grid .desk{border-radius:20px;box-shadow:0 16px 36px rgba(11,37,69,.1);transition:transform .18s,box-shadow .18s}
+.grid .profile:hover,.grid .desk:hover{transform:translateY(-4px);box-shadow:0 24px 48px rgba(11,37,69,.16)}
+@media(max-width:900px){.command-band{grid-template-columns:1fr}.command-metrics{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){.live-ticker.on i{animation:none}.command-metrics button,.actions button,.grid .profile{transition:none}}
