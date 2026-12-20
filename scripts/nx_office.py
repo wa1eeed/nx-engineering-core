@@ -16,6 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import Request, build_opener
 
+import nx_budget
 from nx_assess import scan
 from nx_checks import NoRedirect
 from nx_console import catalog
@@ -79,15 +80,93 @@ def field(data, key, limit=120):
     return value.strip()
 
 
+def health():
+    revision = os.getenv('NX_REVISION', '').strip().lower()
+    if not re.fullmatch(r'[0-9a-f]{7,40}', revision):
+        revision = 'unknown'
+    try:
+        version = (ROOT/'VERSION').read_text().strip()
+    except OSError:
+        version = 'unknown'
+    return dict(ok=True, revision=revision, version=version or 'unknown')
+
+
+REPO = r'[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9][A-Za-z0-9._-]*'
+
+
+def repo_url(repo):
+    valid(isinstance(repo, str) and re.fullmatch(REPO, repo) and '..' not in repo)
+    return 'https://github.com/' + repo
+
+
+def stored_projects():
+    try:
+        with closing(connect()) as db:
+            db.execute('CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, profile TEXT, repo TEXT, auto INTEGER, stamp INTEGER)')
+            rows = db.execute('SELECT id, profile, repo, auto FROM projects ORDER BY id').fetchall()
+    except Exception:
+        return {}
+    projects = {}
+    for ident, profile, repo, auto in rows:
+        entry = dict(profile=profile, auto=bool(auto), source='console')
+        if repo:
+            entry['repo'] = repo
+            entry['repo_url'] = repo_url(repo)
+        projects[ident] = entry
+    return projects
+
+
+def save_project(data):
+    ident = field(data, 'id', 60)
+    valid(re.fullmatch('[a-z0-9][a-z0-9-]{0,59}', ident))
+    profile = data.get('profile')
+    valid(profile in PROFILES)
+    repo = data.get('repo', '').strip() if isinstance(data.get('repo', ''), str) else ''
+    if repo.startswith('https://github.com/'):
+        repo = repo[len('https://github.com/'):].strip('/')
+    if repo.endswith('.git'):
+        repo = repo[:-4]
+    if repo:
+        repo_url(repo)  # validates owner/name shape
+    auto = data.get('auto') in (True, 'yes', 'on', 'true')
+    init()
+    with closing(connect()) as db, db:
+        if data.get('action') == 'remove':
+            db.execute('DELETE FROM projects WHERE id=?', (ident,))
+        else:
+            db.execute('INSERT OR REPLACE INTO projects VALUES (?,?,?,?,?)',
+                       (ident, profile, repo or None, int(auto), int(time.time() * 1000)))
+    notify()
+    return config()
+
+
+
 def config():
+    projects = {}
     for key, value in PROJECTS.items():
         valid(re.fullmatch('[a-z0-9-]+', key) and value.get('profile') in PROFILES)
         valid(isinstance(value.get('auto', False), bool))
+        entry = dict(profile=value['profile'], auto=value.get('auto', False), source='env')
+        if value.get('repo'):
+            entry['repo'] = value['repo']
+            entry['repo_url'] = repo_url(value['repo'])
+        projects[key] = entry
     for key, value in PROVIDERS.items():
         valid(re.fullmatch('[a-z0-9-]+', key) and value['url'].startswith('https://')
               and value['model'] and re.fullmatch('NX_KEY_[A-Z0-9_]+',value['secret']))
-    return dict(projects=PROJECTS, providers=[k for k,v in PROVIDERS.items() if os.getenv(v['secret'])],
-                profiles=list(PROFILES))
+    projects.update(stored_projects())
+    core_repo = os.getenv('NX_CORE_REPO', 'wa1eeed/nx-engineering-core')
+    scopes = [s.strip() for s in os.getenv('NX_MCP_SCOPES', 'read').split(',') if s.strip()]
+    valid(all(s in ('read', 'write') for s in scopes))
+    try:
+        with closing(connect()) as db:
+            budget_report = nx_budget.report(db)
+    except Exception:
+        budget_report = {}
+    return dict(projects=projects, providers=[k for k,v in PROVIDERS.items() if os.getenv(v['secret'])],
+                profiles=list(PROFILES), core_repo=core_repo, core_url=repo_url(core_repo),
+                budgets=budget_report,
+                mcp=dict(transport='stdio', command='python3 scripts/nx_mcp.py', scopes=scopes))
 
 
 def connect():
@@ -98,6 +177,7 @@ def init():
     with closing(connect()) as db, db:
         db.execute('CREATE TABLE IF NOT EXISTS journal (id INTEGER PRIMARY KEY AUTOINCREMENT, task TEXT, seq INTEGER, body TEXT, UNIQUE(task,seq))')
         db.execute('CREATE TABLE IF NOT EXISTS scans (project TEXT PRIMARY KEY, rev TEXT)')
+        db.execute('CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, profile TEXT, repo TEXT, auto INTEGER, stamp INTEGER)')
         for item in latest_rows(db):
             if item['state'] in ('running','queued'):
                 append(db,item,'blocked','توقف الخادم أثناء التنفيذ. تحقق قبل إعادة الطلب.')
@@ -124,13 +204,16 @@ def create(db,data):
         valid(data.get('profile') in PROFILES and data.get('flow') in FLOWS)
         item.update(profile=data['profile'],flow=data['flow'])
     if mode == 'scan':
-        valid(project in PROJECTS)
+        valid(project in PROJECTS or project in stored_projects())
     if mode == 'provider':
         valid(data.get('provider') in config()['providers'] and data.get('consent')=='yes')
         item['provider']=data['provider']
     note = data.get('note','')
     valid(isinstance(note,str) and len(note)<=300)
     item['brief']=note
+    if data.get('idem'):
+        valid(isinstance(data['idem'],str) and re.fullmatch(r'[A-Za-z0-9._-]{8,80}',data['idem']))
+        item['idem']=data['idem']
     return append(db,item,'open' if mode=='manual' else 'queued',note or 'تم تسجيل الطلب')
 
 
@@ -150,6 +233,10 @@ def notify():
 def write(data):
     with closing(connect()) as db, db:
         db.execute('BEGIN IMMEDIATE')
+        if data.get('idem') and not data.get('task'):
+            for row in latest_rows(db):
+                if row.get('idem') == data['idem']:
+                    return row
         if data.get('task'):
             row=transition(db,field(data,'task'),data['seq'],field(data,'state'),field(data,'note',300))
         else:
@@ -165,10 +252,21 @@ def provider(item):
     body=dict(model=spec['model'],max_tokens=1000,messages=[
         dict(role='system',content=ROLES[item['expert']]['guide']+'\nAdvisory only. No repository access. Identify unknowns. Reply in Arabic.'),
         dict(role='user',content=item['title']+'\n'+item['brief'])])
+    prompt_chars=sum(len(m['content']) for m in body['messages'])
+    with closing(connect()) as db:
+        reservation, _ = nx_budget.reserve(db, item['provider'], prompt_chars, body['max_tokens'])
     request=Request(spec['url'],data=json.dumps(body).encode(),headers={
         'Authorization':'Bearer '+os.environ[spec['secret']],'Content-Type':'application/json'})
-    with build_opener(NoRedirect()).open(request,timeout=45) as response:
-        output=json.loads(response.read(250000))['choices'][0]['message']['content']
+    try:
+        with build_opener(NoRedirect()).open(request,timeout=45) as response:
+            payload=json.loads(response.read(250000))
+    except Exception:
+        with closing(connect()) as db:  # unknown outcome settles at reservation
+            nx_budget.settle(db, reservation, item['provider'])
+        raise
+    with closing(connect()) as db:
+        nx_budget.settle(db, reservation, item['provider'], payload.get('usage'))
+    output=payload['choices'][0]['message']['content']
     valid(isinstance(output,str) and output.strip())
     return output[:6000]
 
@@ -303,8 +401,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,html.replace('<!--notice-->', 'تعذر الدخول. تحقق من بياناتك أو حاول بعد دقيقة.' if '?' in self.path else '').encode(),'text/html; charset=utf-8')
         if self.path=='/app.css':
             return self.respond(200,(STATIC/'app.css').read_bytes(),'text/css')
-        if self.path=='/health': 
-            return self.respond(200,{'ok':True})
+        if self.path=='/health':
+            return self.respond(200,health())
         if not self.allowed():
             return
         if self.path=='/api/events':
@@ -333,14 +431,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect('/login','')
         if not self.allowed():
             return
-        if self.path!='/api/tasks' or self.headers.get('X-NX')!='console' or self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
+        if self.path not in ('/api/tasks','/api/projects') or self.headers.get('X-NX')!='console' or self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
             return self.respond(403,{})
         try:
             n=int(self.headers['Content-Length'])
             valid(0<n<=8000)
             data=json.loads(self.rfile.read(n))
             valid(type(data) is dict)
-            result=write(data)
+            result=save_project(data) if self.path=='/api/projects' else write(data)
         except (KeyError,ValueError,TypeError,sqlite3.IntegrityError):
             return self.respond(409,{})
         self.respond(200,result)

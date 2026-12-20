@@ -1,6 +1,19 @@
 # Changelog
 
 ## Unreleased — design records
+- Dashboard project settings (D35): persistent project/repo registry in the console, MCP configuration snippet and budget display; IBP is the first onboarding trial.
+- Add documentation continuity validation (D34) to CI: links, decisions, release queue, entry points.
+- Add journal backup/restore rehearsal (D33) with integrity checks and overwrite refusal.
+- Add compliance expiry reminders (D32) with private obligations and idempotent journal tasks.
+- Add design-system verification tests (D31): RTL shells, contrast, focus, reduced motion, accessible live regions.
+- Add blind expert evaluation harness (D30) with hashed outputs and reviewer/provider separation.
+- Virtual office liveness (D29): accessible live event log, stale/overdue indicators, full reduced-motion handling.
+- Add administration proposals (D28): validated expert/skill changes with fingerprint, diff preview and feature-branch-only apply for reviewed PRs.
+- Add provider budget caps and spend ledger (D27): deny-by-default, reserve-before-call, settle with reported usage or at reservation.
+- Add bounded worker runtime (D26): envelope-gated isolated subprocess with rlimits, timeout kill and strict retry policy for evidence reproduction.
+- Add authenticated dispatch envelopes (D25): HMAC-signed assignments with audience, expiry, revocation and single-use nonces, plus signed provider returns verified before queue intake.
+- Add operator MCP server (stdio, read tools by default, write-scope idempotent task creation in the shared journal), dashboard/MCP repository linking for the central and project repos, and decision D24 with docs/MCP.md.
+- Report deployed revision and version from the console `/health` endpoint (NX_REVISION build argument) so the VPS build can be verified against the reviewed commit; correct stale console handoff and owner-guide notes to the D23 self-hosted target.
 - Add independent Coolify image, persistent owner journal, session login, live event updates, local planning and read-only scanning plus optional provider advice.
 - Add release owners and acceptance checks, portable console application layer, catalog generation and database fixture tests.
 - Validate scoped provider response forms without auto-approval. Record the verified first main observer run.

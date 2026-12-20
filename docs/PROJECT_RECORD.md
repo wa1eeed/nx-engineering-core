@@ -71,3 +71,51 @@ Use an owner-only console pilot with a public application source mirror, private
 ## D23 — 2026-12-20
 
 Owner selected a self-hosted VPS via Coolify. [Deployment guide](COOLIFY.md) supersedes the hosting assumptions of D22. Keep all operator credentials and product data off Git. Separate recording, local execution and explicitly authorized external review. No automatic code changes or production release.
+
+## D24 — 2026-12-20
+
+Owner direction: NX Engineering Core is to become the integrated system through which NX projects are developed, with the owner dashboard linked to the central repository and to each project repository, and MCP configured for development and control. Implemented first slice: one shared linking model (`NX_CORE_REPO` plus optional `repo: "owner/name"` per `NX_PROJECTS` entry, shown in the console and reported by MCP) and an operator MCP server (`scripts/nx_mcp.py`, stdio, dependency-free) with read tools by default and a single write tool — manual task creation in the shared office journal, gated by the `write` scope and a stable idempotency key. A repo link grants no file access; scanning still needs a trusted read-only checkout. Deferred and recorded in [MCP](MCP.md): provider execution, scanning, code edits, PR creation, approvals and releases through MCP, pending NX10 authenticated dispatch, NX11 sandboxed worker, NX12 budgets and per-action owner approval. GitHub write access remains a future narrow GitHub App installation per repository. Documentation continuity is part of every phase: decisions, evidence, unresolved questions and the exact next step are updated in the same change so another provider can resume from Git alone.
+
+## D25 — 2026-12-20
+
+Authenticated dispatch first slice (NX10): queue packets are wrapped in HMAC-SHA256 assignment envelopes (`scripts/nx_dispatch.py`) bound to issuer, audience (provider id), issue/expiry (60s–7d) and a single-use nonce; provider returns are signed with a separate provider secret and verified against the assignment nonce before queue intake, consuming the nonce so each return is accepted once. Revocation and consumed-nonce state live in a private SQLite file outside Core; secrets (`NX_DISPATCH_SECRET`, `NX_PROVIDER_SECRET`, minimum 32 characters) come from the operator/provider environment and never enter Git. This authenticates the channel, not the findings: returns remain unverified evidence requiring separate human acceptance, and no envelope authorizes edits, approvals or deployment. Remaining NX10: per-provider key provisioning/rotation, tenant/role binding for multi-operator use, and wiring verified returns into the console intake.
+
+## D26 — 2026-12-20
+
+Bounded worker runtime first slice (NX11): `scripts/nx_worker.py` verifies a signed dispatch envelope (D25, audience `nx-worker`, nonce consumed) and runs the deterministic content verifier in an isolated subprocess — scrubbed environment, temporary working directory, closed stdin, capped output, CPU/memory/file-size/open-file rlimits, hard timeout with process-group kill, and a retry policy that never retries denials/mismatches and retries transient failures at most once. Output violating the approval boundary (`approval_granted`/`deployment_authorized` true or review not required) is rejected. This is process isolation on a trusted host, not a hostile-code sandbox: no network namespace, container or VM boundary is claimed, and the checkout must remain trusted and read-only. Remaining NX11: container/VM isolation for untrusted checkouts, cancellation from the console, and queue integration that records worker attempts as journal events.
+
+## D27 — 2026-12-20
+
+Provider budgets first slice (NX12): `NX_BUDGETS` sets per-provider daily and per-request USD caps with input/output token prices; a provider without a budget entry is denied by default. `scripts/nx_budget.py` reserves the estimated ceiling in the office journal database before any provider call, settles with provider-reported usage when present, and settles unknown outcomes at the reservation — never at zero and never blindly retried. Console config and MCP status report caps and spend today from the same ledger. Prices are operator-configured estimates, not provider billing truth; reconcile against provider invoices. Remaining NX12: model routing policy, per-project/task caps, and invoice reconciliation.
+
+## D28 — 2026-12-20
+
+Administration via reviewed proposals (NX14): expert/skill registry changes are proposals (`scripts/nx_admin.py`), never direct dashboard/MCP edits. A proposal is validated against registry rules (registered skill references, semver bump on change, no-op rejection, secret-pattern rejection, active skill requires its SKILL.md, experimental promotion requires an owner approval reference), fingerprinted against a pinned base revision for idempotency, previewed as a diff, and applied only on a clean feature branch for reviewed PR merge with owner approval. No direct main write and no arbitrary file paths. Remaining NX14: console proposal UI, GitHub App PR creation, scoped rollout and rollback automation.
+
+## D29 — 2026-12-20
+
+Virtual office liveness (NX15): the office view now shows an accessible recent-events log (aria-live) fed by the authenticated SSE stream, a stale indicator when the stream is disconnected or silent beyond 45 seconds, per-expert overdue badges for tasks open over a day, and full reduced-motion handling (transitions, animations and hover transforms disabled). Presence remains derived from journal records only; no invented activity or percentages. Remaining NX15: richer scene/animation under the design system and per-event deep links.
+
+## D30 — 2026-12-20
+
+Blind expert evaluations (NX16): `scripts/nx_eval.py` issues calibration assignments from each expert's registered scenario/criterion without provider identity in the brief, hashes outputs instead of storing them, enforces reviewer/provider separation, and aggregates first-pass rate, rework and evidence coverage per expert/provider in a private ledger outside Core. Small samples are calibration evidence, not provider rankings. Remaining NX16: scheduled blind rounds across providers (NX09), regression comparison between registry versions, and console reporting.
+
+## D31 — 2026-12-20
+
+Design-system verification (NX17): deterministic tests (`tests/test_design_system.py`) now guard the console against the design standard — Arabic RTL shells with responsive viewport, Tajawal-first stack, visible focus, reduced motion including hover transforms, narrow-width layout, WCAG AA contrast (≥4.5) for the core text/background pairs in use, accessible live regions/labels/alerts, keyboard dialog dismissal, and no emoji as icons. Remaining NX17: browser-based keyboard/screen-reader/zoom passes, English LTR story, native mobile checks and asset/license inventory.
+
+## D32 — 2026-12-20
+
+Compliance expiry reminders (NX18): obligations live in a private JSON file outside Core; `scripts/nx_compliance.py` validates them (registered owner role, opaque evidence reference, reminder windows), reports overdue/due-now/due-soon, and records idempotent reminder tasks in the shared office journal. Expiry tracking is not regulatory acceptance, applicability or approval; those remain with the specialist, authorized representative and authority. Remaining NX18: source monitoring automation, applicability evidence per service, and console compliance view.
+
+## D33 — 2026-12-20
+
+Operations rehearsal (NX21): `scripts/nx_backup.py` performs online SQLite backup of the office journal with integrity checks and 0600 permissions, restores only to isolated paths (never overwriting a live journal or existing backup), and rehearses backup→restore with journal row/hash equality and measured duration. Production cutover, staging/production separation and rollback of deployed images remain owner operations on Coolify. Remaining NX21: scheduled backups with retention, write-freeze and callback-replay rehearsals, measured recovery objectives.
+
+## D34 — 2026-12-20
+
+Documentation validation (NX24): `scripts/nx_docs.py` guards the handoff contract in CI — entry points exist and cross-reference START_HERE, every internal Markdown link resolves, the decision register is contiguous, and the release queue covers NX01–NX25 with owners and acceptance tests. Remaining NX24: API contract/Postman validation for product kits and fresh-session handoff exercises per provider (with NX09).
+
+## D35 — 2026-12-20
+
+Owner direction confirmed: finish the dashboard as the operating surface first — a settings page linking every project repository and MCP — then onboard IBP as the first live trial of developing through the system, then the remaining projects. Implemented: persistent console project registry (SQLite `projects` table merged over `NX_PROJECTS` env entries, source-labelled), owner-authenticated `/api/projects` add/remove with repo-link validation, settings UI with project linking form, MCP client configuration snippet and budget display. Linking remains identity/navigation plus scan/development preparation; code scanning still needs a trusted read-only checkout on the server, and project development proceeds by branch and reviewed PR. Next: deploy, link IBP in settings, onboard `nx-ibp` (preview/apply/check, project context from real evidence), and run the first development task through the system.

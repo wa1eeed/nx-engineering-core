@@ -33,21 +33,22 @@ function Desk({i,active}:{i:number,active:boolean}){
 }
 export default function Page(){
  const [tab,T]=useState(0),[rows,R]=useState<Row[]>([]),[modal,M]=useState<any>(null),[q,Q]=useState(''),[filter,F]=useState(''),[project,P]=useState(''),[error,E]=useState(''),[busy,B]=useState(false),[connected,C]=useState(false)
- const [cfg,K]=useState<any>({projects:{},providers:[],profiles:[]}),[mode,A]=useState('manual'),[live,L]=useState(false)
+ const [cfg,K]=useState<any>({projects:{},providers:[],profiles:[]}),[mode,A]=useState('manual'),[live,L]=useState(false),[seen,S]=useState(0),[now,N]=useState(Date.now())
  async function refresh(){try{const r=await fetch('/api/tasks',{cache:'no-store'});if(r.status===401){location.assign('/login');return}if(!r.ok)throw Error();R(await r.json());C(true);E('')}catch{C(false);E('تعذر الاتصال بسجل الخادم. حدّث الصفحة.')}}
  useEffect(()=>{
  const feed=new EventSource('/api/events')
- feed.onmessage=()=>{L(true);refresh()}
+ feed.onmessage=()=>{L(true);S(Date.now());refresh()}
  feed.onerror=()=>L(false)
  fetch('/api/config').then(r=>r.json()).then(K).catch(()=>E("تعذر تحميل الإعدادات"))
- refresh()
- return ()=>feed.close()
+ refresh();const tick=setInterval(()=>N(Date.now()),15000)
+ return ()=>{feed.close();clearInterval(tick)}
  },[])
  const current=rows.filter((r,i)=>rows.findIndex(x=>x.task===r.task)===i)
  const list=current.filter(r=>!project||r.project===project)
  const match=(v:string)=>v.toLowerCase().includes(q.trim().toLowerCase())
  function go(t:number){T(t);Q('');F('');M(null)}
  async function save(data:any){B(true);try{let res=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();P('');go(2);await refresh()}catch{E('تعذر الحفظ. حدّث السجل وتحقق من آخر تعديل.')}finally{B(false)}}
+ async function saveProject(data:any){B(true);try{let res=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();K(await res.json());E('')}catch{E('تعذر حفظ المشروع. تحقق من المعرف وملف المشروع ورابط الريبو.')}finally{B(false)}}
  function task(r:Row){return <button className="line" key={r.task} onClick={()=>M({r})}><div><b>{r.title}</b><small>{r.project} · {role(r.expert)}</small></div><span className={r.state}>{states[r.state]}</span><ChevronLeft size={16}/></button>}
  function history(data:Row[]){return data.map(r=><div className="log" key={r.task+r.seq}><b>{r.title} · {states[r.state]}</b><small>{role(r.expert)} · {new Date(r.stamp).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh'})}</small>{r.note}</div>)}
  function person(i:number){M({i})}
@@ -56,21 +57,23 @@ export default function Page(){
  const selected=modal?.i===undefined?null:roles[modal.i]
  const r=modal?.r&&current.find(v=>v.task===modal.r.task)
  const badge=(s:string)=><span className={s}>{states[s]}</span>
+ const stale=!live||(seen>0&&now-seen>45000)
+ const staleTask=(r:Row)=>r.state!=='done'&&now-r.stamp>86400000
  function roadmap(short=false){return plan.map(([id,name,status,owner,test],i)=>{if(short?![8,9,10,12].includes(i):((filter&&filter!==status)||!match(titles[i]+name+id+owner)))return null
  return <button className="line" key={id} onClick={()=>M({test,title:titles[i],id,owner,status})}><em>{id}</em><div><b>{titles[i]}</b><small>{role(owner)}</small></div>{badge(status)}<ChevronLeft size={15}/></button>})}
  return <div className="shell" onKeyDown={e=>{if(e.key==='Escape')M(null)}}>
  <aside><div className="brand"><strong>NX</strong><div>المكتب الهندسي<small>ENGINEERING CORE</small></div></div>
  <nav>{tabs.map((v,i)=>{const Icon=icons[i];return <button key={v} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{v}</button>})}</nav>
- <form method="post" action="/logout"><button>تسجيل الخروج</button></form><a className="source" href={repo} target="_blank" rel="noreferrer"><GitBranch size={18}/>المستودع المركزي<ArrowUpLeft size={17}/></a></aside>
- <main><header><div><small>NX SOLUTIONS　 /　 {live?"● بث الأحداث متصل":"البث غير متصل"}</small><h1>{tabs[tab]}</h1></div><div className="tools"><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
- <select aria-label="المشروع" value={project} onChange={e=>P(e.target.value)}><option value="">كل المشاريع</option>{[...new Set(current.map(r=>r.project))].map(v=><option key={v}>{v}</option>)}</select>
+ <form method="post" action="/logout"><button>تسجيل الخروج</button></form><a className="source" href={cfg.core_url||repo} target="_blank" rel="noreferrer"><GitBranch size={18}/>المستودع المركزي<ArrowUpLeft size={17}/></a></aside>
+ <main><header><div><small>NX SOLUTIONS　 /　 {live?(stale?"● البث متصل لكنه صامت منذ فترة — البيانات قد تكون قديمة":"● بث الأحداث متصل"):"○ البث غير متصل — البيانات قد تكون قديمة"}</small><h1>{tabs[tab]}</h1></div><div className="tools"><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
+ <select aria-label="المشروع" value={project} onChange={e=>P(e.target.value)}><option value="">كل المشاريع</option>{[...new Set([...Object.keys(cfg.projects),...current.map(r=>r.project)])].map(v=><option key={v}>{v}</option>)}</select>
  <button className="primary" onClick={()=>add()}><Plus size={18}/>إنشاء طلب</button></div></header>
  {error&&<p role="alert">{error}</p>}
  {tab===0?<><div className="actions">
 <button onClick={()=>add(0,'خطة مشروع جديد','plan')}>تخطيط مشروع جديد<small>اختيار الخبراء والمهارات</small></button>
 <button onClick={()=>add(0,'فحص مشروع قائم','scan')}>فحص مشروع قائم<small>{Object.keys(cfg.projects).length} مشروع مربوط بالقراءة فقط</small></button>
 <button onClick={()=>add(0,'','provider')}>طلب رأي خبير<small>{cfg.providers.length} مزود مهيأ · لا يغير الكود</small></button>
-<button onClick={()=>M({settings:true})}>إعدادات التشغيل<small>الفحص اليومي والمزودون</small></button>
+<button onClick={()=>M({settings:true})}>إعدادات المنظومة<small>ربط المشاريع والريبو وMCP</small></button>
 </div><div className="hero"><div><small>خطة الإطلاق　 /　 NX CORE</small><h2>جاهزية المنظومة</h2><p>المراجعة مستمرة · لم يُعتمد الإطلاق الإنتاجي</p>
  <div className="bar">{['Ready','Partial','Planned'].flatMap(s=>plan.filter(a=>a[2]===s).map(x=><i key={x[0]} className={s}/>))}</div>
  <div className="legend">{['Ready','Partial','Planned'].map(s=><b key={s}>{plan.filter(x=>x[2]===s).length} {states[s]}</b>)}</div></div>
@@ -81,7 +84,8 @@ export default function Page(){
  <section><h3>آخر المهام<button onClick={()=>go(2)}>عرض الكل ←</button></h3>{list.length?list.slice(0,4).map(task):<p>{connected?'ما عندك مهام مسجلة هنا بعد. ابدأ من أحد بنود خطة الإطلاق.':'بانتظار اتصال السجل…'}</p>}</section></>:<>
  <div className="tools search"><Search size={17}/><input placeholder="بحث في هذا القسم" value={q} onChange={e=>Q(e.target.value)}/>
  {[2,4,5].includes(tab)&&<select value={filter} onChange={e=>F(e.target.value)} aria-label="تصفية"><option value="">الكل</option>{(tab===4?['Ready','Partial','Planned']:tab===2?['active','open','review','blocked','done']:['skills','sources','flows']).map(v=><option key={v} value={v}>{states[v]||({active:'غير المنجزة',skills:'المهارات',sources:'المصادر',flows:'مسارات العمل'} as any)[v]}</option>)}</select>}</div>
- {(tab===1||tab===3)&&<><p>الحالة من سجل الخادم. التشغيل يخص المهمة المعروضة فقط.</p><div className="grid">{roles.map((e,i)=>{const assigned=list.filter(t=>t.expert===e.id&&t.state!=='done');return match(e.title+names[i])&&<button className={tab===1?'desk':'profile'} key={e.id} onClick={()=>person(i)}>{tab===1?<><div className="bubble">{assigned.length?states[assigned[0].state]+' · '+assigned[0].title:'لا توجد مهمة مفتوحة'}</div><Desk i={i} active={assigned.some(a=>a.state==='running')}/></>:<em>NX / {String(i+1).padStart(2,'0')}</em>}<b>{names[i]}</b><small>{e.title}</small>{assigned.length>0&&<span className="open">{assigned.length} مسندة</span>}</button>})}</div></>}
+ {tab===1&&<section aria-label="أحدث أحداث المكتب"><h3>أحدث الأحداث{stale?' — قد تكون قديمة':''}</h3><div role="log" aria-live="polite">{rows.slice(0,8).map(r=><div className="log" key={r.task+r.seq}><b>{r.title} · {states[r.state]}</b><small>{role(r.expert)} · {r.project} · {new Date(r.stamp).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh'})}</small></div>)}{!rows.length&&<p>لا أحداث مسجلة بعد.</p>}</div></section>}
+{(tab===1||tab===3)&&<><p>الحالة من سجل الخادم. التشغيل يخص المهمة المعروضة فقط.</p><div className="grid">{roles.map((e,i)=>{const assigned=list.filter(t=>t.expert===e.id&&t.state!=='done');return match(e.title+names[i])&&<button className={tab===1?'desk':'profile'} key={e.id} onClick={()=>person(i)}>{tab===1?<><div className="bubble">{assigned.length?states[assigned[0].state]+' · '+assigned[0].title:'لا توجد مهمة مفتوحة'}</div><Desk i={i} active={assigned.some(a=>a.state==='running')}/></>:<em>NX / {String(i+1).padStart(2,'0')}</em>}<b>{names[i]}</b><small>{e.title}</small>{assigned.length>0&&<span className="open">{assigned.length} مسندة</span>}{assigned.some(staleTask)&&<span className="blocked">متأخرة أكثر من يوم</span>}</button>})}</div></>}
  {tab===2&&<section>{visible.map(task)}{!visible.length&&<p>لا توجد مهام مطابقة.</p>}</section>}
  {tab===4&&<section><p>خطة المركز المشتركة · تفاصيل وآلية قبول لكل بند</p>{roadmap()}</section>}
  {tab===5&&<section>{[...skills.map(x=>({kind:'skills',name:x.id,info:x})),...sources.map(x=>({kind:'sources',name:x.name,info:x})),...Object.entries(flows).map(([name,info])=>({kind:'flows',name,info}))].filter(x=>(!filter||x.kind===filter)&&match(x.name)).map(x=><button className="line" key={x.kind+x.name} onClick={()=>M({item:x})}><b dir="ltr">{x.name}</b><small>{x.kind}</small><ChevronLeft size={16}/></button>)}</section>}
@@ -91,11 +95,23 @@ export default function Page(){
  </main>
  {modal&&<div className="shade" onClick={()=>M(null)}><article role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>M(null)} aria-label="إغلاق"><X/></button>
  {error&&<p role="alert">{error}</p>}
- {modal.settings?<><h2>سياسة التشغيل</h2><h3>الفحص المحلي</h3>
-{Object.keys(cfg.projects).length===0&&<p>لا توجد مشاريع مربوطة. اربط نسخة Git للقراءة فقط عبر Coolify.</p>}
-{Object.entries(cfg.projects).map(([k,v]:any)=><div className="log" key={k}>{k} · {v.auto?'كل 24 ساعة':'عند الطلب'}</div>)}
+ {modal.settings?<><h2>إعدادات المنظومة</h2><h3>المشاريع المربوطة</h3>
+{Object.keys(cfg.projects).length===0&&<p>لا توجد مشاريع مربوطة بعد. أضف أول مشروع من النموذج التالي، وابدأ بـ IBP.</p>}
+{Object.entries(cfg.projects).map(([k,v]:any)=><div className="log" key={k}><b>{k}</b> · {v.profile} · {v.auto?'فحص كل 24 ساعة':'فحص عند الطلب'} · {v.source==='env'?'من بيئة الخادم':'من إعدادات اللوحة'}{v.repo_url&&<> · <a href={v.repo_url} target="_blank" rel="noreferrer">{v.repo} ↗</a></>}{v.source!=='env'&&<button onClick={()=>saveProject({id:k,profile:v.profile,action:'remove'})}>إزالة</button>}</div>)}
+<form onSubmit={e=>{e.preventDefault();saveProject(Object.fromEntries(new FormData(e.currentTarget)))}}>
+<h3>ربط مشروع</h3>
+<label>معرف المشروع<input required name="id" pattern="[a-z0-9][a-z0-9-]*" placeholder="ibp" maxLength={60}/></label>
+<label>ملف المشروع<select name="profile">{cfg.profiles.map((v:string)=><option key={v}>{v}</option>)}</select></label>
+<label>رابط الريبو أو owner/name<input name="repo" dir="ltr" placeholder="https://github.com/wa1eeed/nx-ibp" maxLength={120}/></label>
+<label><input type="checkbox" name="auto" value="yes"/> فحص محلي تلقائي كل 24 ساعة (يتطلب نسخة Git مربوطة على الخادم)</label>
+<button className="primary" disabled={busy}>حفظ الربط</button></form>
+<p>الربط هنا هوية وتنقّل وتهيئة للفحص والتطوير عبر المنظومة. فحص الكود يحتاج نسخة Git للقراءة فقط على الخادم عند ‎/projects/&lt;id&gt;‎، وتطوير المشروع يتم بفرع وPR مراجع، لا بكتابة مباشرة.</p>
+<h3>المستودع المركزي</h3><p><a href={cfg.core_url||repo} target="_blank" rel="noreferrer">{cfg.core_repo||'wa1eeed/nx-engineering-core'} ↗</a></p>
+<h3>واجهة MCP للمشغل</h3><p>{cfg.mcp?<>النقل {cfg.mcp.transport} · النطاقات {cfg.mcp.scopes.join('، ')}</>:'غير مهيأة'}</p>
+<pre>{JSON.stringify({mcpServers:{'nx-engineering-core':{command:'python3',args:['/path/to/nx-engineering-core/scripts/nx_mcp.py'],env:{NX_MCP_SCOPES:(cfg.mcp?.scopes||['read']).join(',')}}}},null,2)}</pre>
+<h3>ميزانيات المزودين</h3>{Object.keys(cfg.budgets||{}).length?Object.entries(cfg.budgets).map(([k,v]:any)=><div className="log" key={k}>{k} · صرف اليوم ${v.spent_today_usd} من ${v.daily_usd} · سقف الطلب ${v.per_request_usd}</div>):<p>لا ميزانيات مهيأة؛ أي مزود بلا ميزانية مرفوض افتراضيا.</p>}
 <h3>مراجعة الذكاء الاصطناعي</h3><p>{cfg.providers.join('، ')||'لم يربط أي مزود'}</p>
-<p>تضبط الاتصالات في متغيرات بيئة الخادم. لا يوجد تنفيذ أو نشر تلقائي للكود. لا يتصل هذا الإصدار بخوادم MCP.</p>
+<p>لا يوجد تنفيذ أو نشر تلقائي للكود. أدوات MCP للقراءة افتراضيا، والكتابة مقصورة على تسجيل مهمة يدوية بمفتاح عدم تكرار عند تفعيل نطاق write.</p>
 <a href={repo+'/blob/main/docs/COOLIFY.md'} target="_blank" rel="noreferrer">دليل الربط والتشغيل ←</a></>:modal.add?<form onSubmit={e=>{e.preventDefault();save(Object.fromEntries(new FormData(e.currentTarget)))}}><h2>كيف تريد التعامل مع الطلب؟</h2>
 <label>طريقة العمل<select name="mode" value={mode} onChange={e=>A(e.target.value)}>
 <option value="manual">تسجيل يدوي بلا تشغيل</option><option value="plan">توليد خطة فريق محلية</option><option value="scan">تشغيل فحص المستودع</option><option value="provider">مراجعة نصية عبر مزود</option></select></label>

@@ -16,6 +16,7 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
       - run: node tests/events.cjs
+      - run: python3 scripts/nx_docs.py
       - run: python3 scripts/nx_rehearse.py
       - name: Build and exercise the Coolify container
         run: |
