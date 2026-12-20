@@ -15,3 +15,4 @@ report.controls[0].evidence[0].lines = [-1]
 assert.throws(()=>normalize(report))
 assert.throws(()=>normalize([{...r,state:'passed'}]))
 assert.equal(normalize([{...r,state:'passed',proof:'run 123'}])[0].state,'passed')
+for(const state of ['open','review'])assert.equal(normalize([{...r,state}])[0].state,state)

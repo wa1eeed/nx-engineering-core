@@ -38,7 +38,7 @@ The last command should emit a plan-only result. It does not access a product. I
 
 [PR 1](https://github.com/wa1eeed/nx-engineering-core/pull/1) merged the registry, guidance, planning and local viewer. [PR 2](https://github.com/wa1eeed/nx-engineering-core/pull/2) added evidence triage and job imports. Reconcile subsequent PRs and actual files before relying on this dated summary.
 
-Recommended next Core task unless redirected by the owner: implement an offline review queue using synthetic reports. Key by product, control and component. Preserve evidence revision, reviewer, due date and history. Test duplicate imports, cross-project isolation, changed evidence, explicit closure and reopening. Missing signals must not auto-close work. Never commit populated private queues. Then evaluate provider handoffs in clean sessions before enabling dispatch or broader rollout.
+Current pilot: [private review queue](QUEUE.md). Run python3 scripts/nx_rehearse.py. Follow the [launch matrix](LAUNCH.md) for outstanding gates. Next build verified workflow inventory and stable run identities, then authenticated work packets and a read-only execution pilot. Keep private security follow-up in the affected product. Do not authorize release from local signals.
 
 ## Portable opening request
 

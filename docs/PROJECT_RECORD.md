@@ -51,3 +51,7 @@ Six design specialists, four planning routes, scoped web foundation, path discov
 ## D18 — 2026-12-20
 
 Keep Core public and store only sanitized, reusable decisions here. Start new sessions from [the maintainer handoff](START_HERE.md). The owner can use an authorized cloud checkout from another device. Use explicit file reads when native instruction discovery is unavailable. Repository access does not convey chat history. Verify each provider independently before claiming automatic discovery.
+
+## D19 — 2026-12-20
+
+Use [a private offline review queue](QUEUE.md) for the first end-to-end exercise. Keep the owner in control and use scoped, dated evidence. A passing job cannot clear an unrelated failure. A changed revision reopens review even if the filenames are unchanged. A local reviewer identifier is an assertion. Require authenticated actors before shared operation. Track unfinished capabilities and clean-session tests in the [launch matrix](LAUNCH.md).

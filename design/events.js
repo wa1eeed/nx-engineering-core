@@ -31,7 +31,7 @@ function normalize(input) {
   for (const r of input) {
     if (![r.id,r.project,r.task,r.at,r.expert,r.summary].every(valid) ||
         !/^\d{4}-\d{2}-\d{2}T.*Z$/.test(r.at) || !Number.isFinite(Date.parse(r.at)) ||
-        !["running","passed","accepted","blocked","failed","unknown"].includes(r.state) ||
+        !["open","review","running","passed","accepted","blocked","failed","unknown"].includes(r.state) ||
         (r.state === "passed" && !valid(r.proof)) ||
         (r.state === "accepted" && (!valid(r.proof) || !valid(r.reviewer))) ||
         (r.proof !== undefined && !valid(r.proof)) ||
