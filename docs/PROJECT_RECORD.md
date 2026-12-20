@@ -211,3 +211,7 @@ Managed engineering services and live virtual office (ChatGPT update): service r
 ## D58 — 2026-12-20
 
 Owner: apply first on our console; use registered sources especially flohoeller/affectui (agent UI); agent monitoring screen like W17ant/Claude-Office and ajsahni/agents-office, improved as much as possible; register both in design-team sources; Intelligent selection applies to all experts in every agent project (best methods/practices intelligently from sources and expertise). Registered both office sources (48 total), documented all-expert intelligent selection, enhanced live activity monitoring styles with reduced-motion respect.
+
+## D59 — 2026-12-20
+
+Owner emphasis: the three repos must actually be applied, not only referenced. Inspected W17ant/Claude-Office (MIT), ajsahni/agents-office (PolyForm Noncommercial + Sahni.ai terms — patterns only, no code copied), flohoeller/affectui (MIT). Applied in console office screen as original NX implementation: Claude-Office whiteboard task columns (ready/running/done), needs-you blocked banner, per-executor session pills, click-to-inspect seats; agents-office department pods/rooms with task-status panel and LIVE strip; AffectUI one-line tool-call activity cards and thinking/working pill with reduced-motion respect. Presence/activity remain journal-derived; no simulated work, no Pro assets.

@@ -375,3 +375,25 @@ input[type=date],input[type=datetime-local]{font-variant-numeric:tabular-nums}
 .floor-live-strip b{animation:activityPulse 2.4s ease-in-out infinite}
 @keyframes activityPulse{50%{opacity:.65}}
 @media(prefers-reduced-motion:reduce){.floor-live-strip b{animation:none}}
+
+/* Applied agent-office patterns (D59): Claude-Office whiteboard/needs-you/session pills,
+   agents-office department pods + task status, AffectUI tool-call card + thinking pill.
+   Original NX implementation; licenses: Claude-Office MIT, AffectUI MIT,
+   agents-office PolyForm Noncommercial (patterns only, no code copied). */
+.needs-you{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;background:#FFF4E5;border:1px solid #F0C36D;border-radius:14px;padding:.9rem 1.1rem;margin-bottom:1rem}
+.needs-you button{border:1px solid #E6B45C;border-radius:999px;padding:.35rem .8rem;font-weight:700;background:#fff}
+.whiteboard,.toolcalls{background:#fff;border:1px solid var(--nx-line);border-radius:14px;padding:1rem 1.2rem;margin-bottom:1rem;box-shadow:0 1px 2px rgba(11,37,69,.04)}
+.whiteboard-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.whiteboard-col h4{display:flex;justify-content:space-between;color:var(--nx-ink-2)}
+.whiteboard-card{display:flex;flex-direction:column;gap:.3rem;text-align:start;width:100%;background:#FFFDF5;border:1px solid #EDE3C8;border-top:4px solid #E6B45C;border-radius:10px;padding:.7rem .8rem;margin-bottom:.6rem}
+.whiteboard-card.running{border-top-color:#2FA36B}.whiteboard-card.done{border-top-color:var(--nx-brand);opacity:.85}
+.thinking-pill{display:inline-flex;gap:3px;align-items:center;font-size:.75rem;font-weight:800;color:#176744}
+.thinking-pill i{width:6px;height:6px;border-radius:50%;background:#2FA36B;animation:thinkBounce 1s infinite}
+.thinking-pill i:nth-child(2){animation-delay:.15s}.thinking-pill i:nth-child(3){animation-delay:.3s}
+@keyframes thinkBounce{50%{transform:translateY(-3px);opacity:.5}}
+.session-pill{align-self:flex-start;background:#E8EEF6;color:var(--nx-brand);border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:800}
+.toolcall-card{display:flex;gap:.7rem;align-items:center;width:100%;text-align:start;border:1px solid var(--nx-line);border-radius:10px;padding:.65rem .9rem;margin-bottom:.5rem;background:#FCFDFE}
+.toolcall-dot{width:9px;height:9px;border-radius:50%;background:#2FA36B;box-shadow:0 0 0 4px #2FA36B22;flex:none}
+.toolcall-card time{margin-inline-start:auto;color:var(--nx-muted);font-variant-numeric:tabular-nums}
+@media(max-width:800px){.whiteboard-cols{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.thinking-pill i{animation:none}}
