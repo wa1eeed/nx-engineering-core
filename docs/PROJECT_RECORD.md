@@ -163,3 +163,7 @@ Owner: side pages must open; redesign pages structurally, not only restyle. Navi
 ## D46 — 2026-12-20
 
 MCP GET fallback: POST from the agent egress is dropped before response while GET reaches intermittently (dashboard and code verified). `GET /mcp?method=tools/list|tools/call&name=<tool>&args=<base64url-json>` runs the identical bearer authorization, scope enforcement and tool handlers as POST /mcp. No new token needed; the stored provider token works on both transports. Client helper retries GET until the intermittent path answers.
+
+## D47 — 2026-12-20
+
+Root cause of MCP 401s: generated provider tokens disappeared from settings after redeploy (owner screenshot: no providers), so the journal/provider DB was not persisting. Dockerfile now declares VOLUME /data so Coolify keeps a persistent volume across redeploys; /health reports mcp_providers and journal counts so persistence is verifiable without login. Owner must redeploy once, generate the Muse token again, and confirm the provider remains listed after a further redeploy.
