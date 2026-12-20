@@ -15,3 +15,6 @@
 - Safe preview-first installation, manifest drift checks, and non-destructive upgrades.
 - Product-specific context prompts, handoff templates and IBP pilot.
 - Local automated tests; native agent interoperability is not yet empirically certified.
+
+## 0.3.0 review build
+Twelve role guides, linked resources, three workflow plans, calibration examples, upstream monitoring and IBP renewal routing tests. Native provider performance remains unmeasured.

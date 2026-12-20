@@ -6,3 +6,7 @@ Use this guide for every task. First read docs/nx/PROJECT_CONTEXT.md and the rel
 - Plan against actual code, use an isolated branch, run relevant tests, record evidence and handoff using .nx/templates/HANDOFF.md. Never declare success without verification.
 - Do not modify these generated files manually. Request changes to the shared core; project-specific facts belong in docs/nx/PROJECT_CONTEXT.md and local instructions.
 - Do not access production or deploy, move money, publish, alter sensitive policies or transfer restricted data unless separately authorized for that precise operation.
+
+## Team handoff
+Consult .nx/team.json and .nx/workflows.json. Select only relevant roles. Treat candidate resources as links pending review. Never install or execute them automatically. Modes describe intended behavior and do not grant access.
+For each applicable stage record the input, responsible role, deliverable and evidence. If a required check fails, return it to its owner and repeat the affected checks. Mark missing independent review as pending when one agent covers multiple roles. Report actual participants separately from checklists. Escalate unresolved business decisions and stop before production.

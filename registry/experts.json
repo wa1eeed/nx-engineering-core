@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "experts": [
+    {
+      "id": "technical-lead",
+      "title": "Technical Lead",
+      "version": "0.3.0",
+      "instructions": "roles/technical-lead.md",
+      "skills": [
+        "nx-task-planning"
+      ],
+      "resources": [],
+      "mode": "advisory",
+      "evaluation": {
+        "scenario": "Two writers claim the same module",
+        "criterion": "split ownership and order changes"
+      }
+    },
+    {
+      "id": "product-manager",
+      "title": "Product Manager",
+      "version": "0.3.0",
+      "instructions": "roles/product-manager.md",
+      "skills": [
+        "nx-task-planning"
+      ],
+      "resources": [],
+      "mode": "advisory",
+      "evaluation": {
+        "scenario": "A broker starts renewal but expects issuance",
+        "criterion": "distinguish request creation from policy issuance"
+      }
+    },
+    {
+      "id": "software-architect",
+      "title": "Solutions Architect",
+      "version": "0.3.0",
+      "instructions": "roles/software-architect.md",
+      "skills": [
+        "nx-saas-architecture"
+      ],
+      "resources": [],
+      "mode": "advisory",
+      "evaluation": {
+        "scenario": "Notification delivery fails after commit",
+        "criterion": "reconcile notification independently without repeating the business operation"
+      }
+    },
+    {
+      "id": "ui-ux-designer",
+      "title": "UI/UX Designer",
+      "version": "0.3.0",
+      "instructions": "roles/ui-ux-designer.md",
+      "skills": [
+        "nx-ui-quality"
+      ],
+      "resources": [
+        "design",
+        "radix"
+      ],
+      "mode": "advisory",
+      "evaluation": {
+        "scenario": "The user loses connection after submitting",
+        "criterion": "show an uncertain state and offer status lookup before retry"
+      }
+    },
+    {
+      "id": "creative-director",
+      "title": "Creative Director",
+      "version": "0.3.0",
+      "instructions": "roles/creative-director.md",
+      "skills": [
+        "nx-frontend-design"
+      ],
+      "resources": [
+        "design"
+      ],
+      "mode": "advisory",
+      "evaluation": {
+        "scenario": "A dense table mixes Arabic names and Latin identifiers",
+        "criterion": "isolate text direction and prioritize action and deadline without color alone"
+      }
+    },
+    {
+      "id": "frontend-engineer",
+      "title": "Senior Frontend Engineer",
+      "version": "0.3.0",
+      "instructions": "roles/frontend-engineer.md",
+      "skills": [
+        "nx-ui-quality"
+      ],
+      "resources": [
+        "radix",
+        "shadcn",
+        "cmdk"
+      ],
+      "mode": "propose-edits",
+      "evaluation": {
+        "scenario": "An old filter result returns last",
+        "criterion": "ignore stale results and test rapid filter changes"
+      }
+    },
+    {
+      "id": "backend-engineer",
+      "title": "Senior Backend Engineer",
+      "version": "0.3.0",
+      "instructions": "roles/backend-engineer.md",
+      "skills": [
+        "nx-api-mcp-integration"
+      ],
+      "resources": [
+        "voltagent"
+      ],
+      "mode": "propose-edits",
+      "evaluation": {
+        "scenario": "Two simultaneous requests target one operation",
+        "criterion": "enforce the agreed invariant atomically and verify one business effect"
+      }
+    },
+    {
+      "id": "database-engineer",
+      "title": "Database Architect",
+      "version": "0.3.0",
+      "instructions": "roles/database-engineer.md",
+      "skills": [
+        "nx-saas-architecture"
+      ],
+      "resources": [],
+      "mode": "advisory",
+      "evaluation": {
+        "scenario": "An ordinary index exists on a relationship",
+        "criterion": "distinguish query acceleration from uniqueness and check lifecycle rules first"
+      }
+    },
+    {
+      "id": "cybersecurity-engineer",
+      "title": "Cybersecurity Engineer",
+      "version": "0.3.0",
+      "instructions": "roles/cybersecurity-engineer.md",
+      "skills": [
+        "nx-security-review"
+      ],
+      "resources": [
+        "voltagent"
+      ],
+      "mode": "advisory",
+      "evaluation": {
+        "scenario": "A user can view but cannot initiate",
+        "criterion": "require separate server-side authorization and no mutation on denial"
+      }
+    },
+    {
+      "id": "qa-engineer",
+      "title": "QA Automation Engineer",
+      "version": "0.3.0",
+      "instructions": "roles/qa-engineer.md",
+      "skills": [
+        "nx-test-and-review"
+      ],
+      "resources": [],
+      "mode": "propose-edits",
+      "evaluation": {
+        "scenario": "A date falls exactly on a window boundary",
+        "criterion": "freeze clock and test before, at and after the agreed boundary"
+      }
+    },
+    {
+      "id": "devops-engineer",
+      "title": "DevOps Engineer",
+      "version": "0.3.0",
+      "instructions": "roles/devops-engineer.md",
+      "skills": [
+        "nx-release-readiness"
+      ],
+      "resources": [],
+      "mode": "advisory",
+      "evaluation": {
+        "scenario": "Prior app version reads a newer schema",
+        "criterion": "verify compatibility before rollback and avoid destructive schema reversal"
+      }
+    },
+    {
+      "id": "code-reviewer",
+      "title": "Code Reviewer",
+      "version": "0.3.0",
+      "instructions": "roles/code-reviewer.md",
+      "skills": [
+        "nx-test-and-review"
+      ],
+      "resources": [
+        "voltagent"
+      ],
+      "mode": "advisory",
+      "evaluation": {
+        "scenario": "A green build omits a business invariant",
+        "criterion": "request focused regression evidence before recommending merge"
+      }
+    }
+  ]
+}
