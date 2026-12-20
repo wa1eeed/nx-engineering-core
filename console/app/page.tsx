@@ -1,6 +1,6 @@
 "use client"
 import {useState,useEffect} from 'react'
-import {LayoutDashboard,Users,ClipboardCheck,BookOpen,Flag,History,Plus,ArrowUpLeft,X,Search,RefreshCw,ChevronLeft,Building2,CheckCircle2,GitBranch,Download} from 'lucide-react'
+import {LayoutDashboard,Users,ClipboardCheck,BookOpen,Flag,History,Plus,ArrowUpLeft,X,Search,RefreshCw,ChevronLeft,Building2,CheckCircle2,GitBranch,Download,Settings} from 'lucide-react'
 import {roles,skills,sources,plan,flows} from './catalog.json'
 const names=['قائد التقنية','مدير المنتج','معماري البرمجيات','تجربة المستخدم','المدير الإبداعي','هندسة الواجهات','هندسة الخلفية','قواعد البيانات','الأمن السيبراني','تشغيل الأنظمة','ضمان الجودة','مراجعة الكود','التوثيق الهندسي','هندسة MCP','الربط الحكومي','تجربة الأنظمة','تجربة الجوال','نظام التصميم','تصميم الحركة','جودة التصميم','صفحات التسويق']
 const titles=['سجل الفريق','تهيئة المشاريع','فهم بنية المشروع','تغطية المعايير','سجل المراجعات','مراقبة فحوصات المركز','مراقبة المشاريع','إعادة التحقق','استلام مزودي الذكاء','التحقق من الهوية','تشغيل الوكلاء','ميزانية النماذج','اللوحة السحابية','إدارة التحديثات','المكتب الافتراضي','تقييم الخبراء','نظام التصميم','الامتثال','المراجعة الأمنية','صلاحيات MCP','التشغيل والتعافي','تجربة IBP','التحسين المستمر','التوثيق','اعتماد الإطلاق']
@@ -69,7 +69,7 @@ export default function Page(){
  return <button className="line" key={id} onClick={()=>M({test,title:titles[i],id,owner,status})}><em>{id}</em><div><b>{titles[i]}</b><small>{role(owner)}</small></div>{badge(status)}<ChevronLeft size={15}/></button>})}
  return <div className="shell" onKeyDown={e=>{if(e.key==='Escape')M(null)}}>
  <aside><div className="brand"><strong>NX</strong><div>المكتب الهندسي<small>ENGINEERING CORE</small></div></div>
- <nav>{tabs.map((v,i)=>{const Icon=icons[i];return <button key={v} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{v}</button>})}</nav>
+ <nav>{tabs.map((v,i)=>{const Icon=icons[i];return <button key={v} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{v}</button>})}<button onClick={()=>M({settings:true})}><Settings size={19}/>الإعدادات وربط MCP</button></nav>
  <form method="post" action="/logout"><button>تسجيل الخروج</button></form><a className="source" href={cfg.core_url||repo} target="_blank" rel="noreferrer"><GitBranch size={18}/>المستودع المركزي<ArrowUpLeft size={17}/></a></aside>
  <main><header><div><small>NX SOLUTIONS　 /　 {live?(stale?"● البث متصل لكنه صامت منذ فترة — البيانات قد تكون قديمة":"● بث الأحداث متصل"):"○ البث غير متصل — البيانات قد تكون قديمة"}</small><h1>{tabs[tab]}</h1></div><div className="tools"><button className="cmdk" onClick={()=>PA(true)} aria-label="بحث سريع">بحث سريع <kbd>Ctrl K</kbd></button><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
  <select aria-label="المشروع" value={project} onChange={e=>P(e.target.value)}><option value="">كل المشاريع</option>{[...new Set([...Object.keys(cfg.projects),...current.map(r=>r.project)])].map(v=><option key={v}>{v}</option>)}</select>
