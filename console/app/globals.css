@@ -728,3 +728,21 @@ input:hover,textarea:hover,select:hover{border-color:#9DBBDC}
 .pilot-office .timeline-dot{width:10px;height:10px;border-radius:999px;background:#94A3B8;flex:none}
 .pilot-office .pipeline-timeline li.done .timeline-dot{background:#15803D}
 .pilot-office .pipeline-timeline li.blocked .timeline-dot{background:#B91C1C}
+
+/* D75 visual audit fixes (all pages, light surfaces, NX blue accent only) */
+main.page>header .tools{flex-wrap:nowrap}
+main.page>header .tools button,main.page>header .tools select{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:.4rem}
+.live-ticker small{color:#144272;font-weight:700}
+.command-band{padding:1rem 1.25rem}
+.command-metrics{flex:1}
+.command-metrics button{min-height:88px}
+.searchbar,.toolbar{max-width:720px}
+main.page .search input{max-width:420px}
+.profile .presence{position:static;margin:.35rem auto}
+.expert-hero .avatar svg{width:220px;height:auto;display:block}
+.perfgrid>div strong{overflow-wrap:anywhere;font-size:1.35rem}
+.actions{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+input[type=checkbox]{width:20px;height:20px;min-height:20px}
+main.page a{min-height:44px;display:inline-flex;align-items:center}
+.ui-estc__icon>svg{width:18px;height:18px}
+@media(prefers-reduced-motion:reduce){.command-metrics button{transition:none}}

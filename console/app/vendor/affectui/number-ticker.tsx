@@ -52,7 +52,9 @@ export function NumberTicker({ value, format, locale, duration = 900, delay = 0,
   const fmtKey = JSON.stringify(format ?? {});
   const text = useMemo(
     // NaN or ∞ (no data yet, a division by zero) shows a dash instead of the raw word
-    () => (Number.isFinite(value) ? new Intl.NumberFormat(locale, format).format(value) : "–"),
+    // D75: default western digits; ar locale Arabic-Indic digits are not
+    // recognised by split() and rendered as missing-glyph diamonds.
+    () => (Number.isFinite(value) ? new Intl.NumberFormat(locale ?? "en-US", format).format(value) : "–"),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [value, locale, fmtKey],
   );

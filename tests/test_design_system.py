@@ -213,5 +213,16 @@ class DesignSystemTests(unittest.TestCase):
         for marker in ('.pilot-office .agent-status-strip','.pilot-office .pipeline-timeline','min-height:44px'):
             self.assertIn(marker,CSS)
 
+    def test_d75_visual_audit_root_fixes(self):
+        # CSP blocks injected vendor <style>; build must extract vendor CSS.
+        build=open('console/vps/build.sh').read()
+        self.assertIn("const css = /\* css \*/",build)
+        self.assertIn("public/app.css",build)
+        ticker=open('console/app/vendor/affectui/number-ticker.tsx').read()
+        self.assertIn('locale ?? "en-US"',ticker)
+        for marker in ('.live-ticker small{color:#144272','white-space:nowrap;min-height:44px','.ui-estc__icon>svg{width:18px'):
+            self.assertIn(marker,CSS,marker)
+        self.assertIn("tab===8?'النظام'",PAGE)
+
 if __name__ == '__main__':
     unittest.main()
