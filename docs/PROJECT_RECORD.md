@@ -187,3 +187,7 @@ Owner: analyze NX Admin Hub and have design/platform experts apply it in detail;
 ## D52 — 2026-12-20
 
 Owner sequencing: project linking last; complete all remaining gaps, then one deploy. GitHub webhook intake (NX07): POST /webhooks/github, HMAC-SHA256 verified with NX_GITHUB_WEBHOOK_SECRET (503 unset, 401 bad signature), PR and CI events recorded into the journal with idempotent replay keys, visible in office feed and events page. Remaining owner-gated items stay explicit: provider keys + budgets before any provider dispatch, project checkouts on server for scan mode, NX09 clean provider sessions, remaining repo access for onboarding.
+
+## D53 — 2026-12-20
+
+Owner correction, binding: experts run through MCP providers only (Muse now; Codex/Claude later with their own named tokens from console settings). Do not ask the owner for AI provider API keys or provider budgets; the optional API-key review path in code is not the platform design and must not be presented as a remaining requirement. This supersedes the "provider keys + budgets" wording in D52's remaining-items list. Binding rule restated by the owner the same day: take no decision except by returning to the project instructions and adhering to them exactly; do not invent from one's own head. Before any step, re-read the owner's instructions in conversation, AGENTS.md, START_HERE, PROJECT_RECORD, CONTINUITY, RELEASE_QUEUE and LAUNCH; if a proposal conflicts with them, stop and surface the conflict instead of executing it.

@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased — design records
+- Owner correction (D53): experts run through MCP providers only; never request AI provider API keys/budgets; decisions only per project instructions, exactly.
+- GitHub webhook intake (D52/NX07): HMAC-verified PR/CI events into the journal with idempotent replay; project linking last, then one deploy.
+- Admin Hub analysis and interactive office floor (D51); named /data volume required for persistence across redeploys.
+- All pages rebuilt to NX Admin Hub composition by expert role (D50); settings as a full page with connectors table and linking instructions (D49).
+- MCP nx_project_link tool and live Muse NX connection (D48); persistence fix and /health provider/journal counts (D47); MCP GET fallback transport (D46).
+- Hash-routed pages, scroll restore and Admin Hub page composition (D44-D45); Admin Hub design tokens (D43); HTTP/1.1 MCP fix and grouped sidebar (D42).
+- Projects as a primary page (D41); named MCP provider registry with scoped tokens (D40); HTTP MCP endpoint and rich expert profile (D39); design-source pass (D38).
+- Expert orchestration pipeline (D37): staged expert assignment with automatic stage advancement; interactive operations office with journal-derived presence/performance (D36).
 - Dashboard project settings (D35): persistent project/repo registry in the console, MCP configuration snippet and budget display; IBP is the first onboarding trial.
 - Add documentation continuity validation (D34) to CI: links, decisions, release queue, entry points.
 - Add journal backup/restore rehearsal (D33) with integrity checks and overwrite refusal.
