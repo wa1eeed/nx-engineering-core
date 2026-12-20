@@ -1,5 +1,6 @@
 """Single-owner VPS pilot. Run behind a TLS reverse proxy in one replica."""
 import secrets
+import hashlib
 from http.cookies import SimpleCookie
 from urllib.parse import parse_qs
 import hmac
@@ -141,6 +142,53 @@ def save_project(data):
 
 
 
+def mcp_providers():
+    try:
+        with closing(connect()) as db:
+            return [dict(id=r[0],name=r[1],scopes=r[2].split(','),stamp=r[3],last_used=r[4])
+                    for r in db.execute('SELECT id,name,scopes,stamp,last_used FROM mcp_providers ORDER BY stamp')]
+    except Exception:
+        return []
+
+
+def save_mcp_provider(data):
+    """Generate/revoke named MCP provider tokens. Token shown once; only its
+    SHA-256 hash is stored. Scopes: read (status/tasks) or read+write."""
+    init()
+    action = data.get('action', 'create')
+    with closing(connect()) as db, db:
+        if action == 'remove':
+            db.execute('DELETE FROM mcp_providers WHERE id=?', (field(data, 'id'),))
+            return dict(providers=mcp_providers())
+        name = field(data, 'name', 60)
+        valid(re.fullmatch(r'[A-Za-z0-9 _\-\u0600-\u06FF]+', name))
+        scopes = 'read,write' if data.get('scopes') == 'write' else 'read'
+        token = 'nxmcp_' + secrets.token_urlsafe(36)
+        pid = str(uuid.uuid4())
+        db.execute('INSERT INTO mcp_providers VALUES(?,?,?,?,?,NULL)',
+                   (pid, name, hashlib.sha256(token.encode()).hexdigest(), scopes, int(time.time()*1000)))
+    return dict(providers=mcp_providers(), created=dict(id=pid, name=name, scopes=scopes.split(','), token=token))
+
+
+def mcp_authorize(header):
+    """Return scopes list or None. Env token = full; provider tokens by hash."""
+    if not header.startswith('Bearer '):
+        return None
+    token = header[7:]
+    env = os.environ.get('NX_MCP_TOKEN', '')
+    if len(env) >= 32 and hmac.compare_digest(token, env):
+        return ['read', 'write']
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    try:
+        with closing(connect()) as db, db:
+            row = db.execute('SELECT id,scopes FROM mcp_providers WHERE token_hash=?', (digest,)).fetchone()
+            if row:
+                db.execute('UPDATE mcp_providers SET last_used=? WHERE id=?', (int(time.time()*1000), row[0]))
+                return row[1].split(',')
+    except Exception:
+        pass
+    return None
+
 def config():
     projects = {}
     for key, value in PROJECTS.items():
@@ -166,7 +214,7 @@ def config():
     return dict(projects=projects, providers=[k for k,v in PROVIDERS.items() if os.getenv(v['secret'])],
                 profiles=list(PROFILES), core_repo=core_repo, core_url=repo_url(core_repo),
                 budgets=budget_report,
-                mcp=dict(transport='stdio', command='python3 scripts/nx_mcp.py', scopes=scopes))
+                mcp=dict(transport='http', endpoint='/mcp', command='python3 scripts/nx_mcp.py', scopes=scopes, providers=mcp_providers()))
 
 
 def connect():
@@ -178,6 +226,7 @@ def init():
         db.execute('CREATE TABLE IF NOT EXISTS journal (id INTEGER PRIMARY KEY AUTOINCREMENT, task TEXT, seq INTEGER, body TEXT, UNIQUE(task,seq))')
         db.execute('CREATE TABLE IF NOT EXISTS scans (project TEXT PRIMARY KEY, rev TEXT)')
         db.execute('CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, profile TEXT, repo TEXT, auto INTEGER, stamp INTEGER)')
+        db.execute('CREATE TABLE IF NOT EXISTS mcp_providers (id TEXT PRIMARY KEY, name TEXT, token_hash TEXT, scopes TEXT, stamp INTEGER, last_used INTEGER)')
         for item in latest_rows(db):
             if item['state'] in ('running','queued'):
                 append(db,item,'blocked','توقف الخادم أثناء التنفيذ. تحقق قبل إعادة الطلب.')
@@ -503,8 +552,8 @@ class Handler(BaseHTTPRequestHandler):
         self.respond(404,{})
 
     def mcp(self):
-        token=os.environ.get('NX_MCP_TOKEN','')
-        if len(token)<32 or not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+token):
+        scopes=mcp_authorize(self.headers.get('Authorization',''))
+        if scopes is None:
             return self.respond(401,{})
         try:
             n=int(self.headers['Content-Length']); valid(0<n<=16000)
@@ -526,6 +575,8 @@ class Handler(BaseHTTPRequestHandler):
                 result=dict(tools=tools)
             elif method=='tools/call':
                 name=params.get('name'); args=params.get('arguments') or {}
+                if name in ('nx_orchestrate','nx_task_create','nx_task_transition') and 'write' not in scopes:
+                    raise PermissionError('provider token is read-only')
                 if name=='nx_status':
                     result=dict(config=config(),experts=experts())
                 elif name=='nx_tasks':
@@ -560,14 +611,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect('/login','')
         if not self.allowed():
             return
-        if self.path not in ('/api/tasks','/api/projects') or self.headers.get('X-NX')!='console' or self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
+        if self.path not in ('/api/tasks','/api/projects','/api/mcp-providers') or self.headers.get('X-NX')!='console' or self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
             return self.respond(403,{})
         try:
             n=int(self.headers['Content-Length'])
             valid(0<n<=8000)
             data=json.loads(self.rfile.read(n))
             valid(type(data) is dict)
-            result=save_project(data) if self.path=='/api/projects' else write(data)
+            result=save_project(data) if self.path=='/api/projects' else save_mcp_provider(data) if self.path=='/api/mcp-providers' else write(data)
         except (KeyError,ValueError,TypeError,sqlite3.IntegrityError):
             return self.respond(409,{})
         self.respond(200,result)

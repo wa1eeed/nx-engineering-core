@@ -55,13 +55,27 @@ class OfficeTests(unittest.TestCase):
             rows=[r for r in app.latest_rows(app.connect()) if r.get('pipeline')==row['pipeline']]
             self.assertTrue(all(r['state']=='open' for r in rows if r['stage']==1))
 
+    def test_mcp_provider_tokens(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(app,'DB',folder+'/db'):
+            app.init()
+            out=app.save_mcp_provider(dict(name='Muse',scopes='write'))
+            token=out['created']['token']
+            self.assertTrue(token.startswith('nxmcp_'))
+            self.assertEqual(app.mcp_authorize('Bearer '+token),['read','write'])
+            self.assertIsNone(app.mcp_authorize('Bearer wrong'))
+            listed=app.mcp_providers()
+            self.assertEqual(listed[0]['name'],'Muse')
+            self.assertNotIn('token',listed[0])
+            app.save_mcp_provider(dict(action='remove',id=listed[0]['id']))
+            self.assertIsNone(app.mcp_authorize('Bearer '+token))
+
     def test_config_links_repos_and_mcp(self):
         spec = {'demo': dict(profile='generic', repo='wa1eeed/demo', auto=False)}
         with patch.dict(app.PROJECTS, spec, clear=True):
             cfg = app.config()
             self.assertEqual(cfg['projects']['demo']['repo_url'], 'https://github.com/wa1eeed/demo')
             self.assertEqual(cfg['core_url'], 'https://github.com/wa1eeed/nx-engineering-core')
-            self.assertEqual(cfg['mcp']['transport'], 'stdio')
+            self.assertEqual(cfg['mcp']['transport'], 'http')
         with patch.dict(app.PROJECTS, {'demo': dict(profile='generic', repo='../evil')}, clear=True):
             self.assertRaises(ValueError, app.config)
 

@@ -135,3 +135,7 @@ Design pass applying the registered design sources to the console: command palet
 ## D39 — 2026-12-20
 
 HTTP MCP control endpoint on the console (`POST /mcp`, JSON-RPC, bearer `NX_MCP_TOKEN` ≥32 chars, constant-time compare, 401 otherwise): tools/list, nx_status, nx_tasks, nx_orchestrate, nx_task_create, nx_task_transition — the same journal the dashboard shows, so an external agent controls the live system and the owner watches it move. Expert profile redesigned: desk avatar, presence, always-visible performance grid (done/in-progress/events/overdue/cycle/projects), completion bar, work modes, current+done tasks, event history, collapsible instructions. Static assets are content-hash versioned at build time so redeploys bust browser caches deterministically.
+
+## D40 — 2026-12-20
+
+Named MCP provider registry in console settings: owner generates a token per provider/port (Muse, Codex, Claude, …) with read or read+write scope, shown once with a ready MCP client config (endpoint + bearer header); only the SHA-256 hash is stored, last-used is tracked, revocation is immediate, and read-only tokens are denied write tools server-side. Multiple providers connect to the same live journal concurrently. First provider to connect: Muse, to continue building the system through its own MCP.
