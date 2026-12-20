@@ -22,6 +22,8 @@ from nx_assess import scan
 from nx_checks import NoRedirect
 from nx_console import catalog
 from nx_team import plan
+from nx_catalog import resolve
+from nx_service import classify, combine_stages
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = os.environ.get('NX_DB', '/data/office.sqlite')
@@ -139,11 +141,17 @@ def save_project(data):
     auto = data.get('auto') in (True, 'yes', 'on', 'true')
     init()
     with closing(connect()) as db, db:
+        db.execute('BEGIN IMMEDIATE')
         if data.get('action') == 'remove':
             db.execute('DELETE FROM projects WHERE id=?', (ident,))
         else:
             db.execute('INSERT OR REPLACE INTO projects VALUES (?,?,?,?,?)',
                        (ident, profile, repo or None, int(auto), int(time.time() * 1000)))
+        new = PROJECTS.get(ident,{}) if data.get('action')=='remove' else dict(repo=repo,profile=profile)
+        for row in latest_rows(db):
+            if row.get('managed') and row['project']==ident and row['state'] in ('running','open') and (
+                    row['repo'].casefold()!=new.get('repo','').casefold() or row['profile']!=new.get('profile')):
+                append(db,row,'blocked','تغير ربط المشروع. تحقق من المستودع الأصلي قبل استئناف العمل.')
     notify()
     return config()
 
@@ -163,38 +171,53 @@ def save_mcp_provider(data):
     SHA-256 hash is stored. Scopes: read (status/tasks) or read+write."""
     init()
     action = data.get('action', 'create')
+    created = None
     with closing(connect()) as db, db:
+        db.execute('BEGIN IMMEDIATE')
         if action == 'remove':
-            db.execute('DELETE FROM mcp_providers WHERE id=?', (field(data, 'id'),))
-            return dict(providers=mcp_providers())
-        name = field(data, 'name', 60)
-        valid(re.fullmatch(r'[A-Za-z0-9 _\-\u0600-\u06FF]+', name))
-        scopes = 'read,write' if data.get('scopes') == 'write' else 'read'
-        token = 'nxmcp_' + secrets.token_urlsafe(36)
-        pid = str(uuid.uuid4())
-        db.execute('INSERT INTO mcp_providers VALUES(?,?,?,?,?,NULL)',
-                   (pid, name, hashlib.sha256(token.encode()).hexdigest(), scopes, int(time.time()*1000)))
-    return dict(providers=mcp_providers(), created=dict(id=pid, name=name, scopes=scopes.split(','), token=token))
+            pid = field(data, 'id')
+            db.execute('DELETE FROM mcp_providers WHERE id=?', (pid,))
+            for row in latest_rows(db):
+                if row.get('managed') and row['state']=='running' and row.get('executor_id')==pid:
+                    append(db,row,'blocked','ألغيت صلاحية المنفذ. تحقق من الفرع والنتائج قبل إعادة الاستلام.')
+        else:
+            name = field(data, 'name', 60)
+            valid(re.fullmatch(r'[A-Za-z0-9 _\-\u0600-\u06FF]+', name))
+            scopes = 'read,write' if data.get('scopes') == 'write' else 'read'
+            token = 'nxmcp_' + secrets.token_urlsafe(36)
+            pid = str(uuid.uuid4())
+            db.execute('INSERT INTO mcp_providers VALUES(?,?,?,?,?,NULL)',
+                       (pid, name, hashlib.sha256(token.encode()).hexdigest(), scopes, int(time.time()*1000)))
+            created = dict(id=pid, name=name, scopes=scopes.split(','), token=token)
+    notify()
+    result = dict(providers=mcp_providers())
+    if created:
+        result['created'] = created
+    return result
 
 
-def mcp_authorize(header):
+def mcp_identity(header):
     """Return scopes list or None. Env token = full; provider tokens by hash."""
     if not header.startswith('Bearer '):
         return None
     token = header[7:]
     env = os.environ.get('NX_MCP_TOKEN', '')
     if len(env) >= 32 and hmac.compare_digest(token, env):
-        return ['read', 'write']
+        return dict(id='legacy-env',name='Legacy MCP',scopes=['read','write'])
     digest = hashlib.sha256(token.encode()).hexdigest()
     try:
         with closing(connect()) as db, db:
-            row = db.execute('SELECT id,scopes FROM mcp_providers WHERE token_hash=?', (digest,)).fetchone()
+            row = db.execute('SELECT id,scopes,name FROM mcp_providers WHERE token_hash=?', (digest,)).fetchone()
             if row:
                 db.execute('UPDATE mcp_providers SET last_used=? WHERE id=?', (int(time.time()*1000), row[0]))
-                return row[1].split(',')
+                return dict(id=row[0],name=row[2],scopes=row[1].split(','),named=True)
     except Exception:
         pass
     return None
+
+def mcp_authorize(header):
+    actor=mcp_identity(header)
+    return actor['scopes'] if actor else None
 
 def config():
     projects = {}
@@ -234,8 +257,12 @@ def init():
         db.execute('CREATE TABLE IF NOT EXISTS scans (project TEXT PRIMARY KEY, rev TEXT)')
         db.execute('CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, profile TEXT, repo TEXT, auto INTEGER, stamp INTEGER)')
         db.execute('CREATE TABLE IF NOT EXISTS mcp_providers (id TEXT PRIMARY KEY, name TEXT, token_hash TEXT, scopes TEXT, stamp INTEGER, last_used INTEGER)')
+        db.execute('CREATE TABLE IF NOT EXISTS learning (id TEXT PRIMARY KEY, body TEXT)')
+
+def recover():
+    with closing(connect()) as db, db:
         for item in latest_rows(db):
-            if item['state'] in ('running','queued'):
+            if not item.get('managed') and item['state'] in ('running','queued'):
                 append(db,item,'blocked','توقف الخادم أثناء التنفيذ. تحقق قبل إعادة الطلب.')
 
 
@@ -254,14 +281,14 @@ def experts():
         e['events']+=1; e['projects'].add(row['project']); e['last_activity']=max(e['last_activity'],row['stamp'])
         e['modes'][row['mode']]=e['modes'].get(row['mode'],0)+1
         task=e['tasks'].setdefault(row['task'],{'created':row['stamp'],'state':row['state'],'stamp':row['stamp'],'title':row['title'],'project':row['project']})
-        task.update(state=row['state'],stamp=row['stamp'],title=row['title'],project=row['project'])
+        task.update(state=row['state'],stamp=row['stamp'],title=row['title'],project=row['project'], executor=row.get('executor_name'),note=row.get('note'),claim_until=row.get('claim_until'))
     out=[]
     for e in by.values():
         tasks=list(e['tasks'].values())
         states={}
         for task in tasks: states[task['state']]=states.get(task['state'],0)+1
         cycles=[task['stamp']-task['created'] for task in tasks if task['state']=='done']
-        active=[task for task in tasks if task['state'] in ('running','queued')]
+        active=[task for task in tasks if task['state']=='running' and (not task['claim_until'] or task['claim_until']>now)]
         out.append({'expert':e['expert'],'events':e['events'],'tasks_total':len(tasks),'states':states,
                     'done':states.get('done',0),'open':len(tasks)-states.get('done',0),
                     'overdue':sum(1 for task in tasks if task['state']!='done' and now-task['stamp']>86400000),
@@ -269,7 +296,8 @@ def experts():
                     'last_activity':e['last_activity'],'first_seen':e['first_seen'],
                     'avg_cycle_ms':round(sum(cycles)/len(cycles)) if cycles else None,
                     'presence':'working' if active else 'review' if states.get('review') else 'blocked' if states.get('blocked') else 'assigned' if states.get('open') else 'idle',
-                    'current':max(active,key=lambda x:x['stamp'])['title'] if active else None})
+                    'current':max(active,key=lambda x:x['stamp'])['title'] if active else None,
+                    'current_activity':max(active,key=lambda x:x['stamp']) if active else None})
     return sorted(out,key=lambda x:-x['last_activity'])
 
 
@@ -281,6 +309,8 @@ def append(db, old, state, note):
 
 def create(db,data):
     mode = data.get('mode','manual')
+    if mode == 'service':
+        return service_request(db,data)
     project = field(data,'project')
     expert = field(data,'expert')
     title = field(data,'title')
@@ -306,7 +336,7 @@ def create(db,data):
     return append(db,item,'open' if mode=='manual' else 'queued',note or 'تم تسجيل الطلب')
 
 
-def orchestrate(db, project, title, brief, profile, flow):
+def orchestrate(db, project, title, brief, profile, flow, routing=None, request_id=None):
     """Request in, expert pipeline out: stages from the team plan, each expert
     briefed with the project repo/context/skills. Stage 1 opens immediately;
     later stages wait and open automatically when the previous stage is done.
@@ -314,6 +344,9 @@ def orchestrate(db, project, title, brief, profile, flow):
     branch+PR; the journal is the control record."""
     p = plan(profile, flow)
     pipeline = str(uuid.uuid4())
+    if routing:
+        p['stages'] = combine_stages(flow,routing['matches'],FLOWS)
+        p['skills'] = [x['id'] for x in resolve(profile,project_id=project)['skills']]
     linked = {**PROJECTS, **stored_projects()}.get(project, {})
     repo = linked.get('repo') or project
     first = None
@@ -326,6 +359,8 @@ def orchestrate(db, project, title, brief, profile, flow):
             note = (f"مرحلة {stage_no+1}/{len(p['stages'])} · {expert} · المشروع {project} · الريبو {repo} · "
                     f"اقرأ دستور المشروع وdocs/nx/PROJECT_CONTEXT.md قبل العمل · المهارات: {', '.join(p['skills'][:6])}"
                     + (f" · الطلب: {brief}" if brief else ""))
+            if routing:
+                item.update(managed=True,routing=routing,request_id=request_id,request_head=first is None)
             row = append(db, item, 'open' if stage_no == 0 else 'waiting',
                          note if stage_no == 0 else note + ' · بانتظار اكتمال المرحلة السابقة')
             first = first or row
@@ -361,7 +396,191 @@ def notify():
         CHANGES.notify_all()
 
 
-def write(data):
+CLAIM_MS = 30 * 60 * 1000
+LEARNING_KINDS = ('skill', 'component', 'standard', 'reference', 'project-knowledge', 'none')
+LEARNING_SCOPES = ('global', 'sector', 'project', 'experimental')
+
+
+def service_request(db, data):
+    project = field(data, 'project', 60)
+    spec = {**PROJECTS, **stored_projects()}.get(project)
+    valid(spec and spec.get('repo'))
+    title = field(data, 'title')
+    brief = data.get('note', '')
+    valid(isinstance(brief, str) and len(brief) <= 3000)
+    idem = field(data, 'idempotency_key', 80)
+    valid(re.fullmatch(r'[A-Za-z0-9._-]{8,80}', idem))
+    for r in latest_rows(db):
+        if r.get('request_id') == idem and r.get('request_head'):
+            valid(r['project'] == project and r['title'] == title and r['brief'] == brief and
+                  r.get('routing',{}).get('requested_flow','auto') == (data.get('flow') or 'auto'))
+            return dict(r, experts=[x['expert'] for x in latest_rows(db) if x.get('pipeline') == r['pipeline']])
+    routing = classify(title, brief)
+    requested = data.get('flow')
+    if requested and requested != 'auto':
+        valid(requested in FLOWS)
+        routing = dict(routing, flow=requested, method='owner-override', needs_triage=False)
+    routing['requested_flow'] = requested or 'auto'
+    return orchestrate(db, project, title, brief, spec['profile'], routing['flow'],
+                       routing=routing, request_id=idem)
+
+
+def pipeline_brief(db, row):
+    others = [x for x in latest_rows(db) if x.get('pipeline') == row.get('pipeline')]
+    role = ROLES[row['expert']]
+    return dict(task=row, instructions=role['guide'], role_mode=role['mode'],
+                core_repo=os.getenv('NX_CORE_REPO','wa1eeed/nx-engineering-core'), project_context='docs/nx/PROJECT_CONTEXT.md',
+                skill_paths=['skills/'+s+'/SKILL.md' for s in row['skills']],
+                design_sources=[{k:s[k] for k in ('name','url','status','guidance')}
+                                for s in catalog()['sources'] if row['expert'] in s['roles']],
+                previous_results=[{k:x.get(k) for k in ('expert','stage','evidence','note','executor_name')}
+                                  for x in others if x['stage'] < row['stage'] and x['state']=='done'],
+                peer_results=[{k:x.get(k) for k in ('expert','evidence','executor_name')}
+                              for x in others if x['stage']==row['stage'] and x['state']=='done'],
+                instruction='Read the target repository instructions and scoped skills. Only execute within '
+                            'the owner request and role; use a feature branch and reviewed PR for changes. '
+                            'Report verifiable progress, evidence and learning. Do not merge, deploy, '
+                            'publish private data, or assume permission to modify another repository.')
+
+
+def expire_claims(db):
+    now = int(time.time()*1000)
+    for row in latest_rows(db):
+        if row.get('managed') and row['state']=='running' and row.get('claim_until',0)<=now:
+            append(db, row, 'blocked', 'انتهت مهلة متابعة المنفذ. تحقق من الفرع والنتائج قبل استئناف المهمة.')
+
+
+def check_claim_actor(db, actor):
+    # Named authorization is rechecked under the same write lock as the lease.
+    # This closes the race between authentication and an owner token revocation.
+    if actor.get('named'):
+        entry=db.execute('SELECT scopes FROM mcp_providers WHERE id=?',(actor['id'],)).fetchone()
+        valid(entry and 'write' in entry[0].split(','))
+
+
+def claim_work(actor, data):
+    valid(actor and 'write' in actor['scopes'])
+    pipeline = data.get('pipeline')
+    project = data.get('project')
+    valid(pipeline is None or isinstance(pipeline,str))
+    valid(project is None or isinstance(project,str))
+    with closing(connect()) as db, db:
+        db.execute('BEGIN IMMEDIATE')
+        check_claim_actor(db,actor)
+        expire_claims(db)
+        rows = latest_rows(db)
+        projects = {**PROJECTS, **stored_projects()}
+        def matches_link(r):
+            spec = projects.get(r['project'], {})
+            return spec.get('repo','').casefold() == r['repo'].casefold() and spec.get('profile') == r['profile']
+        for r in rows:
+            if r.get('managed') and r['state'] in ('running','open') and not matches_link(r):
+                append(db,r,'blocked','تغير ربط المشروع أو ملفه. تحقق من المستودع الأصلي قبل استئناف العمل.')
+        rows = latest_rows(db)
+        # Retry returns the same active claim, never a second assignment.
+        current = next((r for r in rows if r.get('managed') and r['state']=='running'
+                        and r.get('executor_id')==actor['id']), None)
+        if current:
+            return dict(pipeline_brief(db,current),resumed=True)
+        eligible = [r for r in rows if r.get('managed') and r['state']=='open'
+                    and (not pipeline or r['pipeline']==pipeline) and (not project or r['project']==project)]
+        # Serialize writes to a project even across separate services.
+        active_projects = {r['repo'].casefold() for r in rows if r.get('managed')
+                           and r['state'] in ('running','blocked')}
+        eligible = [r for r in eligible if r['repo'].casefold() not in active_projects]
+        if not eligible:
+            result = dict(task=None, status='waiting', message='No claimable task. Poll again after the current stage completes.')
+        else:
+            row = min(eligible,key=lambda x:(x['stamp'],x['stage'],x['task']))
+            row = dict(row,executor_id=actor['id'],executor_name=actor['name'],
+                       claim_id=str(uuid.uuid4()),claim_until=int(time.time()*1000)+CLAIM_MS)
+            row = append(db,row,'running','استلم المنفذ '+actor['name']+' مهمة '+row['expert'])
+            result = dict(pipeline_brief(db,row),resumed=False)
+    notify()
+    return result
+
+
+def learn(db,row,proposal):
+    valid(isinstance(proposal,dict))
+    kind = proposal.get('kind')
+    valid(kind in LEARNING_KINDS)
+    if kind == 'none':
+        return None
+    scope = proposal.get('scope')
+    valid(scope in LEARNING_SCOPES)
+    title = field(proposal,'title',120)
+    summary = field(proposal,'summary',1200)
+    source = field(proposal,'source',300)
+    item = dict(id=str(uuid.uuid4()),task=row['task'],pipeline=row['pipeline'],
+                project=row['project'],expert=row['expert'],kind=kind,scope=scope,
+                title=title,summary=summary,source=source,status='proposed',
+                stamp=int(time.time()*1000))
+    db.execute('INSERT INTO learning VALUES(?,?)',(item['id'],json.dumps(item)))
+    return item
+
+
+def learning_items(db):
+    return [json.loads(r[0]) for r in db.execute('SELECT body FROM learning ORDER BY rowid DESC')]
+
+
+def review_learning(data):
+    status = data.get('status')
+    valid(status in ('accepted-for-pr','dismissed'))
+    with closing(connect()) as db, db:
+        db.execute('BEGIN IMMEDIATE')
+        old=db.execute('SELECT body FROM learning WHERE id=?',(field(data,'id'),)).fetchone()
+        valid(old)
+        item=json.loads(old[0])
+        valid(item['status']=='proposed')
+        item.update(status=status,reviewed_at=int(time.time()*1000))
+        db.execute('UPDATE learning SET body=? WHERE id=?',(json.dumps(item),item['id']))
+    notify()
+    return item
+
+
+def update_work(actor,data,finish=False):
+    valid(actor and 'write' in actor['scopes'])
+    task=field(data,'task')
+    claim=field(data,'claim_id')
+    valid(type(data.get('seq')) is int)
+    with closing(connect()) as db, db:
+        db.execute('BEGIN IMMEDIATE')
+        check_claim_actor(db,actor)
+        stored=db.execute('SELECT body FROM journal WHERE task=? ORDER BY seq DESC LIMIT 1',(task,)).fetchone()
+        valid(stored)
+        row=json.loads(stored[0])
+        valid(row.get('managed') and row.get('executor_id')==actor['id'] and row.get('claim_id')==claim)
+        spec = {**PROJECTS, **stored_projects()}.get(row['project'], {})
+        valid(spec.get('repo','').casefold()==row['repo'].casefold() and spec.get('profile')==row['profile'])
+        fingerprint=hashlib.sha256(json.dumps(data,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+        # Safe repeat of a completed result with the same lease and sequence.
+        if finish and row.get('finish_seq') == data.get('seq') and row['state'] in ('done','blocked'):
+            valid(row.get('finish_fingerprint')==fingerprint)
+            return row
+        valid(row['state']=='running' and row['seq']==data.get('seq') and row['claim_until']>int(time.time()*1000))
+        if finish:
+            state=data.get('state','done')
+            valid(state in ('done','blocked'))
+            evidence=field(data,'evidence',1800)
+            proposal=data.get('learning')
+            if state=='done' and row['expert']=='documentation-engineer':
+                valid(isinstance(proposal,dict))
+                if proposal.get('kind')=='none':
+                    field(proposal,'summary',1200)
+            item=learn(db,row,proposal) if proposal is not None else None
+            row=dict(row,evidence=evidence,finish_seq=row['seq'],finish_fingerprint=fingerprint,learning_id=item['id'] if item else None,
+                     learning_assessment=proposal if proposal and proposal.get('kind')=='none' else None)
+            row=append(db,row,state,evidence)
+            if state=='done':
+                advance_pipeline(db,row)
+        else:
+            note=field(data,'note',500)
+            row=append(db,dict(row,claim_until=int(time.time()*1000)+CLAIM_MS),'running',note)
+    notify()
+    return row
+
+
+def write(data, allow_managed=False):
     with closing(connect()) as db, db:
         db.execute('BEGIN IMMEDIATE')
         if data.get('idem') and not data.get('task'):
@@ -369,7 +588,14 @@ def write(data):
                 if row.get('idem') == data['idem']:
                     return row
         if data.get('task'):
-            row=transition(db,field(data,'task'),data['seq'],field(data,'state'),field(data,'note',300))
+            task=field(data,'task')
+            prior=db.execute('SELECT body FROM journal WHERE task=? ORDER BY seq DESC LIMIT 1',(task,)).fetchone()
+            valid(prior)
+            prev=json.loads(prior[0])
+            if prev.get('managed'):
+                # Only owner reopens a reconciled blocked assignment.
+                valid(allow_managed and prev['state']=='blocked' and data.get('state')=='open')
+            row=transition(db,task,data['seq'],field(data,'state'),field(data,'note',300))
             if row['state']=='done':
                 advance_pipeline(db,row)
         else:
@@ -457,7 +683,11 @@ def worker():
 
 def schedule():
     while True:
-        for project,spec in PROJECTS.items():
+        with closing(connect()) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            expire_claims(db)
+        notify()
+        for project,spec in {**PROJECTS, **stored_projects()}.items():
             if spec.get('auto'):
                 try:
                     with closing(connect()) as db:
@@ -466,11 +696,14 @@ def schedule():
                         write(dict(project=project,mode='scan',title='فحص يومي تلقائي',expert='technical-lead'))
                 except Exception:
                     print('Scheduled check deferred',flush=True)
-        time.sleep(300)
+        time.sleep(30)
 
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
+    def log_request(self, code='-', size='-'):
+        # Never place legacy MCP query arguments or other request payloads in logs.
+        self.log_message('"%s %s %s" %s %s', self.command, self.path.split('?',1)[0], self.request_version, code, size)
     def respond(self,status,data,kind='application/json'):
         raw=data if isinstance(data,bytes) else json.dumps(data).encode()
         self.send_response(status)
@@ -523,7 +756,7 @@ class Handler(BaseHTTPRequestHandler):
         with closing(connect()) as db:
             while signed_in(self.headers):
                 now=db.execute('SELECT max(id) FROM journal').fetchone()[0] or 0
-                self.wfile.write((f'data: {now}\n\n' if now!=last else ': ping\n\n').encode())
+                self.wfile.write((f'data: {now}\n\n' if now!=last else 'event: beat\ndata: ok\n\n').encode())
                 self.wfile.flush()
                 last=now
                 with CHANGES:
@@ -535,6 +768,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,html.replace('<!--notice-->', 'تعذر الدخول. تحقق من بياناتك أو حاول بعد دقيقة.' if '?' in self.path else '').encode(),'text/html; charset=utf-8')
         if self.path=='/app.css':
             return self.respond(200,(STATIC/'app.css').read_bytes(),'text/css')
+        if self.path=='/fonts.css':
+            return self.respond(200,(STATIC/'fonts.css').read_bytes(),'text/css')
+        if re.fullmatch(r'/fonts/tajawal-(arabic|latin)-(400|500|700|800)-normal\.woff2',self.path):
+            return self.respond(200,(STATIC/self.path[1:]).read_bytes(),'font/woff2')
         if self.path=='/health':
             return self.respond(200,health())
         if self.path.startswith('/mcp?'):
@@ -559,6 +796,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,config())
         if self.path=='/api/experts':
             return self.respond(200,experts())
+        if self.path=='/api/learning':
+            with closing(connect()) as db: return self.respond(200,learning_items(db))
         if self.path=='/api/tasks':
             with closing(connect()) as db:
                 return self.respond(200,[json.loads(x[0]) for x in db.execute('SELECT body FROM journal ORDER BY id DESC')])
@@ -571,9 +810,10 @@ class Handler(BaseHTTPRequestHandler):
         self.respond(404,{})
 
     def mcp(self,req=None):
-        scopes=mcp_authorize(self.headers.get('Authorization',''))
-        if scopes is None:
+        actor=mcp_identity(self.headers.get('Authorization',''))
+        if actor is None:
             return self.respond(401,{})
+        scopes=actor['scopes']
         if req is None:
             try:
                 n=int(self.headers['Content-Length']); valid(0<n<=16000)
@@ -588,7 +828,15 @@ class Handler(BaseHTTPRequestHandler):
           dict(name='nx_task_create',description='Record a manual expert task (idempotency_key required)',inputSchema=dict(type='object',required=['project','expert','title','idempotency_key'],properties=dict(project=dict(type='string'),expert=dict(type='string'),title=dict(type='string'),note=dict(type='string'),idempotency_key=dict(type='string')))),
           dict(name='nx_project_link',description='Link a project repo to the system (id, profile, repo)',inputSchema=dict(type='object',required=['id','profile'],properties=dict(id=dict(type='string'),profile=dict(type='string'),repo=dict(type='string')))),
           dict(name='nx_task_transition',description='Move a task state with evidence note; done advances its pipeline',inputSchema=dict(type='object',required=['task','seq','state','note'],properties=dict(task=dict(type='string'),seq=dict(type='integer'),state=dict(type='string'),note=dict(type='string')))),
+          dict(name='nx_service_request',description='Request a service with automatic routing; requires a linked project. Does not launch an external model.',inputSchema=dict(type='object',required=['project','title','idempotency_key'],properties=dict(project=dict(type='string'),title=dict(type='string'),note=dict(type='string'),idempotency_key=dict(type='string'),flow=dict(type='string')))),
+          dict(name='nx_work_claim',description='Claim next eligible managed expert task and receive its brief, skills and prior results. One active assignment per named token.',inputSchema=dict(type='object',properties=dict(project=dict(type='string'),pipeline=dict(type='string')))),
+          dict(name='nx_work_progress',description='Report a factual activity update and renew the claim lease. Use latest seq from response.',inputSchema=dict(type='object',required=['task','claim_id','seq','note'],properties=dict(task=dict(type='string'),claim_id=dict(type='string'),seq=dict(type='integer'),note=dict(type='string')))),
+          dict(name='nx_work_finish',description='Submit evidence or block the claimed task; automatically opens next stage when all peers finish. Documentation engineer must provide learning assessment.',inputSchema=dict(type='object',required=['task','claim_id','seq','evidence','state'],properties=dict(task=dict(type='string'),claim_id=dict(type='string'),seq=dict(type='integer'),evidence=dict(type='string'),state=dict(type='string',enum=['done','blocked']),learning=dict(type='object',properties=dict(kind=dict(type='string'),scope=dict(type='string'),title=dict(type='string'),summary=dict(type='string'),source=dict(type='string')))))),
+          dict(name='nx_learning',description='Read private learning candidates and owner review state.',inputSchema=dict(type='object',properties={})),
         ]
+        writes={'nx_orchestrate','nx_task_create','nx_task_transition','nx_project_link','nx_service_request','nx_work_claim','nx_work_progress','nx_work_finish'}
+        if 'write' not in scopes:
+            tools=[tool for tool in tools if tool['name'] not in writes]
         try:
             if method=='initialize':
                 result=dict(protocolVersion=params.get('protocolVersion','2025-03-26'),capabilities=dict(tools={}),serverInfo=dict(name='nx-engineering-core',version=health()['version']))
@@ -596,12 +844,24 @@ class Handler(BaseHTTPRequestHandler):
                 result=dict(tools=tools)
             elif method=='tools/call':
                 name=params.get('name'); args=params.get('arguments') or {}
-                if name in ('nx_orchestrate','nx_task_create','nx_task_transition','nx_project_link') and 'write' not in scopes:
+                if name in writes and 'write' not in scopes:
                     raise PermissionError('provider token is read-only')
+                if name in {'nx_service_request','nx_work_claim','nx_work_progress','nx_work_finish'} and self.command!='POST':
+                    raise PermissionError('Use POST for managed work mutations')
                 if name=='nx_status':
                     result=dict(config=config(),experts=experts())
                 elif name=='nx_tasks':
                     with closing(connect()) as db: result=dict(tasks=latest_rows(db)[:min(100,max(1,int(args.get('limit',50))))])
+                elif name=='nx_service_request':
+                    result=write(dict(args,mode='service'))
+                elif name=='nx_work_claim':
+                    result=claim_work(actor,args)
+                elif name=='nx_work_progress':
+                    result=update_work(actor,args)
+                elif name=='nx_work_finish':
+                    result=update_work(actor,args,finish=True)
+                elif name=='nx_learning':
+                    with closing(connect()) as db: result=dict(items=learning_items(db))
                 elif name=='nx_project_link':
                     result=save_project(dict(id=args.get('id'),profile=args.get('profile'),repo=args.get('repo','')))
                 elif name=='nx_orchestrate':
@@ -618,7 +878,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 return self.respond(200,dict(jsonrpc='2.0',id=req.get('id'),error=dict(code=-32601,message='method not found')))
         except Exception as exc:
-            return self.respond(200,dict(jsonrpc='2.0',id=req.get('id'),error=dict(code=-32000,message=str(exc)[:200])))
+            return self.respond(200,dict(jsonrpc='2.0',id=req.get('id'),error=dict(code=-32000,message=str(exc)[:200] if isinstance(exc,(PermissionError,ValueError)) else 'request failed')))
         return self.respond(200,dict(jsonrpc='2.0',id=req.get('id'),result=result))
 
     def github_webhook(self):
@@ -666,14 +926,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect('/login','')
         if not self.allowed():
             return
-        if self.path not in ('/api/tasks','/api/projects','/api/mcp-providers') or self.headers.get('X-NX')!='console' or self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
+        if self.path not in ('/api/tasks','/api/projects','/api/mcp-providers','/api/learning') or self.headers.get('X-NX')!='console' or self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
             return self.respond(403,{})
         try:
             n=int(self.headers['Content-Length'])
             valid(0<n<=8000)
             data=json.loads(self.rfile.read(n))
             valid(type(data) is dict)
-            result=save_project(data) if self.path=='/api/projects' else save_mcp_provider(data) if self.path=='/api/mcp-providers' else write(data)
+            result=save_project(data) if self.path=='/api/projects' else save_mcp_provider(data) if self.path=='/api/mcp-providers' else review_learning(data) if self.path=='/api/learning' else write(data,allow_managed=True)
         except (KeyError,ValueError,TypeError,sqlite3.IntegrityError):
             return self.respond(409,{})
         self.respond(200,result)
@@ -685,6 +945,7 @@ if __name__=='__main__':
     os.umask(0o077)
     config()
     init()
+    recover()
     for target in (worker,schedule):
         threading.Thread(target=target,daemon=True).start()
     ThreadingHTTPServer(('0.0.0.0',8080),Handler).serve_forever()

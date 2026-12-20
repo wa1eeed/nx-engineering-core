@@ -45,3 +45,14 @@ repo add a webhook to `https://nxcore.nx.sa/webhooks/github`, content type
 `application/json`, same secret, events: Pull requests, Check runs,
 Workflow runs. PR/CI state lands in the journal and office feed; replay is
 idempotent per event id + updated_at. Without the secret the endpoint is 503.
+
+## D57 managed service release
+
+Redeploy the reviewed main revision with the existing named persistent
+volume on /data, environment and domain. No additional model API keys
+are needed. Ensure the authenticated UI loads the local Tajawal font
+files and receives SSE heartbeat events. Link an authorized repo in
+Projects and create a synthetic service. See [Managed services](MANAGED_SERVICES.md)
+for the MCP executor polling/claim protocol and owner learning review.
+A registered executor is not a running external model; keep its client
+session or runner active if you expect unattended processing.

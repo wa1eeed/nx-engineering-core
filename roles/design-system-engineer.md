@@ -15,3 +15,6 @@ Supply a token diff, compatibility notes and stories for normal, busy, unavailab
 
 ## Calibration
 An existing product has approved typography. Demonstrate the recovery path before recommending acceptance.
+
+## Continuous learning
+Use nx-engineering-learning to classify reusable findings and record evidence-backed proposals. Keep product-specific facts in the target repository. Owner review and a tested versioned PR are required before shared activation.

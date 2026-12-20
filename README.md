@@ -111,3 +111,12 @@ See [pilot instructions](docs/DESIGN_PILOT.md) for the 21-role roster, design ro
 Review [content signals and workflow outcomes](docs/EVIDENCE_REVIEW.md) without executing product code.
 
 Use the [private review protocol](docs/QUEUE.md) to exchange scoped work packets and unverified provider responses.
+
+### Managed services and cumulative learning
+
+The self-hosted office now accepts a project and plain-language task,
+routes through registered expert workflows and tracks named MCP execution
+claims. Read [Managed services](docs/MANAGED_SERVICES.md) for setup, polling,
+evidence and learning proposals. The repository remains the source of
+truth for versioned skills and standards. A provider must actually run a
+client to execute a claim, and deployment requires owner authorization.

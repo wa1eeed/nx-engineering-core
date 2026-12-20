@@ -67,3 +67,28 @@ still requires a trusted read-only checkout mounted at `/projects/<id>`
 (see [Coolify runbook](COOLIFY.md)). GitHub write access (branches, PRs)
 remains future work under a narrow GitHub App installation per repository,
 per [the control-plane contract](CONTROL_PLANE.md).
+
+## Managed service execution on the VPS (D57)
+
+The following tools are the current HTTP MCP service path, distinct from
+the offline stdio server above. See [Managed services](MANAGED_SERVICES.md).
+The named client needs a write-scoped token, its own authorized GitHub
+access and a running execution session. No model API key is needed.
+
+| Tool | Scope | Effect |
+|---|---|---|
+| `nx_service_request` | write | Project + title + note + idempotency_key, automatic routing unless an explicit flow is supplied. |
+| `nx_work_claim` | write | Optional project/pipeline; returns the next eligible task or waiting. |
+| `nx_work_progress` | write | task, claim_id, seq, note; renew the lease and record factual progress. |
+| `nx_work_finish` | write | task, claim_id, seq, state, evidence, optional learning object; advance after all stage peers finish. |
+| `nx_learning` | read | List private learning candidates for review and preparation of a scoped PR. |
+
+The new write tools require POST, not the legacy GET compatibility route.
+Read-only tokens are denied writes and write tools are omitted from discovery.
+Credentials remain in the client's secure configuration. Use one token per
+executor. On a lost response to claim, retry to retrieve the existing claim;
+use sequence returned by progress. On completion response loss, retry with
+the same sequence. Documentation requires a learning object of kind skill,
+component, standard, reference, project-knowledge, or none with reason.
+Candidate scopes are global, sector, project, experimental. Record only
+sanitized evidence. Never automatically merge or deploy.

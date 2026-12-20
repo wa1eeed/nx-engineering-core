@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 mkdir -p public
-cp index.html login.html public/
+cp index.html login.html fonts.css public/
+cp -R fonts public/
 cp ../app/page.tsx ../app/globals.css .
 trap 'rm -f page.tsx globals.css catalog.json main.tsx' EXIT
 python3 ../../scripts/nx_console.py > catalog.json
