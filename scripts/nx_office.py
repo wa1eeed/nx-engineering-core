@@ -187,6 +187,36 @@ def latest_rows(db):
     return [json.loads(r[0]) for r in db.execute('SELECT body FROM journal WHERE id IN (SELECT max(id) FROM journal GROUP BY task) ORDER BY id DESC')]
 
 
+def experts():
+    """Per-expert performance derived only from the journal; unknown stays unknown."""
+    with closing(connect()) as db:
+        rows=[json.loads(r[0]) for r in db.execute('SELECT body FROM journal ORDER BY id')]
+    now=int(time.time()*1000)
+    by={}
+    for row in rows:
+        e=by.setdefault(row['expert'],{'expert':row['expert'],'events':0,'tasks':{},'projects':set(),'modes':{},'last_activity':0,'first_seen':row['stamp']})
+        e['events']+=1; e['projects'].add(row['project']); e['last_activity']=max(e['last_activity'],row['stamp'])
+        e['modes'][row['mode']]=e['modes'].get(row['mode'],0)+1
+        task=e['tasks'].setdefault(row['task'],{'created':row['stamp'],'state':row['state'],'stamp':row['stamp'],'title':row['title'],'project':row['project']})
+        task.update(state=row['state'],stamp=row['stamp'],title=row['title'],project=row['project'])
+    out=[]
+    for e in by.values():
+        tasks=list(e['tasks'].values())
+        states={}
+        for task in tasks: states[task['state']]=states.get(task['state'],0)+1
+        cycles=[task['stamp']-task['created'] for task in tasks if task['state']=='done']
+        active=[task for task in tasks if task['state'] in ('running','queued')]
+        out.append({'expert':e['expert'],'events':e['events'],'tasks_total':len(tasks),'states':states,
+                    'done':states.get('done',0),'open':len(tasks)-states.get('done',0),
+                    'overdue':sum(1 for task in tasks if task['state']!='done' and now-task['stamp']>86400000),
+                    'projects':sorted(e['projects']),'modes':e['modes'],
+                    'last_activity':e['last_activity'],'first_seen':e['first_seen'],
+                    'avg_cycle_ms':round(sum(cycles)/len(cycles)) if cycles else None,
+                    'presence':'working' if active else 'review' if states.get('review') else 'blocked' if states.get('blocked') else 'assigned' if states.get('open') else 'idle',
+                    'current':max(active,key=lambda x:x['stamp'])['title'] if active else None})
+    return sorted(out,key=lambda x:-x['last_activity'])
+
+
 def append(db, old, state, note):
     row = dict(old,state=state,note=note,seq=old.get('seq',0)+1,stamp=int(time.time()*1000))
     db.execute('INSERT INTO journal(task,seq,body) VALUES(?,?,?)',(row['task'],row['seq'],json.dumps(row)))
@@ -412,6 +442,8 @@ class Handler(BaseHTTPRequestHandler):
                 return
         if self.path=='/api/config':
             return self.respond(200,config())
+        if self.path=='/api/experts':
+            return self.respond(200,experts())
         if self.path=='/api/tasks':
             with closing(connect()) as db:
                 return self.respond(200,[json.loads(x[0]) for x in db.execute('SELECT body FROM journal ORDER BY id DESC')])
