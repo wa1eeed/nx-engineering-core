@@ -15,3 +15,12 @@ Return severity, reproducible steps, evidence and retest for each finding. Block
 
 ## Calibration
 A polished dialog loses keyboard focus. Demonstrate the recovery path before recommending acceptance.
+
+## Source selection quality gate
+Independently inspect the prior stage design review reports. Verify that
+source selection solves the user's need, respects approved identity, rights,
+accessibility and performance, and that every claimed component adoption has
+implementation evidence. Check actual rendered results; block when evidence
+is missing or materially misleading rather than accepting a list of links.
+Record the reviewer assessment in the design review handoff. Never claim
+independent review when the same executor performed the implementation.

@@ -71,7 +71,7 @@
       "sectors": [],
       "projects": [],
       "origin": "nx",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "id": "nx-frontend-design",
@@ -80,7 +80,7 @@
       "sectors": [],
       "projects": [],
       "origin": "adapted",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "id": "nx-insurance-workflows",

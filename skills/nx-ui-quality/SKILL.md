@@ -14,3 +14,17 @@ Read project context and applicable standards in .nx/standards/ (engineering.md,
 
 ## Output
 Provide scope, evidence, concrete findings or changes, verification status and next action. Never fabricate execution, bypass approval or expose restricted data.
+
+## Required source selection
+
+Apply the Intelligent Design Resource Selection section of the NX design-system
+standard. Read the current Core design-source registry or the role-specific
+shortlist in the managed claim, evaluate relevant candidates automatically, and
+reuse approved project components before adding dependencies. Report selection
+reason, existing project or rendered evidence, and each considered source's
+decision. For actual code adoption identify the precise component, revision,
+license and implementation evidence. Do not treat inspiration as implementation
+or a registered resource as installed. When the claim contains `design_policy`,
+submit the `design_review` report before completing it; a new library is not
+required if the existing design is suitable. Never add paid/proprietary items
+without verified rights and owner approval.

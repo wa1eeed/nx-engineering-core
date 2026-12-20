@@ -202,12 +202,15 @@
     "roles": [
       "ui-ux-designer",
       "frontend-engineer",
-      "enterprise-ux"
+      "enterprise-ux",
+      "motion-designer",
+      "design-system-engineer",
+      "design-reviewer"
     ],
     "status": "pilot",
     "scope": "office",
     "licenseHint": "MIT",
-    "guidance": "Prototype sanitized handoffs and tool outcomes. Verify component-level Pro terms before use."
+    "guidance": "Evaluate agent tool-call cards, decision inboxes, confirmed activity and handoff interfaces. Check the exact free component revision and license; Pro items are not included. Use actual event evidence and preserve NX design tokens."
   },
   {
     "name": "remotion-dev/skills",

@@ -24,6 +24,7 @@ from nx_console import catalog
 from nx_team import plan
 from nx_catalog import resolve
 from nx_service import classify, combine_stages
+from nx_design import selection_policy, validate_selection, DESIGN_REVIEW_SCHEMA
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = os.environ.get('NX_DB', '/data/office.sqlite')
@@ -361,6 +362,9 @@ def orchestrate(db, project, title, brief, profile, flow, routing=None, request_
                     + (f" · الطلب: {brief}" if brief else ""))
             if routing:
                 item.update(managed=True,routing=routing,request_id=request_id,request_head=first is None)
+                policy=selection_policy(flow,expert,routing['matches'])
+                if policy:
+                    item['design_policy']=policy
             row = append(db, item, 'open' if stage_no == 0 else 'waiting',
                          note if stage_no == 0 else note + ' · بانتظار اكتمال المرحلة السابقة')
             first = first or row
@@ -428,14 +432,17 @@ def service_request(db, data):
 def pipeline_brief(db, row):
     others = [x for x in latest_rows(db) if x.get('pipeline') == row.get('pipeline')]
     role = ROLES[row['expert']]
+    design_policy=row.get('design_policy')
     return dict(task=row, instructions=role['guide'], role_mode=role['mode'],
                 core_repo=os.getenv('NX_CORE_REPO','wa1eeed/nx-engineering-core'), project_context='docs/nx/PROJECT_CONTEXT.md',
                 skill_paths=['skills/'+s+'/SKILL.md' for s in row['skills']],
-                design_sources=[{k:s[k] for k in ('name','url','status','guidance')}
-                                for s in catalog()['sources'] if row['expert'] in s['roles']],
-                previous_results=[{k:x.get(k) for k in ('expert','stage','evidence','note','executor_name')}
+                design_policy=design_policy,
+                design_sources=design_policy['candidates'] if design_policy else
+                    [{k:s[k] for k in ('name','url','status','guidance')}
+                     for s in catalog()['sources'] if row['expert'] in s['roles']],
+                previous_results=[{k:x.get(k) for k in ('expert','stage','evidence','note','executor_name','design_review')}
                                   for x in others if x['stage'] < row['stage'] and x['state']=='done'],
-                peer_results=[{k:x.get(k) for k in ('expert','evidence','executor_name')}
+                peer_results=[{k:x.get(k) for k in ('expert','evidence','executor_name','design_review')}
                               for x in others if x['stage']==row['stage'] and x['state']=='done'],
                 instruction='Read the target repository instructions and scoped skills. Only execute within '
                             'the owner request and role; use a feature branch and reviewed PR for changes. '
@@ -563,6 +570,8 @@ def update_work(actor,data,finish=False):
             valid(state in ('done','blocked'))
             evidence=field(data,'evidence',1800)
             proposal=data.get('learning')
+            if state=='done' and row.get('design_policy'):
+                row=dict(row,design_review=validate_selection(row['design_policy'],data.get('design_review')))
             if state=='done' and row['expert']=='documentation-engineer':
                 valid(isinstance(proposal,dict))
                 if proposal.get('kind')=='none':
@@ -831,7 +840,7 @@ class Handler(BaseHTTPRequestHandler):
           dict(name='nx_service_request',description='Request a service with automatic routing; requires a linked project. Does not launch an external model.',inputSchema=dict(type='object',required=['project','title','idempotency_key'],properties=dict(project=dict(type='string'),title=dict(type='string'),note=dict(type='string'),idempotency_key=dict(type='string'),flow=dict(type='string')))),
           dict(name='nx_work_claim',description='Claim next eligible managed expert task and receive its brief, skills and prior results. One active assignment per named token.',inputSchema=dict(type='object',properties=dict(project=dict(type='string'),pipeline=dict(type='string')))),
           dict(name='nx_work_progress',description='Report a factual activity update and renew the claim lease. Use latest seq from response.',inputSchema=dict(type='object',required=['task','claim_id','seq','note'],properties=dict(task=dict(type='string'),claim_id=dict(type='string'),seq=dict(type='integer'),note=dict(type='string')))),
-          dict(name='nx_work_finish',description='Submit evidence or block the claimed task; automatically opens next stage when all peers finish. Documentation engineer must provide learning assessment.',inputSchema=dict(type='object',required=['task','claim_id','seq','evidence','state'],properties=dict(task=dict(type='string'),claim_id=dict(type='string'),seq=dict(type='integer'),evidence=dict(type='string'),state=dict(type='string',enum=['done','blocked']),learning=dict(type='object',properties=dict(kind=dict(type='string'),scope=dict(type='string'),title=dict(type='string'),summary=dict(type='string'),source=dict(type='string')))))),
+          dict(name='nx_work_finish',description='Submit evidence or block the claimed task; automatically opens next stage when all peers finish. Documentation engineer must provide learning assessment. Design work with design_policy requires design_review with source decisions and evidence.',inputSchema=dict(type='object',required=['task','claim_id','seq','evidence','state'],properties=dict(task=dict(type='string'),claim_id=dict(type='string'),seq=dict(type='integer'),evidence=dict(type='string'),state=dict(type='string',enum=['done','blocked']),design_review=DESIGN_REVIEW_SCHEMA,learning=dict(type='object',properties=dict(kind=dict(type='string'),scope=dict(type='string'),title=dict(type='string'),summary=dict(type='string'),source=dict(type='string')))))),
           dict(name='nx_learning',description='Read private learning candidates and owner review state.',inputSchema=dict(type='object',properties={})),
         ]
         writes={'nx_orchestrate','nx_task_create','nx_task_transition','nx_project_link','nx_service_request','nx_work_claim','nx_work_progress','nx_work_finish'}

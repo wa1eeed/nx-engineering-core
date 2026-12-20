@@ -15,3 +15,17 @@ Read NX engineering and quality standards. Fit the real product, audience, purpo
 5. Inspect actual rendered screens at relevant viewport sizes where permitted. Verify behavior, consistency, alignment and clipping; record evidence and remaining tests. Do not claim visual inspection unless performed.
 
 Changes from upstream: adapted to NX identity, accessibility, existing design systems, localization and review gates; no blanket new visual identity or broad tooling privileges. See LICENSE.txt and UPSTREAM.md.
+
+## Required source selection
+
+Apply the Intelligent Design Resource Selection section of the NX design-system
+standard. Read the current Core design-source registry or the role-specific
+shortlist in the managed claim, evaluate relevant candidates automatically, and
+reuse approved project components before adding dependencies. Report selection
+reason, existing project or rendered evidence, and each considered source's
+decision. For actual code adoption identify the precise component, revision,
+license and implementation evidence. Do not treat inspiration as implementation
+or a registered resource as installed. When the claim contains `design_policy`,
+submit the `design_review` report before completing it; a new library is not
+required if the existing design is suitable. Never add paid/proprietary items
+without verified rights and owner approval.

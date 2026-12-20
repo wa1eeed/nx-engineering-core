@@ -98,6 +98,27 @@ assert result['learning_id']
 proposal=next(x for x in request('/api/learning') if x['id']==result['learning_id'])
 assert proposal['status']=='proposed'
 assert request('/api/learning',dict(id=proposal['id'],status='accepted-for-pr'))['status']=='accepted-for-pr'
+# Source selection contract through the actual authenticated MCP transport.
+schema=next(x for x in rpc(rw,'tools/list',{})['result']['tools'] if x['name']=='nx_work_finish')
+assert 'design_review' in schema['inputSchema']['properties']
+design=request('/api/tasks',dict(mode='service',project='ibp',title='تصميم المكتب الافتراضي',note='Synthetic fixture',idempotency_key='http-fixture-design'))
+for _ in range(2):
+    packet=call('nx_work_claim',dict(pipeline=design['pipeline']))['result']['structuredContent']
+    current=packet['task']
+    args=dict(task=current['task'],claim_id=current['claim_id'],seq=current['seq'],state='done',evidence='Fixture only')
+    if current.get('design_policy'):
+        assert 'design_review' in call('nx_work_finish',args)['error']['message']
+        policy=packet['design_policy']
+        source=policy['candidates'][0]['name'] if policy['candidates'] else None
+        args['design_review']=dict(selection_reason='Fixture only',project_evidence='Fixture only',
+            considered=[dict(source=source,decision='reference',reason='No imports in fixture')] if source else [])
+        result=call('nx_work_finish',args)['result']['structuredContent']
+        assert result['design_review']['selection_reason']=='Fixture only'
+        break
+    assert call('nx_work_finish',args)['result']['structuredContent']['state']=='done'
+else:
+    raise AssertionError('No gated design assignment found')
+
 old=cookie
 request('/logout',{},303)
 cookie=old

@@ -1,6 +1,6 @@
 import json
 import unittest
-from scripts.nx_design import ROOT, shortlist
+from scripts.nx_design import ROOT, shortlist, selection_policy, validate_selection
 
 
 class DesignTests(unittest.TestCase):
@@ -18,3 +18,29 @@ class DesignTests(unittest.TestCase):
         self.assertIn("konvajs/konva", {r["name"] for r in office})
         self.assertTrue(all("frontend-engineer" in r["roles"] for r in office))
         self.assertFalse(shortlist("mobile", "backend-engineer"))
+
+    def test_scope_aware_design_selection(self):
+        office=selection_policy('office','motion-designer')
+        self.assertIn('flohoeller/affectui',{x['name'] for x in office['candidates']})
+        mobile=selection_policy('mobile','mobile-ux',[{'flow':'enterprise'}])
+        self.assertTrue(all(x['scope']=='mobile' for x in mobile['candidates']))
+        self.assertIsNone(selection_policy('database','backend-engineer'))
+        self.assertFalse(any(x['status']=='hold' for x in office['candidates']))
+
+    def test_source_use_requires_evidence_and_compatible_status(self):
+        policy=selection_policy('office','frontend-engineer')
+        report=dict(selection_reason='Preserve design system',project_evidence='Fixture',
+                    considered=[dict(source='flohoeller/affectui',decision='applied',reason='Fixture')])
+        self.assertRaises(ValueError,validate_selection,policy,report)
+        row=report['considered'][0]
+        row.update(component='fixture',revision='fixture revision',license='MIT fixture',implementation_evidence='fixture path')
+        self.assertEqual(validate_selection(policy,report)['considered'][0]['decision'],'applied')
+        row['license']='unknown'
+        self.assertRaises(ValueError,validate_selection,policy,report)
+        row.update(license='MIT fixture',source='not in scope')
+        self.assertRaises(ValueError,validate_selection,policy,report)
+        reference=next(x['name'] for x in policy['candidates'] if x['status']=='reference')
+        row['source']=reference
+        self.assertRaises(ValueError,validate_selection,policy,report)
+        row['decision']='reference'
+        self.assertEqual(validate_selection(policy,report)['considered'][0],dict(source=reference,decision='reference',reason='Fixture'))

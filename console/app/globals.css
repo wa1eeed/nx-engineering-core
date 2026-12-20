@@ -366,3 +366,5 @@ input[type=date],input[type=datetime-local]{font-variant-numeric:tabular-nums}
 .wide-floor .office-seat svg{max-width:128px;height:86px}
 .office-seat.waiting,.office-seat.assigned,.office-seat.review,.office-seat.blocked{border-radius:7px}
 @media(max-width:700px){.office-kpis .kpi-v{font-size:1.4rem}.wide-floor .office-seat svg{height:70px}}
+.design-evidence{border:1px solid var(--nx-line);border-radius:10px;padding:.8rem;margin:.9rem 0;background:var(--nx-canvas)}
+.design-evidence h3{margin:0 0 .5rem}.design-evidence p{overflow-wrap:anywhere}.design-evidence .log{background:#fff;border-radius:6px;margin:.4rem 0;padding:.55rem}
