@@ -235,3 +235,7 @@ Owner: bold creative redesign of ALL console pages using flohoeller/affectui, W1
 ## D64 — 2026-12-20
 
 Owner console UX request executed via managed service: dispatch banner no longer implies MCP setup is missing (connectors healthy; execution starts when an executor session claims; setup button only when no write connector exists); expert detail is a full page `#/expert/<id>` with back navigation, hero, performance, detailed tasks with notes/evidence, event/step history, design sources and expert guide/control; brand renamed «منصة خبراء NX»; optional interactive sounds (off by default, owner toggle, persisted) with toast notifications; waiting/idle agent and task clarity polish; NX identity and journal-derived activity only, reduced-motion respected.
+
+## D65 — 2026-12-20
+
+Owner complaints directed via technical-lead to UI/UX and related experts: button text invisible (same color as button), expert hero title dark on dark, professional design standards from sources/repos not applied, tables/cards not elegant enough, pipeline interactivity/motion/animation missing; develop expert instructions if they limit quality. Fixes: forced primary-button white-on-brand contrast, hero/header white text, elegant gradient-header tables and elevated cards, interactive animated pipeline stages with reduced-motion respect, contrast/verification gate added to design expert roles. Managed request design-contrast-d65-20261220-1.

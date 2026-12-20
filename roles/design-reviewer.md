@@ -24,3 +24,9 @@ implementation evidence. Check actual rendered results; block when evidence
 is missing or materially misleading rather than accepting a list of links.
 Record the reviewer assessment in the design review handoff. Never claim
 independent review when the same executor performed the implementation.
+
+## Contrast and verification gate (D65, owner directive)
+- Never ship text whose color matches or nearly matches its background. Check every button, hero, header, badge and table state for WCAG AA contrast (4.5:1 body, 3:1 large) on the actual surface.
+- Verify selectors are used by the target page and inspect rendered/deployed artifact before claiming a visible design change.
+- Tables/cards follow elegant platform standards from registered sources; pipeline/request motion must be interactive and informative, with prefers-reduced-motion equivalents.
+- If these instructions limit quality, propose developing them in the same change with evidence.
