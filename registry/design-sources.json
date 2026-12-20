@@ -1182,5 +1182,56 @@
     "scope": "marketing",
     "licenseHint": "check terms per item",
     "guidance": "Brand-post inspiration reference only. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "agents-ui/agents-kit",
+    "url": "https://github.com/agents-ui/agents-kit",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "frontend-engineer",
+      "design-system-engineer",
+      "motion-designer",
+      "design-reviewer",
+      "creative-director"
+    ],
+    "status": "hold",
+    "scope": "office",
+    "licenseHint": "Non-Commercial License — commercial use prohibited without written permission",
+    "guidance": "REFERENCE ONLY for NX commercial work: do not copy or apply code/components. Patterns may inform discussion only; use AffectUI/codesweep/AgenticGenUI instead. Owner D74."
+  },
+  {
+    "name": "codesweep-ai/ui",
+    "url": "https://github.com/codesweep-ai/ui",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "frontend-engineer",
+      "design-system-engineer",
+      "motion-designer",
+      "design-reviewer",
+      "creative-director"
+    ],
+    "status": "pilot",
+    "scope": "office",
+    "licenseHint": "Apache-2.0",
+    "guidance": "AgentStatus/AgentTrace/PulseBadge/StreamingText patterns for agent monitoring; token-driven values, unbranded. Keep NOTICE/attribution when adapting code. Applied D74 as adapted AgentStatus/PulseBadge strip in officeSurface."
+  },
+  {
+    "name": "vivek100/AgenticGenUI",
+    "url": "https://github.com/vivek100/AgenticGenUI",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "frontend-engineer",
+      "design-system-engineer",
+      "motion-designer",
+      "design-reviewer",
+      "creative-director"
+    ],
+    "status": "pilot",
+    "scope": "office",
+    "licenseHint": "MIT",
+    "guidance": "MetricCard/Timeline/ChecklistWithProgress/ApprovalWorkflowCard patterns for agent surfaces. Applied D74 as adapted pipeline Timeline/ChecklistWithProgress in officeSurface; no CopilotKit dependency."
   }
 ]

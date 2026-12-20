@@ -60,5 +60,5 @@ class DesignTests(unittest.TestCase):
                       "floating-ui/floating-ui", "clauderic/dnd-kit",
                       "microsoft/playwright"):
             self.assertIn(added, names)
-        self.assertEqual(len(rows), 85)
+        self.assertEqual(len(rows), 88)
         self.assertEqual(len(rows), len({r["url"] for r in rows}))

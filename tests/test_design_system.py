@@ -199,5 +199,19 @@ class DesignSystemTests(unittest.TestCase):
             ratio=(lum('#FFFFFF')+0.05)/(lum(fg)+0.05)
             self.assertGreaterEqual(ratio,4.5,(fg,ratio))
 
+    def test_d74_agent_sources_registered_and_applied(self):
+        import json
+        sources={x['name']:x for x in json.load(open('registry/design-sources.json'))}
+        self.assertEqual(sources['agents-ui/agents-kit']['status'],'hold')
+        self.assertIn('Non-Commercial',sources['agents-ui/agents-kit']['licenseHint'])
+        self.assertIn('Apache-2.0',sources['codesweep-ai/ui']['licenseHint'])
+        self.assertEqual(sources['vivek100/AgenticGenUI']['licenseHint'],'MIT')
+        office=PAGE[PAGE.index('function officeSurface'):]
+        for marker in ('codesweep-ai/ui:Apache-2.0:AgentStatus,PulseBadge','vivek100/AgenticGenUI:MIT:Timeline,ChecklistWithProgress','agent-status-strip','pipeline-timeline','pulse-badge'):
+            self.assertIn(marker,office,marker)
+        self.assertNotIn('agents-kit',office)
+        for marker in ('.pilot-office .agent-status-strip','.pilot-office .pipeline-timeline','min-height:44px'):
+            self.assertIn(marker,CSS)
+
 if __name__ == '__main__':
     unittest.main()

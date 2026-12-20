@@ -711,3 +711,20 @@ input:hover,textarea:hover,select:hover{border-color:#9DBBDC}
 .pilot-office .floor-panel,.pilot-office .workflow-card,.pilot-office .executor-card{border-radius:18px;box-shadow:0 8px 24px rgba(20,33,61,.05)}
 .pilot-office .office-seat{border-radius:14px;min-height:44px}
 .pilot-office .floor-live-strip{border-radius:999px;margin:.8rem;padding:.6rem 1rem;background:#EFF6FF;color:var(--pilot-ink)}
+
+/* D74 applied sources: codesweep-ai/ui AgentStatus/PulseBadge (Apache-2.0 adapted),
+   AgenticGenUI Timeline/ChecklistWithProgress (MIT adapted). Light, AA, 44px. */
+.pilot-office .agent-status-strip,.pilot-office .pipeline-timeline{background:#FFFFFF;border:1px solid var(--pilot-line);border-radius:18px;padding:1rem 1.2rem;box-shadow:0 8px 24px rgba(20,33,61,.05)}
+.pilot-office .agent-status{display:flex;align-items:center;gap:.7rem;min-height:44px;color:var(--pilot-ink);border-top:1px solid var(--pilot-line);padding:.4rem 0;flex-wrap:wrap}
+.pilot-office .agent-status small,.pilot-office .agent-status-empty{color:var(--pilot-muted)}
+.pilot-office .pulse-badge{width:10px;height:10px;border-radius:999px;background:#15803D;box-shadow:0 0 0 4px #DCFCE7;flex:none}
+.pilot-office .timeline-progress{height:8px;border-radius:999px;background:#E2E8F0;overflow:hidden;margin:.6rem 0}
+.pilot-office .timeline-progress i{display:block;height:100%;background:var(--pilot-accent);border-radius:999px;transition:width .4s ease}
+.pilot-office .pipeline-timeline ol{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.pilot-office .pipeline-timeline li{display:flex;align-items:center;gap:.6rem;min-height:44px;color:var(--pilot-ink);border-top:1px solid var(--pilot-line);flex-wrap:wrap}
+.pilot-office .pipeline-timeline li small{color:var(--pilot-muted)}
+.pilot-office .pipeline-timeline li.done span{color:#15803D;font-weight:800}
+.pilot-office .pipeline-timeline li.blocked span{color:#B91C1C;font-weight:800}
+.pilot-office .timeline-dot{width:10px;height:10px;border-radius:999px;background:#94A3B8;flex:none}
+.pilot-office .pipeline-timeline li.done .timeline-dot{background:#15803D}
+.pilot-office .pipeline-timeline li.blocked .timeline-dot{background:#B91C1C}
