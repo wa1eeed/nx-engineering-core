@@ -24,3 +24,14 @@ Next work covers [operational controls](../documentation-kit/docs/operations/run
 
 ## D10 — Agent access
 Evaluate internal platform operations and delegated third-party use separately for every feature. See [MCP policy](../standards/mcp.md). Role, workflow and worksheet are available in the review branch. Provisioning, runtime enforcement, live integration tests, SDK and gateway remain product work.
+
+## D11–D14 — 2026-12-20 design review
+
+| ID | Direction | Status and verification |
+|---|---|---|
+| D11 | Build, maintain, improve and learn even between feature releases. Start with cheap deterministic checks. | [Operating model](CONTINUOUS_ENGINEERING.md). Proposed automation, no runtime or deployment delegation. |
+| D12 | Preserve stronger controls and distinguish missing evidence from an absent capability. | Pilot on a private branch, compare with a human inventory and measure missed controls and false positives. |
+| D13 | Separate technical security evidence, contractual duties, regulatory admission and authorization to operate. | [Readiness procedure](REGULATORY_READINESS.md). Shared specialist and planning workflow in review. No regulator submissions or approval claims. |
+| D14 | Reuse reviewed lessons without exposing customer or product evidence. | Require an anonymized example, independent review, license check and target-specific tests before distribution. |
+
+Maintain this as a decision history. Preserve previous entries, record supersession and link material changes to PR, verification and dated owner decision. Keep private deliberations and evidence outside public Git. This is a technical synthesis, not a transcript.

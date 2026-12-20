@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased — design records
+- Document continuous engineering, autonomy boundaries, regulatory scoping, assurance evidence and the shared government integration role and workflow. No runtime changes.
+
 ## 0.2.0 — scoped registry and upstream adaptations
 - Versioned JSON registry for Global, Sector, Project and Experimental skills.
 - Profile and project identity resolution; persistent explicit experimental opt-ins, revocation and safe pruning of unchanged managed skill files.
@@ -18,4 +21,4 @@
 
 ## 0.3.0 review build
 Added English documentation templates, a documentation role, a change-impact helper and synthetic API examples.
-Fourteen role guides, linked resources, four workflow plans, calibration examples, upstream monitoring and IBP renewal routing tests. Native provider performance remains unmeasured.
+Fifteen role guides, linked resources, five workflow plans, calibration examples, upstream monitoring and IBP renewal routing tests. Native provider performance remains unmeasured.

@@ -82,5 +82,30 @@
     [
       "devops-engineer"
     ]
+  ],
+  "government-integration": [
+    [
+      "government-integration-specialist",
+      "product-manager"
+    ],
+    [
+      "software-architect",
+      "backend-engineer"
+    ],
+    [
+      "cybersecurity-engineer",
+      "qa-engineer",
+      "devops-engineer"
+    ],
+    [
+      "documentation-engineer"
+    ],
+    [
+      "code-reviewer"
+    ],
+    [
+      "government-integration-specialist",
+      "technical-lead"
+    ]
   ]
 }

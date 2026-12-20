@@ -225,6 +225,22 @@
         "scenario": "Delegate renewal preparation",
         "criterion": "Separate draft authority from sending, issuance and administration"
       }
+    },
+    {
+      "id": "government-integration-specialist",
+      "title": "Government Integration Requirements Specialist",
+      "version": "0.3.0",
+      "instructions": "roles/government-integration-specialist.md",
+      "skills": [
+        "nx-security-review",
+        "nx-task-planning"
+      ],
+      "resources": [],
+      "mode": "advisory",
+      "evaluation": {
+        "scenario": "Sandbox tests pass without production authorization",
+        "criterion": "Separate service test evidence from external authorization and hold production"
+      }
     }
   ]
 }

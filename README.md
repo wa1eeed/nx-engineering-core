@@ -87,3 +87,9 @@ Run `python3 scripts/nx_monitor.py` for a read-only public GitHub comparison. Th
 
 To add a role, create roles/<id>.md with matching name, add one registry/experts.json entry including calibration, link registered global skills and resources, then update relevant workflows and run tests. Keep evaluation answers separate from future blind tests. Advisory modes are instructions only.
 Use python3 scripts/nx_team.py ibp mcp to plan an agent integration. See [MCP standard](standards/mcp.md). No client access is activated by this plan.
+
+## Engineering roadmap and assurance
+
+Start with the [decision register](docs/PROJECT_RECORD.md), [continuous engineering design](docs/CONTINUOUS_ENGINEERING.md) and [regulatory readiness procedure](docs/REGULATORY_READINESS.md). These design documents do not enable autonomous execution, appoint a reviewer or authorize releases.
+
+Use `python3 scripts/nx_team.py ibp government-integration` to plan service onboarding and evidence review. This produces a plan only.

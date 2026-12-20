@@ -8,8 +8,8 @@ from nx_catalog import resolve,load_catalog
 class TeamTests(unittest.TestCase):
     def test_profiles(self):
         for profile in load_catalog()[0]:
-            self.assertEqual(len(team(resolve(profile))['experts']),14)
-            for task in ('journey','transaction','release'):
+            self.assertEqual(len(team(resolve(profile))['experts']),15)
+            for task in ('journey','transaction','release','mcp','government-integration'):
                 self.assertEqual(plan(profile,task)['execution'],'plan-only')
 
     def test_ibp_renewal_flow(self):
@@ -22,6 +22,12 @@ class TeamTests(unittest.TestCase):
         route=plan('ibp','transaction')['stages']
         self.assertTrue({'database-engineer','cybersecurity-engineer'}<=set(route[1]))
         self.assertLess(route.index(['backend-engineer']),route.index(['qa-engineer','code-reviewer']))
+
+    def test_government_handoff(self):
+        stages = plan("ibp", "government-integration")["stages"]
+        for stage in (stages[0], stages[-1]):
+            self.assertIn("government-integration-specialist", stage)
+        self.assertTrue({"cybersecurity-engineer", "qa-engineer"} <= set(stages[2]))
 
 class MonitorTests(unittest.TestCase):
     def test_change(self):
