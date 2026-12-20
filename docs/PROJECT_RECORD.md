@@ -191,3 +191,7 @@ Owner sequencing: project linking last; complete all remaining gaps, then one de
 ## D53 — 2026-12-20
 
 Owner correction, binding: experts run through MCP providers only (Muse now; Codex/Claude later with their own named tokens from console settings). Do not ask the owner for AI provider API keys or provider budgets; the optional API-key review path in code is not the platform design and must not be presented as a remaining requirement. This supersedes the "provider keys + budgets" wording in D52's remaining-items list. Binding rule restated by the owner the same day: take no decision except by returning to the project instructions and adhering to them exactly; do not invent from one's own head. Before any step, re-read the owner's instructions in conversation, AGENTS.md, START_HERE, PROJECT_RECORD, CONTINUITY, RELEASE_QUEUE and LAUNCH; if a proposal conflicts with them, stop and surface the conflict instead of executing it.
+
+## D54 — 2026-12-20
+
+Owner question: do UI/UX experts have the repos given to them, and was the NX Admin Hub design registered in the system per project instructions? Design sources registry already held 45 sources assigned by expert role (registry/design-sources.json). Gap found: nx-website Admin Hub was analyzed in docs/ADMIN_HUB_ANALYSIS.md but not registered as a design source. Registered it (46th source) for ui-ux-designer, enterprise-ux, design-system-engineer, motion-designer, frontend-engineer and design-reviewer with guidance pointing to the analysis doc.

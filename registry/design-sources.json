@@ -573,5 +573,21 @@
     "scope": "web",
     "licenseHint": "check terms",
     "guidance": "Use as critique prompts for generic UI. Validate specific findings against user tasks."
+  },
+  {
+    "name": "wa1eeed/nx-website (NX Admin Hub)",
+    "url": "https://github.com/wa1eeed/nx-website/tree/main/backend/src/admin",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "motion-designer",
+      "frontend-engineer",
+      "design-reviewer"
+    ],
+    "status": "adapted",
+    "scope": "office",
+    "licenseHint": "owner repository; Tabler MIT, Tajawal OFL",
+    "guidance": "Primary design reference for NX consoles: Tabler RTL + NX brand tokens, grouped workflow sidebar, hash routing with scroll restore, settings sections incl. MCP tokens, KPI cards, tables, badges, filter toolbars, toasts. Analysis and expert map: docs/ADMIN_HUB_ANALYSIS.md."
   }
 ]
