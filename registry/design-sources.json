@@ -1,0 +1,577 @@
+[
+  {
+    "name": "anthropics/skills",
+    "url": "https://github.com/anthropics/skills/tree/main/skills/frontend-design",
+    "roles": [
+      "ui-ux-designer",
+      "creative-director",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "adapted",
+    "scope": "web",
+    "licenseHint": "check individual files",
+    "guidance": "Define one original visual direction before composing screens. Preserve the approved Tajawal hierarchy."
+  },
+  {
+    "name": "shadcn-ui/ui",
+    "url": "https://github.com/shadcn-ui/ui",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Start with selected table, dialog and filter components. Own copied code and track upstream fixes."
+  },
+  {
+    "name": "radix-ui/primitives",
+    "url": "https://github.com/radix-ui/primitives",
+    "roles": [
+      "frontend-engineer",
+      "qa-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Verify dialog focus return, keyboard traversal and RTL. Reuse primitives already present in selected components."
+  },
+  {
+    "name": "dip/cmdk",
+    "url": "https://github.com/dip/cmdk",
+    "roles": [
+      "frontend-engineer",
+      "enterprise-ux"
+    ],
+    "status": "pilot",
+    "scope": "office",
+    "licenseHint": "MIT",
+    "guidance": "Search projects, tasks and experts. Enforce permissions server-side and provide a visible mobile trigger."
+  },
+  {
+    "name": "pbakaus/impeccable",
+    "url": "https://github.com/pbakaus/impeccable",
+    "roles": [
+      "ui-ux-designer",
+      "qa-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "Apache-2.0",
+    "guidance": "Run a separate visual critique after implementation. Compare actionable findings with human review."
+  },
+  {
+    "name": "magicuidesign/magicui",
+    "url": "https://github.com/magicuidesign/magicui",
+    "roles": [
+      "creative-director",
+      "landing-designer"
+    ],
+    "status": "optional",
+    "scope": "marketing",
+    "licenseHint": "MIT",
+    "guidance": "Limit decorative motion to one focal point. Exclude effects from operational tables."
+  },
+  {
+    "name": "emilkowalski/sonner",
+    "url": "https://github.com/emilkowalski/sonner",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Use transient confirmations. Keep failures and required approvals in a persistent inbox."
+  },
+  {
+    "name": "tailwindlabs/tailwindcss",
+    "url": "https://github.com/tailwindlabs/tailwindcss",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Map semantic tokens to utilities and logical spacing. Preserve compatible existing styling."
+  },
+  {
+    "name": "storybookjs/storybook",
+    "url": "https://github.com/storybookjs/storybook",
+    "roles": [
+      "frontend-engineer",
+      "qa-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Document loading, empty, denied, stale and Arabic overflow states with synthetic fixtures."
+  },
+  {
+    "name": "emilkowalski/vaul",
+    "url": "https://github.com/emilkowalski/vaul",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "hold",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Maintainer declares the project unmaintained. Review transitive drawer dependencies before adoption."
+  },
+  {
+    "name": "tabler/tabler-icons",
+    "url": "https://github.com/tabler/tabler-icons",
+    "roles": [
+      "ui-ux-designer",
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Use one icon family. Mirror directional icons only and label icon-only actions."
+  },
+  {
+    "name": "tremorlabs/tremor",
+    "url": "https://github.com/tremorlabs/tremor",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux"
+    ],
+    "status": "reference",
+    "scope": "office",
+    "licenseHint": "Apache-2.0",
+    "guidance": "Study KPI layouts. Avoid importing a second component system for cards alone."
+  },
+  {
+    "name": "recharts/recharts",
+    "url": "https://github.com/recharts/recharts",
+    "roles": [
+      "frontend-engineer",
+      "qa-engineer",
+      "enterprise-ux"
+    ],
+    "status": "pilot",
+    "scope": "office",
+    "licenseHint": "MIT",
+    "guidance": "Chart accepted work and reopened tasks with denominators, time windows and a table alternative."
+  },
+  {
+    "name": "mantinedev/mantine",
+    "url": "https://github.com/mantinedev/mantine",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "alternative",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Retain in existing products where suitable. Evaluate independently of shadcn."
+  },
+  {
+    "name": "saadeghi/daisyui",
+    "url": "https://github.com/saadeghi/daisyui",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "alternative",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Consider for isolated prototypes. Avoid competing token and theme systems."
+  },
+  {
+    "name": "flohoeller/affectui",
+    "url": "https://github.com/flohoeller/affectui",
+    "roles": [
+      "ui-ux-designer",
+      "frontend-engineer",
+      "enterprise-ux"
+    ],
+    "status": "pilot",
+    "scope": "office",
+    "licenseHint": "MIT",
+    "guidance": "Prototype sanitized handoffs and tool outcomes. Verify component-level Pro terms before use."
+  },
+  {
+    "name": "remotion-dev/skills",
+    "url": "https://github.com/remotion-dev/skills",
+    "roles": [
+      "creative-director",
+      "motion-designer"
+    ],
+    "status": "optional",
+    "scope": "media",
+    "licenseHint": "check individual files",
+    "guidance": "Evaluate for scripted video production separately from runtime licensing and rendering cost."
+  },
+  {
+    "name": "motiondivision/motion",
+    "url": "https://github.com/motiondivision/motion",
+    "roles": [
+      "frontend-engineer",
+      "enterprise-ux",
+      "motion-designer"
+    ],
+    "status": "pilot",
+    "scope": "office",
+    "licenseHint": "MIT",
+    "guidance": "Animate status transitions using reduced-motion preferences. Pause invisible scenes."
+  },
+  {
+    "name": "airbnb/lottie-web",
+    "url": "https://github.com/airbnb/lottie-web",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "optional",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Use licensed animation assets sparingly. Native builds require a separate compatible player."
+  },
+  {
+    "name": "juliangarnier/anime",
+    "url": "https://github.com/juliangarnier/anime",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "alternative",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Evaluate for complex SVG timelines only when the primary motion layer falls short."
+  },
+  {
+    "name": "motion-canvas/motion-canvas",
+    "url": "https://github.com/motion-canvas/motion-canvas",
+    "roles": [
+      "creative-director",
+      "motion-designer"
+    ],
+    "status": "optional",
+    "scope": "media",
+    "licenseHint": "MIT",
+    "guidance": "Explain architecture and workflow transitions in recorded technical demos."
+  },
+  {
+    "name": "ManimCommunity/manim",
+    "url": "https://github.com/ManimCommunity/manim",
+    "roles": [
+      "creative-director",
+      "motion-designer"
+    ],
+    "status": "optional",
+    "scope": "media",
+    "licenseHint": "MIT",
+    "guidance": "Visualize mathematical explanations outside the operational bundle."
+  },
+  {
+    "name": "jonobr1/two.js",
+    "url": "https://github.com/jonobr1/two.js",
+    "roles": [
+      "frontend-engineer",
+      "enterprise-ux",
+      "motion-designer"
+    ],
+    "status": "alternative",
+    "scope": "office",
+    "licenseHint": "MIT",
+    "guidance": "Evaluate as an alternative 2D renderer for vector scenes."
+  },
+  {
+    "name": "konvajs/konva",
+    "url": "https://github.com/konvajs/konva",
+    "roles": [
+      "frontend-engineer",
+      "enterprise-ux",
+      "motion-designer"
+    ],
+    "status": "pilot",
+    "scope": "office",
+    "licenseHint": "MIT (LICENSE)",
+    "guidance": "Prototype selectable desks on canvas with a synchronized accessible HTML list. Verify LICENSE per revision."
+  },
+  {
+    "name": "CreateJS/TweenJS",
+    "url": "https://github.com/CreateJS/TweenJS",
+    "roles": [
+      "frontend-engineer",
+      "enterprise-ux",
+      "motion-designer"
+    ],
+    "status": "alternative",
+    "scope": "office",
+    "licenseHint": "MIT",
+    "guidance": "Reserve for existing CreateJS timelines. Avoid another tween engine by default."
+  },
+  {
+    "name": "lume/lume",
+    "url": "https://github.com/lume/lume",
+    "roles": [
+      "frontend-engineer",
+      "enterprise-ux",
+      "motion-designer"
+    ],
+    "status": "optional",
+    "scope": "office",
+    "licenseHint": "MIT",
+    "guidance": "Consider 3D only after measuring low-end mobile performance and proving a navigation benefit."
+  },
+  {
+    "name": "mattdesl/gifenc",
+    "url": "https://github.com/mattdesl/gifenc",
+    "roles": [
+      "frontend-engineer",
+      "motion-designer"
+    ],
+    "status": "optional",
+    "scope": "media",
+    "licenseHint": "MIT",
+    "guidance": "Export short sanitized GIF previews. Never encode production telemetry."
+  },
+  {
+    "name": "jeremyckahn/shifty",
+    "url": "https://github.com/jeremyckahn/shifty",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "alternative",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Consider custom interpolation only for unsupported interactions."
+  },
+  {
+    "name": "franciscop/ola",
+    "url": "https://github.com/franciscop/ola",
+    "roles": [
+      "frontend-engineer",
+      "enterprise-ux",
+      "motion-designer"
+    ],
+    "status": "optional",
+    "scope": "office",
+    "licenseHint": "MIT",
+    "guidance": "Smooth decorative counters only. Display exact incident totals immediately."
+  },
+  {
+    "name": "Leonxlnx/taste-skill",
+    "url": "https://github.com/Leonxlnx/taste-skill",
+    "roles": [
+      "creative-director",
+      "landing-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "MIT",
+    "guidance": "Explore differing art directions without overriding the product identity."
+  },
+  {
+    "name": "jakubkrehel/make-interfaces-feel-better",
+    "url": "https://github.com/jakubkrehel/make-interfaces-feel-better",
+    "roles": [
+      "ui-ux-designer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Review spacing, edges, hierarchy and interaction feedback in a second pass."
+  },
+  {
+    "name": "vercel-labs/web-interface-guidelines",
+    "url": "https://github.com/vercel-labs/web-interface-guidelines",
+    "roles": [
+      "qa-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Compare keyboard, form and accessibility findings against a manual checklist. Pin reviewed guidance."
+  },
+  {
+    "name": "emilkowalski/skills",
+    "url": "https://github.com/emilkowalski/skills",
+    "roles": [
+      "ui-ux-designer",
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Review motion duration and interruption behavior. Test rapid input and reduced motion."
+  },
+  {
+    "name": "inspora.design",
+    "url": "https://inspora.design",
+    "roles": [
+      "creative-director",
+      "landing-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check terms",
+    "guidance": "Explore identity and layout references without reusing proprietary logos."
+  },
+  {
+    "name": "affectui.com",
+    "url": "https://affectui.com",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux"
+    ],
+    "status": "reference",
+    "scope": "office",
+    "licenseHint": "check terms",
+    "guidance": "Match the AffectUI repository entry. Check commercial rights for each example."
+  },
+  {
+    "name": "60fps.design",
+    "url": "https://60fps.design",
+    "roles": [
+      "ui-ux-designer",
+      "mobile-ux"
+    ],
+    "status": "reference",
+    "scope": "mobile",
+    "licenseHint": "check terms",
+    "guidance": "Study iOS transitions. Validate Android conventions separately on devices."
+  },
+  {
+    "name": "saaspo.com",
+    "url": "https://saaspo.com",
+    "roles": [
+      "creative-director",
+      "landing-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check terms",
+    "guidance": "Compare SaaS positioning, pricing structure and calls to action."
+  },
+  {
+    "name": "bencho.dev",
+    "url": "https://bencho.dev",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check terms",
+    "guidance": "Inspect interaction patterns and license each component separately."
+  },
+  {
+    "name": "footer.design",
+    "url": "https://footer.design",
+    "roles": [
+      "creative-director",
+      "landing-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check terms",
+    "guidance": "Plan accessible footer navigation, legal pages and contact links."
+  },
+  {
+    "name": "horizonx.so",
+    "url": "https://horizonx.so",
+    "roles": [
+      "creative-director",
+      "landing-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check terms",
+    "guidance": "Assess premium assets only after commercial and redistribution rights review."
+  },
+  {
+    "name": "land-book.com",
+    "url": "https://land-book.com",
+    "roles": [
+      "creative-director",
+      "landing-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check terms",
+    "guidance": "Compare landing page structure across industries. Produce original compositions."
+  },
+  {
+    "name": "boardui.com",
+    "url": "https://boardui.com",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux"
+    ],
+    "status": "reference",
+    "scope": "office",
+    "licenseHint": "check terms",
+    "guidance": "Study dashboard density, hierarchy and responsive navigation."
+  },
+  {
+    "name": "impeccable.style",
+    "url": "https://impeccable.style",
+    "roles": [
+      "qa-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check terms",
+    "guidance": "Companion to the Impeccable repository. Do not count twice in evaluations."
+  },
+  {
+    "name": "thinkui.xyz",
+    "url": "https://thinkui.xyz",
+    "roles": [
+      "ui-ux-designer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "hold",
+    "scope": "web",
+    "licenseHint": "check terms",
+    "guidance": "Evaluate external MCP reference retrieval only after data-flow and permission review."
+  },
+  {
+    "name": "uizze.com",
+    "url": "https://uizze.com",
+    "roles": [
+      "ui-ux-designer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check terms",
+    "guidance": "Use as critique prompts for generic UI. Validate specific findings against user tasks."
+  }
+]

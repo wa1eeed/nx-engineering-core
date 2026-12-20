@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from nx_team import team
 from nx_catalog import CatalogError, resolve, slug, list_of_slugs
 
 CORE = Path(__file__).resolve().parents[1]
@@ -121,6 +122,14 @@ def desired_files(profile: str, selection: dict) -> dict[str, bytes]:
     for source in sorted((CORE/"third_party"/"voltagent").glob("*.md")) + sorted((CORE/"third_party"/"voltagent").glob("*.txt")):
         include(source, ".nx/licenses/voltagent/" + source.name)
     files[".nx/skill-selection.json"]=(json.dumps(selection,indent=2,sort_keys=True)+"\n").encode()
+    files[".nx/team.json"] = (json.dumps(team(selection), indent=2) + "\n").encode()
+    include(CORE/"registry/workflows.json", ".nx/workflows.json")
+    include(CORE/"scripts/docs_check.py", ".nx/docs_check.py")
+    for item in sorted((CORE/"documentation-kit").rglob("*")):
+        if item.is_symlink():
+            raise Conflict("Unexpected documentation symlink")
+        if item.is_file():
+            include(item, ".nx/" + item.relative_to(CORE).as_posix())
     for source in sorted((CORE / "roles").glob("*.md")):
         for prefix in (".nx/roles/", ".agents/agents/", ".claude/agents/"):
             include(source, prefix + source.name)

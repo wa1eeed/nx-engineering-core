@@ -1,0 +1,32 @@
+{
+  "design": {
+    "url": "https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design",
+    "status": "adapted",
+    "repository": "anthropics/skills",
+    "baseline": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+  },
+  "voltagent": {
+    "url": "https://github.com/VoltAgent/awesome-claude-code-subagents/tree/d58092ecba03def44ffe690bd7deeecef6f01a07",
+    "status": "adapted",
+    "repository": "VoltAgent/awesome-claude-code-subagents",
+    "baseline": "d58092ecba03def44ffe690bd7deeecef6f01a07"
+  },
+  "radix": {
+    "url": "https://github.com/radix-ui/primitives",
+    "status": "candidate",
+    "repository": "radix-ui/primitives",
+    "baseline": "72b4895e768dd6d54ba7e737413b0e48baad43a3"
+  },
+  "shadcn": {
+    "url": "https://github.com/shadcn-ui/ui",
+    "status": "candidate",
+    "repository": "shadcn-ui/ui",
+    "baseline": "b37b8de86abf8da35698ac8a0249118959330ed6"
+  },
+  "cmdk": {
+    "url": "https://github.com/dip/cmdk",
+    "status": "candidate",
+    "repository": "dip/cmdk",
+    "baseline": "dd2250ed608443e8f32bafc5fa2d1d07a3746aa3"
+  }
+}

@@ -1,0 +1,10 @@
+const assert = require('node:assert/strict')
+const normalize = require('../design/events.js')
+const r = {id:'1',project:'a',task:'B',expert:'D',at:'2026-01-01T08:00:00Z',summary:'Review',state:'running'}
+assert.equal(normalize([r,r]).length,1)
+assert.equal(normalize([r,{...r,project:'b'}]).length,2)
+assert.throws(()=>normalize([r,{...r,state:'failed'}]))
+assert.throws(()=>normalize([{...r,state:'accepted'}]))
+assert.throws(()=>normalize([{...r,at:'unknown'}]))
+assert.equal(normalize([r,{...r,id:'2',at:'2026-02-01T08:00:00Z'}])[0].id,'2')
+assert.equal(normalize({revision:'a',evidence:'paths-only',controls:[{owner:'x',control:'y',next_action:'review',state:'unknown',paths:[]} ]})[0].state,'unknown')

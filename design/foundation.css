@@ -1,0 +1,23 @@
+/* Opt in at the component boundary. Product overrides belong on that boundary. */
+.nx {
+  --nx-font: Tajawal, system-ui, sans-serif;
+  --nx-ink: #102c35;
+  --nx-muted: #415d68;
+  --nx-surface: #ffffff;
+  --nx-accent: #006558;
+  --nx-error: #9c2d25;
+  --nx-outline: #0964ad;
+  --nx-gap: .75rem;
+  --nx-radius: .75rem;
+  --nx-duration: 160ms;
+  font: 1rem/1.65 var(--nx-font);
+  color: var(--nx-ink);
+  background: var(--nx-surface);
+}
+.nx .panel {border:1px solid var(--nx-muted);border-radius:var(--nx-radius);padding:1rem;margin-block:var(--nx-gap)}
+.nx button,.nx select {font:inherit;color:white;background:var(--nx-accent);border:0;border-radius:var(--nx-radius);padding:.5rem 1rem;min-height:44px;cursor:pointer}
+.nx :focus-visible {outline:3px solid var(--nx-outline);outline-offset:4px}
+.nx [data-state=blocked],.nx [data-state=failed] {color:var(--nx-error)}
+.nx button:disabled {background:var(--nx-muted);cursor:default}
+.nx .panel {transition:border-color var(--nx-duration)}
+@media(prefers-reduced-motion:reduce){.nx{--nx-duration:0ms}}

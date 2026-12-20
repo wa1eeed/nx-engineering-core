@@ -1,5 +1,6 @@
 # NX Engineering Core
 
+[Engineering decisions](docs/PROJECT_RECORD.md) | [English documentation kit](documentation-kit/README.md) | [Documentation lifecycle](standards/documentation.md)
 **Private internal engineering standard for NX Solutions | نكس سوليوشنز.**
 Provider-neutral project knowledge for Claude Code, OpenAI Codex and Meta Muse Code. No external AI API, credentials, deployment service or production access is required to install this starter.
 
@@ -49,7 +50,7 @@ See [daily operations in Arabic](docs/OWNER_GUIDE_AR.md), [pilot plan](docs/IBP_
 python3 -m unittest discover -s tests -v
 ```
 
-Status: starter v0.2.0. Local automated tests cover installer safety and output, not real coding-agent conformance or regulatory certification. Run the compatibility pilot before company-wide adoption.
+Status: v0.3.0 review build. Local automated tests cover installer safety and output, not real coding-agent conformance or regulatory certification. Run the compatibility pilot before company-wide adoption.
 
 NX-authored content is for internal use. Selected modified upstream skill/role guidance includes its original applicable license and provenance; no upstream executable scripts bundled. Do not publish internal material without owner permission.
 
@@ -77,3 +78,22 @@ python3 scripts/nx_sync.py --target /path/to/test-product --revoke-experimental 
 The manifest stores opt-ins across releases. Explicit pruning is required for removing previously managed, unchanged and now ineligible skill text; the entire plan refuses modified or unknown collisions. Scope selection is distribution policy, not a security sandbox. Project profiles and data classifications must be independently verified.
 
 See [the control-plane contract](docs/CONTROL_PLANE.md) for the future NX Admin Hub integration.
+
+## Expert registry and monitoring
+
+Run `python3 scripts/nx_team.py ibp journey` or replace journey with transaction or release. Output is a plan. Each product receives .nx/team.json and .nx/workflows.json. A client must actually invoke and supervise participants. No permission enforcement, dashboard or background model execution is provided here.
+
+Run `python3 scripts/nx_monitor.py` for a read-only public GitHub comparison. The weekly workflow reports results in the Actions summary on Sundays at 07:17 Riyadh after merge and Actions enablement. A repository change is a review signal, not proof that a relevant file changed. Compare the linked diff, check licensing and compatibility, evaluate proposed edits and update the baseline by reviewed PR. Candidate links do not install packages. Never list private sources in this public registry.
+
+To add a role, create roles/<id>.md with matching name, add one registry/experts.json entry including calibration, link registered global skills and resources, then update relevant workflows and run tests. Keep evaluation answers separate from future blind tests. Advisory modes are instructions only.
+Use python3 scripts/nx_team.py ibp mcp to plan an agent integration. See [MCP standard](standards/mcp.md). No client access is activated by this plan.
+
+## Engineering roadmap and assurance
+
+Start with the [decision register](docs/PROJECT_RECORD.md), [continuous engineering design](docs/CONTINUOUS_ENGINEERING.md) and [regulatory readiness procedure](docs/REGULATORY_READINESS.md). These design documents do not enable autonomous execution, appoint a reviewer or authorize releases.
+
+Use `python3 scripts/nx_team.py ibp government-integration` to plan service onboarding and evidence review. This produces a plan only.
+
+See [design intake](docs/DESIGN_INTAKE.md) and run `python3 scripts/nx_design.py office frontend-engineer` to filter candidates offline.
+
+See [pilot instructions](docs/DESIGN_PILOT.md) for the 21-role roster, design routes, offline discovery and [snapshot viewer](design/office.html).

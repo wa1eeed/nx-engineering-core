@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NX | غرفة العمليات</title>
+<link rel="stylesheet" href="foundation.css">
+<style>
+body{margin:0;background:#ecf3f3}main.nx{max-width:1150px;margin:auto;padding:clamp(16px,4vw,48px);background:transparent}
+header{background:#102c35;color:white;padding:24px;border-radius:20px}h1{margin:0}h2{margin-block:24px 6px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:12px}
+.nx .panel{background:white;border:1px solid #cfdfdf;margin:0;overflow-wrap:anywhere}
+.nx summary{cursor:pointer;font-weight:bold}label{display:block;margin:16px 0}input{max-width:100%}
+small{color:var(--nx-muted)}strong{display:block}select{max-width:100%}article{border-inline-start:4px solid var(--nx-accent);padding-inline:14px;margin:12px 0}
+</style>
+<main class="nx">
+<header><b>NX　/　ENGINEERING CORE</b><h1>غرفة العمليات</h1>عرض محلي فقط · لا اتصال مباشر بالوكلاء</header>
+<label>استيراد ملف أحداث أو نتيجة فحص JSON من جهازك <input type="file" id="file" accept=".json"></label>
+<button id="example">عرض المثال التجريبي</button>
+<p id="notice" role="status"></p>
+<select id="project" aria-label="المشروع"></select>
+<h2 id="title">المهام حسب الخبير</h2>
+<p id="counts"></p>
+<section id="cards"></section>
+<h2>سجل الأحداث</h2>
+<div id="history"></div>
+</main>
+<script src="events.js"></script>
+<script>
+const el=id=>document.getElementById(id)
+const labels={running:'كان قيد التنفيذ عند التصدير',blocked:'متوقف',accepted:'مسجل كمقبول',failed:'تعثر',unknown:'غير محسوم',candidate:'يتطلب تحقق'}
+const demo=[
+ {id:'1',task:'G-01',project:'NX Demo',expert:'الربط الحكومي',at:'2026-01-01T08:00:00Z',state:'running',summary:'مراجعة أهلية مقدم الطلب'},
+ {id:'2',task:'G-01',project:'NX Demo',expert:'الربط الحكومي',at:'2026-01-01T08:05:00Z',state:'blocked',summary:'بانتظار إثبات التفويض'},
+ {id:'3',task:'D-02',project:'NX Demo',expert:'جودة التصميم',at:'2026-01-01T08:07:00Z',state:'accepted',summary:'مراجعة التركيز',proof:'Fixture 2',reviewer:'QA'},
+ {id:'4',task:'M-03',project:'NX Demo',expert:'تصميم الحركة',at:'2026-01-01T08:12:00Z',state:'running',summary:'اختبار تقليل الحركة'}]
+function node(parent,type,value){
+ const item=document.createElement(type)
+ item.textContent=value
+ parent.append(item)
+ return item
+}
+let rows=[]
+function render(){
+ const current=rows.filter(r=>!el('project').value||r.project===el('project').value)
+ const tasks=new Map()
+ el('cards').replaceChildren()
+ el('history').replaceChildren()
+ for(const r of current){
+   const key=JSON.stringify([r.project,r.task,r.expert])
+   if(!tasks.has(key)) tasks.set(key,[])
+   tasks.get(key).push(r)
+ }
+ for(const items of tasks.values()){
+   const r=items[0],card=node(el('cards'),'details','')
+   card.className='panel'
+   node(card,'summary',r.expert+' · '+r.task)
+   node(card,'small',r.project)
+   node(card,'strong',labels[r.state]).dataset.state=r.state
+   node(card,'p',r.summary)
+   if(r.proof)node(card,'p',r.proof+' · '+(r.reviewer||''))
+   for(const e of items)node(card,'p',e.at+' · '+e.summary)
+ }
+ for(const r of current)node(el('history'),'article',[r.at,r.project,r.expert,r.task,labels[r.state],r.summary].join(' · '))
+ el('counts').textContent=tasks.size+' مهمة أو فحص · '+current.length+' سجل'
+}
+function display(data,demoMode=false){
+ rows=[]
+ el('project').replaceChildren(new Option('كل المشاريع',''))
+ try{
+  rows=normalize(data)
+  el('notice').textContent=demoMode?'بيانات افتراضية':Array.isArray(data)?'سجل مستورد دون تحقق مستقل من المصدر':'مطابقة أسماء الملفات فقط · '+data.revision
+  for(const p of new Set(rows.map(r=>r.project)))el('project').add(new Option(p,p))
+ }catch{el('notice').textContent='تعذر التحقق من بنية الملف. لم يتم عرضه.'}
+ render()
+}
+el('project').onchange=render
+el('example').onclick=()=>display(demo,true)
+el('file').onchange=async e=>{
+ const f=e.target.files[0]
+ if(!f)return
+ try{display(f.size<=2000000?JSON.parse(await f.text()):null)}catch{display(null)}
+}
+display(demo,true)
+</script></html>

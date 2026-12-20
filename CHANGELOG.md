@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — design records
+- Add six design roles, four routes, scoped CSS, path-only discovery and offline event viewer.
+- Catalog 45 design sources and add offline scope and reviewer filtering.
+- Document continuous engineering, autonomy boundaries, regulatory scoping, assurance evidence and the shared government integration role and workflow. No runtime changes.
+
 ## 0.2.0 — scoped registry and upstream adaptations
 - Versioned JSON registry for Global, Sector, Project and Experimental skills.
 - Profile and project identity resolution; persistent explicit experimental opt-ins, revocation and safe pruning of unchanged managed skill files.
@@ -15,3 +20,7 @@
 - Safe preview-first installation, manifest drift checks, and non-destructive upgrades.
 - Product-specific context prompts, handoff templates and IBP pilot.
 - Local automated tests; native agent interoperability is not yet empirically certified.
+
+## 0.3.0 review build
+Added English documentation templates, a documentation role, a change-impact helper and synthetic API examples.
+Fifteen role guides, linked resources, five workflow plans, calibration examples, upstream monitoring and IBP renewal routing tests. Native provider performance remains unmeasured.

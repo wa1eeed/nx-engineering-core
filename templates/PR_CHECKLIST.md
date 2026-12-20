@@ -6,3 +6,4 @@
 - [ ] Docs and handoff updated
 - [ ] Independent review requested for critical changes
 - [ ] No production deployment without distinct authorization
+- [ ] Documentation engineer reviewed changed behavior, contracts, examples and release notes, or recorded why no update applies.
