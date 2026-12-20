@@ -219,3 +219,7 @@ Owner emphasis: the three repos must actually be applied, not only referenced. I
 ## D60 — 2026-12-20
 
 Owner additions: apply design/monitoring also to مكتبة الوسائط / media-office profile, and redesign overview cards «آخر العملاء المحتملين» and «آخر الصفحات». Added overview cards in Admin Hub composition with AffectUI tool-call rows: latest leads derived only from journal service requests (honest empty state + next action, no invented leads), latest pages from linked projects/repos with task counts, and a media-office card covering the registered media-office profile (media + internal-operations) with journal tasks or honest empty state and linking next action. Monitoring/AffectUI patterns cover media-office like every project.
+
+## D61 — 2026-12-20
+
+Owner: design is great but colors must follow NX identity. NX brand tokens from Admin Hub are now dominant across office/monitoring/media/overview cards: navy #0B2545/#0E2B50, blues #144272/#205295/#2C74B3, canvas #F4F6FA, line #E6EAF0, Tajawal; room accents muted subordinate blues; status colors retained only for state meaning.

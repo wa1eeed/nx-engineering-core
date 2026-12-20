@@ -404,3 +404,16 @@ input[type=date],input[type=datetime-local]{font-variant-numeric:tabular-nums}
 .nx-card .card-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--nx-line);padding-bottom:.7rem;margin-bottom:.8rem}
 .nx-card h3{margin:0}
 .empty-state{display:flex;flex-direction:column;gap:.5rem;align-items:flex-start;color:var(--nx-ink-2)}
+
+/* NX brand palette dominant (D61): Admin Hub navy/blues/canvas/line, muted room accents */
+:root{--nx-navy:#0B2545;--nx-navy-2:#0E2B50;--nx-brand:#144272;--nx-brand-2:#205295;--nx-hi:#2C74B3;--nx-canvas:#F4F6FA;--nx-line:#E6EAF0}
+body{background:var(--nx-canvas)}
+.office-room{background:linear-gradient(135deg,#FFFFFF,#F4F6FA)!important;border-top:4px solid var(--nx-brand-2)!important}
+.office-room:nth-child(2){border-top-color:#5B7FA6!important}.office-room:nth-child(3){border-top-color:#7A9BB8!important}.office-room:nth-child(4){border-top-color:#9DB4CC!important}
+.whiteboard-card{background:#fff;border-color:var(--nx-line);border-top-color:var(--nx-hi)}
+.whiteboard-card.running{border-top-color:var(--nx-brand)}.whiteboard-card.done{border-top-color:var(--nx-navy)}
+.needs-you{background:#EEF3F9;border-color:#B9CBDE}.needs-you button{border-color:var(--nx-hi);color:var(--nx-brand)}
+.toolcall-dot{background:var(--nx-hi);box-shadow:0 0 0 4px rgba(44,116,179,.15)}
+.thinking-pill{color:var(--nx-brand-2)}.thinking-pill i{background:var(--nx-hi)}
+.office-seat.working{box-shadow:0 0 0 2px rgba(44,116,179,.35),0 8px 18px rgba(11,37,69,.12)}
+.floor-live-strip{background:#EEF3F9;border-bottom-color:var(--nx-line)}
