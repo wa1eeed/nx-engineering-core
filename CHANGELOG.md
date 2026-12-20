@@ -82,3 +82,6 @@ Fifteen role guides, linked resources, five workflow plans, calibration examples
 
 ### Bold redesign all pages (2026-12-20, D63)
 - Creative NX visual system across all nine console pages from AffectUI, Claude-Office and agents-office patterns (license rules respected), NX identity dominant, reduced-motion support.
+
+### Visual audit root fixes (2026-12-20, D75)
+- Extract vendored AffectUI component CSS into served stylesheet (CSP blocked injected styles: giant EmptyState icon, blank avatars); NumberTicker western digits; ticker/header/search/target fixes all pages.
