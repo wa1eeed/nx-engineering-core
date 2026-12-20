@@ -102,11 +102,43 @@ export default function Page(){
  {[2,4,5].includes(tab)&&<select value={filter} onChange={e=>F(e.target.value)} aria-label="تصفية"><option value="">الكل</option>{(tab===4?['Ready','Partial','Planned']:tab===2?['active','open','review','blocked','done']:['skills','sources','flows']).map(v=><option key={v} value={v}>{states[v]||({active:'غير المنجزة',skills:'المهارات',sources:'المصادر',flows:'مسارات العمل'} as any)[v]}</option>)}</select>}</div>
  {tab===1&&(()=>{const pipes=[...new Set(current.filter((r:any)=>r.pipeline).map((r:any)=>r.pipeline))];return pipes.length?<section aria-label="خطوط عمل الخبراء"><h3>خطوط العمل الجارية</h3>{pipes.map((pid:any)=>{const steps=current.filter((r:any)=>r.pipeline===pid).sort((a:any,b:any)=>a.stage-b.stage);return <div className="pipeline" key={pid}><b>{steps[0].title}</b><small>{steps[0].project} · {steps[0].flow}</small><div className="stages">{steps.map((s:any)=><button key={s.task} className={'stage '+s.state} onClick={()=>M({r:s})}><i/>{role(s.expert)}<small>{states[s.state]}</small></button>)}</div></div>})}</section>:null})()}
  {tab===1&&<section aria-label="أحدث أحداث المكتب"><h3>أحدث الأحداث{stale?' — قد تكون قديمة':''}</h3><div role="log" aria-live="polite">{rows.slice(0,8).map(r=><div className="log" key={r.task+r.seq}><b>{r.title} · {states[r.state]}</b><small>{role(r.expert)} · {r.project} · {new Date(r.stamp).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh'})}</small></div>)}{!rows.length&&<p>لا أحداث مسجلة بعد.</p>}</div></section>}
+{tab===3&&<div className="stats">
+<button>الخبراء<strong>{roles.length}</strong></button>
+<button>يعملون الآن<strong>{perf.filter((x:any)=>x.presence==='working').length}</strong></button>
+<button>مهام منجزة<strong>{perf.reduce((a:any,x:any)=>a+x.done,0)}</strong></button>
+<button>أحداث مسجلة<strong>{perf.reduce((a:any,x:any)=>a+x.events,0)}</strong></button></div>}
 {(tab===1||tab===3)&&<><p>الحالة والأداء من سجل الخادم فقط؛ الحركة تعكس أحداثا مسجلة لا محاكاة. اضغط أي خبير لسجل أدائه الكامل والتحكم بمهامه.</p><div className="grid">{roles.map((e,i)=>{const assigned=list.filter(t=>t.expert===e.id&&t.state!=='done');const pf=perfOf(e.id);const pres=pf?.presence||'idle';return match(e.title+names[i])&&<button className={(tab===1?'desk ':'profile ')+pres} key={e.id} onClick={()=>person(i)} aria-label={`${names[i]} — ${presence[pres]}`}>{tab===1?<><div className="bubble">{pf?.current||(assigned.length?states[assigned[0].state]+' · '+assigned[0].title:'متاح لمهمة جديدة')}</div><Desk i={i} active={pres==='working'}/><span className={'presence '+pres}><i/>{presence[pres]}{pf?' · آخر نشاط '+ago(pf.last_activity):''}</span></>:<><em>NX / {String(i+1).padStart(2,'0')}</em><span className={'presence '+pres}><i/>{presence[pres]}</span></>}<b>{names[i]}</b><small>{e.title}</small>{pf&&<span className="perfbar" role="img" aria-label={`أنجز ${pf.done} من ${pf.tasks_total}`}><i style={{width:(pf.tasks_total?Math.round(100*pf.done/pf.tasks_total):0)+'%'}}/></span>}{pf&&<small>{pf.done} منجزة · {pf.open} مفتوحة · {pf.events} حدث{pf.overdue?` · ${pf.overdue} متأخرة`:''}</small>}{assigned.length>0&&<span className="open">{assigned.length} مسندة</span>}{assigned.some(staleTask)&&<span className="blocked">متأخرة أكثر من يوم</span>}</button>})}</div></>}
- {tab===2&&<section>{visible.map(task)}{!visible.length&&<p>لا توجد مهام مطابقة.</p>}</section>}
- {tab===4&&<section><p>خطة المركز المشتركة · تفاصيل وآلية قبول لكل بند</p>{roadmap()}</section>}
- {tab===5&&<section>{[...skills.map(x=>({kind:'skills',name:x.id,info:x})),...sources.map(x=>({kind:'sources',name:x.name,info:x})),...Object.entries(flows).map(([name,info])=>({kind:'flows',name,info}))].filter(x=>(!filter||x.kind===filter)&&match(x.name)).map(x=><button className="line" key={x.kind+x.name} onClick={()=>M({item:x})}><b dir="ltr">{x.name}</b><small>{x.kind}</small><ChevronLeft size={16}/></button>)}</section>}
- {tab===7&&<><p>كل مشاريع NX في مكان واحد: اربط كل مشروع بريبوه وملفه، واطلب خدمة من فريق الخبراء لأي مشروع، وتابع مهامه وخطوط عمله من بطاقته.</p>
+ {tab===2&&<><div className="stats">
+<button>كل المهام<strong>{current.length}</strong></button>
+<button>جارية<strong>{current.filter(r=>r.state!=='done').length}</strong></button>
+<button>منجزة<strong>{current.filter(r=>r.state==='done').length}</strong></button>
+<button>محظورة<strong>{current.filter(r=>r.state==='blocked').length}</strong></button></div>
+<section><h3>المهام</h3><div className="tablewrap"><table className="table"><thead><tr><th>المهمة</th><th>المشروع</th><th>الخبير</th><th>الحالة</th><th>آخر تحديث</th></tr></thead><tbody>
+{visible.map(r=><tr key={r.task} onClick={()=>M({r})} className="clickable"><td><b>{r.title}</b></td><td>{r.project}</td><td>{role(r.expert)}</td><td><span className={r.state}>{states[r.state]}</span></td><td>{ago(r.stamp)}</td></tr>)}
+{!visible.length&&<tr><td colSpan={5}>لا توجد مهام مطابقة. اطلب خدمة من فريق الخبراء لبدء أول مهمة.</td></tr>}
+</tbody></table></div></section></>}
+ {tab===4&&<><div className="stats">
+<button>بنود الخطة<strong>{plan.length}</strong></button>
+<button>متحقق<strong>{plan.filter(x=>x[2]==='Ready').length}</strong></button>
+<button>جزئي<strong>{plan.filter(x=>x[2]==='Partial').length}</strong></button>
+<button>مخطط<strong>{plan.filter(x=>x[2]==='Planned').length}</strong></button></div>
+<section><h3>خطة الإطلاق</h3><div className="tablewrap"><table className="table"><thead><tr><th>البند</th><th>العنوان</th><th>الخبير المسؤول</th><th>الحالة</th></tr></thead><tbody>
+{plan.map(([id,name,status,owner,test],i)=>((filter&&filter!==status)||!match(titles[i]+name+id+owner))?null:<tr key={id} className="clickable" onClick={()=>M({test,title:titles[i],id,owner,status})}><td><em>{id}</em></td><td><b>{titles[i]}</b></td><td>{role(owner)}</td><td>{badge(status)}</td></tr>)}
+</tbody></table></div></section></>}
+ {tab===5&&<><div className="stats">
+<button>المهارات<strong>{skills.length}</strong></button>
+<button>مصادر التصميم<strong>{sources.length}</strong></button>
+<button>مسارات العمل<strong>{Object.keys(flows).length}</strong></button>
+<button>الخبراء<strong>{roles.length}</strong></button></div>
+<section><h3>مكتبة المعرفة</h3><div className="tablewrap"><table className="table"><thead><tr><th>العنصر</th><th>النوع</th></tr></thead><tbody>
+{[...skills.map(x=>({kind:'مهارة',name:x.id,info:x})),...sources.map(x=>({kind:'مصدر تصميم',name:x.name,info:x})),...Object.entries(flows).map(([name,info])=>({kind:'مسار عمل',name,info}))].filter(x=>(!filter||({skills:'مهارة',sources:'مصدر تصميم',flows:'مسار عمل'} as any)[filter]===x.kind)&&match(x.name)).map(x=><tr key={x.kind+x.name} onClick={()=>M({item:x})} className="clickable"><td><b dir="ltr">{x.name}</b></td><td>{x.kind}</td></tr>)}
+</tbody></table></div></section></>}
+ {tab===7&&<><div className="stats">
+<button>مشاريع مربوطة<strong>{Object.keys(cfg.projects).length}</strong></button>
+<button>مهام جارية<strong>{current.filter(r=>r.state!=='done').length}</strong></button>
+<button>مراحل خطوط عمل<strong>{current.filter(r=>r.pipeline).length}</strong></button>
+<button>منجزة<strong>{current.filter(r=>r.state==='done').length}</strong></button></div>
+<p>كل مشاريع NX في مكان واحد: اربط كل مشروع بريبوه وملفه، واطلب خدمة من فريق الخبراء لأي مشروع، وتابع مهامه وخطوط عمله من بطاقته.</p>
 <div className="grid">{Object.entries(cfg.projects).map(([k,v]:any)=>{const mine=current.filter((r:any)=>r.project===k);const open=mine.filter((r:any)=>r.state!=='done');return <article className="profile projectcard" key={k}>
 <em>{v.profile}</em><b>{k}</b>
 {v.repo_url?<a href={v.repo_url} target="_blank" rel="noreferrer">{v.repo} ↗</a>:<small>لا ريبو مربوط</small>}
@@ -129,7 +161,10 @@ export default function Page(){
 <label><input type="checkbox" name="auto" value="yes"/> فحص محلي تلقائي كل 24 ساعة (يتطلب نسخة Git على الخادم)</label>
 <button className="primary" disabled={busy}>ربط المشروع</button></form>
 <p>الربط هوية وتنقل وتهيئة للفحص والتطوير عبر المنظومة. تطوير المشروع بفرع وPR مراجع، لا كتابة مباشرة.</p></section></>}
- {tab===6&&<section>{history(rows.filter(t=>(!project||t.project===project)&&match(t.note+t.title)))}{!rows.length&&<p>سيظهر هنا كل تغيير تحفظه.</p>}</section>}
+ {tab===6&&<section><h3>سجل الأحداث</h3><div className="tablewrap"><table className="table"><thead><tr><th>الحدث</th><th>الخبير</th><th>المشروع</th><th>الحالة</th><th>الوقت</th></tr></thead><tbody>
+{rows.filter(t=>(!project||t.project===project)&&match(t.note+t.title)).map(r=><tr key={r.task+r.seq}><td><b>{r.title}</b>{r.note&&<small>{r.note}</small>}</td><td>{role(r.expert)}</td><td>{r.project}</td><td><span className={r.state}>{states[r.state]}</span></td><td>{new Date(r.stamp).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh'})}</td></tr>)}
+{!rows.length&&<tr><td colSpan={5}>سيظهر هنا كل تغيير تحفظه المنظومة.</td></tr>}
+</tbody></table></div></section>}
  </>}
  {palette&&<div className="shade top" onClick={()=>PA(false)}><article role="dialog" aria-modal="true" aria-label="بحث سريع" className="palette" onClick={e=>e.stopPropagation()}>
 <input autoFocus placeholder="ابحث عن خبير أو مهمة أو مشروع أو قسم…" value={pq} onChange={e=>PQ(e.target.value)} onKeyDown={e=>{if(e.key==='Escape')PA(false)}}/>

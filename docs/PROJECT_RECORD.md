@@ -175,3 +175,7 @@ MCP nx_project_link tool: write-scoped providers link project repos to the syste
 ## D49 — 2026-12-20
 
 Owner: settings must be a full page, not a popup; all pages to best standards using NX Admin Hub tables/counters/elements, developed by the platform experts per project instructions. Settings is now page #/settings in the النظام nav group: connected-connectors table (name, scope, created, last used, live status, revoke), add-connector form for new providers, token shown once with ready client config, budgets, AI review providers, and step-by-step linking instructions (endpoint, bearer header, POST/GET transports, tool list, verification, revocation). Admin Hub table system applied (header row, hover, status pills, tabular numerals for counters/tables).
+
+## D50 — 2026-12-20
+
+All pages rebuilt to NX Admin Hub composition by expert role (UI/UX: page structure and intros; Enterprise UX: settings/connectors and instructions; Design System: tables, counters, status pills, tabular numerals; Frontend: hash routing, scroll restore, build/CI verification): overview KPI + actions + office pulse; projects KPI + cards + linking; office pipelines + presence; tasks KPI + table; experts KPI + performance cards; roadmap KPI + table; knowledge KPI + table; events table; settings connectors table + add provider + instructions. One owner deploy after this batch; no intermediate deploys.

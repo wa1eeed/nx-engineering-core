@@ -167,3 +167,7 @@ section>*:last-child{margin-bottom:1.1rem}
 .steps{margin:0 1.2rem 1.2rem;padding-inline-start:1.4rem;color:var(--nx-ink-2);line-height:1.9}
 .steps code{background:#E8EEF6;border-radius:6px;padding:1px 7px;font-size:.85em}
 .stats strong,.perfgrid strong,.table td{font-variant-numeric:tabular-nums}
+.table tr.clickable{cursor:pointer}
+.table td .open,.table td .queued{background:#E8EEF6;color:var(--nx-brand)}
+.table td .running{background:#E6F4EC;color:var(--nx-ok)}
+.table td .waiting{background:#EEF1F5;color:var(--nx-muted)}
