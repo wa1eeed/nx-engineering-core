@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Add documentation continuity validation (D34) to CI: links, decisions, release queue, entry points.
 - Add journal backup/restore rehearsal (D33) with integrity checks and overwrite refusal.
 - Add compliance expiry reminders (D32) with private obligations and idempotent journal tasks.
 - Add design-system verification tests (D31): RTL shells, contrast, focus, reduced motion, accessible live regions.

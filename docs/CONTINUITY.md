@@ -91,3 +91,8 @@ Follow [Coolify](COOLIFY.md). The root Dockerfile uses console/app/page.tsx and 
 
 - Implemented on branch `feat/nx21-operations-rehearsal` (stacked on `feat/nx18-compliance-reminders`): online backup, integrity check, isolated restore, overwrite refusal, measured rehearsal.
 - Remaining NX21: scheduled backups/retention, staging separation, write-freeze/rollback rehearsals. Next: NX24 documentation validation, NX23 improvement cycle, NX25 release readiness.
+
+## 2026-12-20 — D34: documentation validation (NX24)
+
+- Implemented on branch `feat/nx24-documentation-validation` (stacked on `feat/nx21-operations-rehearsal`): nx_docs checker + test + CI step; repository passes with 33 decisions and 25 queue items.
+- Owner shared the original ChatGPT build conversation for reconciliation; findings will be recorded here and in the decision register when read. Next: NX23 improvement cycle, NX25 release readiness.

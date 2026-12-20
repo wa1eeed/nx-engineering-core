@@ -111,3 +111,7 @@ Compliance expiry reminders (NX18): obligations live in a private JSON file outs
 ## D33 — 2026-12-20
 
 Operations rehearsal (NX21): `scripts/nx_backup.py` performs online SQLite backup of the office journal with integrity checks and 0600 permissions, restores only to isolated paths (never overwriting a live journal or existing backup), and rehearses backup→restore with journal row/hash equality and measured duration. Production cutover, staging/production separation and rollback of deployed images remain owner operations on Coolify. Remaining NX21: scheduled backups with retention, write-freeze and callback-replay rehearsals, measured recovery objectives.
+
+## D34 — 2026-12-20
+
+Documentation validation (NX24): `scripts/nx_docs.py` guards the handoff contract in CI — entry points exist and cross-reference START_HERE, every internal Markdown link resolves, the decision register is contiguous, and the release queue covers NX01–NX25 with owners and acceptance tests. Remaining NX24: API contract/Postman validation for product kits and fresh-session handoff exercises per provider (with NX09).

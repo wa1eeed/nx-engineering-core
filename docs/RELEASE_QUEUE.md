@@ -27,5 +27,5 @@ Each row is an independently verifiable handoff. Status reflects evidence on 202
 | NX21 | Operations | Partial | devops-engineer | Backup/restore rehearsal implemented (D33): online backup, integrity, isolated restore, measured. Remaining: staging/production separation, scheduled backups/retention, write-freeze and rollback rehearsals |
 | NX22 | IBP pilot | Partial | qa-engineer | Complete one authorized private renewal task through staging, evidence and independent acceptance |
 | NX23 | Improvement cycle | Partial | technical-lead | Verify alerts, recurring reviews, sanitized cross-project learning and stale source handling |
-| NX24 | Documentation | Partial | documentation-engineer | Validate API contract, Postman examples, ADRs, support runbook and fresh-session handoff |
+| NX24 | Documentation | Partial | documentation-engineer | Handoff-contract validation in CI (D34): links, decision contiguity, queue completeness. Remaining: API/Postman validation, fresh-session exercises per provider |
 | NX25 | Release | Planned | technical-lead | Pin reviewed version, verify install, rollback, budget, operational ownership and explicit release decision |
