@@ -6,8 +6,9 @@ cp -R fonts public/
 cp ../app/page.tsx ../app/globals.css ../app/LiveOffice.tsx ../app/live-office.css .
 mkdir -p vendor
 cp -R ../app/vendor/affectui vendor/
+cp -R ../app/vendor/shadcn vendor/
 cp ../app/vendor/affectui/LICENSE public/affectui-LICENSE.txt
-trap 'rm -f page.tsx globals.css LiveOffice.tsx live-office.css catalog.json main.tsx; rm -rf vendor/affectui; rmdir vendor 2>/dev/null || true' EXIT
+trap 'rm -f page.tsx globals.css LiveOffice.tsx live-office.css catalog.json main.tsx; rm -rf vendor/affectui vendor/shadcn; rmdir vendor 2>/dev/null || true' EXIT
 python3 ../../scripts/nx_console.py > catalog.json
 cat > main.tsx <<'JS'
 import {createRoot} from 'react-dom/client'

@@ -13,6 +13,7 @@ import {ProgressTracker} from './vendor/affectui/progress-tracker-clean'
 import {SegmentedControl} from './vendor/affectui/segmented-control-clean'
 import {NumberTicker} from './vendor/affectui/number-ticker'
 import {Separator} from './vendor/affectui/separator-clean'
+import {Button as UiButton,Badge as UiBadge,Separator as UiSeparator,Alert as UiAlert} from './vendor/shadcn/ui'
 import {useState,useEffect} from 'react'
 import {LayoutDashboard,Users,ClipboardCheck,BookOpen,Flag,History,Plus,ArrowUpLeft,X,Search,RefreshCw,ChevronLeft,Building2,CheckCircle2,GitBranch,Download,Settings} from 'lucide-react'
 import {roles,skills,sources,plan,flows} from './catalog.json'
@@ -191,7 +192,7 @@ export default function Page(){
  <nav>{[[[0,7],'المنظومة'],[[1,2,3],'العمليات'],[[4,5,6],'المعرفة والإطلاق'],[[8],'النظام']].map(([idx,g]:any)=><div key={g} className="navgroup"><span>{g}</span>{idx.map((i:number)=>{const Icon=icons[i];return <button key={tabs[i]} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{tabs[i]}</button>})}</div>)}</nav>
  {(()=>{const work=current.filter(r=>isWorking(r,now));return <button className={'live-ticker '+(work.length&&!stale?'on':'')} onClick={()=>go(1)} aria-label="النشاط الحي"><i/>{work.length&&!stale?`يعمل الآن: ${work.map(r=>role(r.expert)).join('، ')}`:'لا تنفيذ مستلم الآن'}<small>{work.length&&!stale?work.map(r=>role(r.expert)+': '+r.note+' ('+ago(r.stamp)+')').join(' | '):'يظهر النشاط فور استلام مهمة حتى الدمج، خطوة بخطوة'}</small></button>})()}
  <Separator/><form method="post" action="/logout"><button>تسجيل الخروج</button></form><a className="source" href={cfg.core_url||repo} target="_blank" rel="noreferrer"><GitBranch size={18}/>المستودع المركزي<ArrowUpLeft size={17}/></a></aside>
- <main className={`page page-${routes[tab]} ${live&&!stale?'is-live':'is-stale'}`}><header><div><small>NX SOLUTIONS　 /　 {live?(stale?"● البث متصل لكنه صامت منذ فترة — البيانات قد تكون قديمة":"● بث الأحداث متصل"):"○ البث غير متصل — البيانات قد تكون قديمة"}</small><span className="pretitle">NX Engineering Core · {tab===8?'النظام':tab===7||tab===0?'المنظومة':tab<4?'العمليات':'المعرفة والإطلاق'}</span><h1>{tab===1?'مركز العمليات الهندسية':tabs[tab]}</h1><p className="pageintro">{intros[tab]}</p></div><div className="tools"><button className="cmdk" onClick={()=>PA(true)} aria-label="بحث سريع">بحث سريع <kbd>Ctrl K</kbd></button><Button variant="secondary" aria-label="تحديث المهام" onClick={refresh} icon={<RefreshCw size={15}/>}>تحديث</Button><button aria-pressed={sound} onClick={()=>{const v=!sound;Sound(v);try{localStorage.setItem('nx-sound',v?'1':'0')}catch{};notify(v?'الأصوات التفاعلية مفعلة':'الأصوات التفاعلية متوقفة')}}>{sound?'الصوت: يعمل':'الصوت: متوقف'}</button>
+ <main data-applied-source="shadcn-ui/ui" className={`page page-${routes[tab]} ${live&&!stale?'is-live':'is-stale'}`}><header><div><small>NX SOLUTIONS　 /　 {live?(stale?"● البث متصل لكنه صامت منذ فترة — البيانات قد تكون قديمة":"● بث الأحداث متصل"):"○ البث غير متصل — البيانات قد تكون قديمة"}</small><span className="pretitle">NX Engineering Core · {tab===8?'النظام':tab===7||tab===0?'المنظومة':tab<4?'العمليات':'المعرفة والإطلاق'}</span><h1>{tab===1?'مركز العمليات الهندسية':tabs[tab]}</h1><p className="pageintro">{intros[tab]}</p><UiBadge variant={live&&!stale?"default":"secondary"}>{live&&!stale?"متصل":"غير مؤكد"}</UiBadge></div><div className="tools"><button className="cmdk" onClick={()=>PA(true)} aria-label="بحث سريع">بحث سريع <kbd>Ctrl K</kbd></button><UiButton variant="outline" aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={15}/>تحديث</UiButton><button aria-pressed={sound} onClick={()=>{const v=!sound;Sound(v);try{localStorage.setItem('nx-sound',v?'1':'0')}catch{};notify(v?'الأصوات التفاعلية مفعلة':'الأصوات التفاعلية متوقفة')}}>{sound?'الصوت: يعمل':'الصوت: متوقف'}</button>
  <select aria-label="المشروع" value={project} onChange={e=>P(e.target.value)}><option value="">كل المشاريع</option>{[...new Set([...Object.keys(cfg.projects),...current.map(r=>r.project)])].map(v=><option key={v}>{v}</option>)}</select>
  <Button variant="primary" onClick={()=>add()} icon={<Plus size={16}/>}>إنشاء طلب</Button></div></header>
  {error&&<p role="alert">{error}</p>}
@@ -225,7 +226,7 @@ export default function Page(){
 <button>جارية<strong>{current.filter(r=>r.state!=='done').length}</strong></button>
 <button>منجزة<strong>{current.filter(r=>r.state==='done').length}</strong></button>
 <button>محظورة<strong>{current.filter(r=>r.state==='blocked').length}</strong></button></div>
-<section><h3>المهام</h3><div className="tablewrap"><table className="table"><thead><tr><th>المهمة</th><th>المشروع</th><th>الخبير</th><th>الحالة</th><th>آخر تحديث</th></tr></thead><tbody>
+<section><h3>المهام</h3><div className="tablewrap ui-table-container"><table className="table ui-table"><thead><tr><th>المهمة</th><th>المشروع</th><th>الخبير</th><th>الحالة</th><th>آخر تحديث</th></tr></thead><tbody>
 {visible.map(r=><tr key={r.task} onClick={()=>M({r})} className="clickable"><td><b>{r.title}</b></td><td>{r.project}</td><td>{role(r.expert)}</td><td><span className={r.state}>{states[r.state]}</span></td><td>{ago(r.stamp)}</td></tr>)}
 {!visible.length&&<tr><td colSpan={5}>لا توجد مهام مطابقة. اطلب خدمة من فريق الخبراء لبدء أول مهمة.</td></tr>}
 </tbody></table></div></section></>}
@@ -234,7 +235,7 @@ export default function Page(){
 <button>متحقق<strong>{plan.filter(x=>x[2]==='Ready').length}</strong></button>
 <button>جزئي<strong>{plan.filter(x=>x[2]==='Partial').length}</strong></button>
 <button>مخطط<strong>{plan.filter(x=>x[2]==='Planned').length}</strong></button></div>
-<section><h3>خطة الإطلاق</h3><div className="tablewrap"><table className="table"><thead><tr><th>البند</th><th>العنوان</th><th>الخبير المسؤول</th><th>الحالة</th></tr></thead><tbody>
+<section><h3>خطة الإطلاق</h3><div className="tablewrap ui-table-container"><table className="table ui-table"><thead><tr><th>البند</th><th>العنوان</th><th>الخبير المسؤول</th><th>الحالة</th></tr></thead><tbody>
 {plan.map(([id,name,status,owner,test],i)=>((filter&&filter!==status)||!match(titles[i]+name+id+owner))?null:<tr key={id} className="clickable" onClick={()=>M({test,title:titles[i],id,owner,status})}><td><em>{id}</em></td><td><b>{titles[i]}</b></td><td>{role(owner)}</td><td>{badge(status)}</td></tr>)}
 </tbody></table></div></section></>}
  {tab===5&&<><section className="decision-inbox"><div className="inbox-head"><div><h3>قرارات بانتظارك</h3><p>كل مقترح بشرح واضح وزرا قرار مباشران. الاعتماد يسمح بإعداد PR للمراجعة فقط، ولا يطبق تلقائياً. بعد القرار يختفي الكرت من هنا وينتقل للسجل أسفل.</p></div>{learning.some(x=>x.status==='proposed')&&<Button variant="primary" disabled={busy} loading={busy} onClick={reviewAllLearning}>اعتماد الكل ({learning.filter(x=>x.status==='proposed').length})</Button>}</div>{learning.filter(x=>x.status==='proposed').length?<><DecisionInbox decisions={learning.filter(x=>x.status==='proposed').map(item=>({id:item.id,title:item.title,detail:(item.owner_summary||item.summary)+' — '+(item.why||'')+' '+(item.acceptance_effect||''),primary:'اعتماد لإعداد PR',secondary:'استبعاد'}))} onDecide={(d,a)=>reviewLearning(d.id,a==='primary'?'accepted-for-pr':'dismissed')}/>{learning.filter(x=>x.status==='proposed').map((item,i)=><details className="decision-card" key={item.id}><summary>{item.title} · الشرح الكامل والدليل</summary><small>{item.project} · {item.kind} · {item.scope} · {role(item.expert)}</small><div className="learning-brief">{learningFields.map(([key,label])=><div key={key}><b>{label}</b><p>{item[key]||item.summary}</p></div>)}<div><b>المصدر</b><p>{item.source||'غير موثق'}</p></div></div></details>)}</>:<EmptyState title="لا قرارات معلقة" text="كل المقترحات محسومة في السجل أسفل."/>}{learning.some(x=>x.status!=='proposed')&&<details className="learning-history"><summary>سجل القرارات المحسومة ({learning.filter(x=>x.status!=='proposed').length})</summary>{learning.filter(x=>x.status!=='proposed').map(item=><div className="learning-entry decided" key={item.id}><div><b>{item.title}</b><small>{item.project} · {item.kind} · {item.scope}</small><p>{item.owner_summary||item.summary}</p></div><span className="badge">{item.status==='accepted-for-pr'?'معتمد لإعداد PR':'مستبعد'}</span></div>)}</details>}</section><div className="stats">
@@ -242,7 +243,7 @@ export default function Page(){
 <button>مصادر التصميم<strong>{sources.length}</strong></button>
 <button>مسارات العمل<strong>{Object.keys(flows).length}</strong></button>
 <button>الخبراء<strong>{roles.length}</strong></button></div>
-<section><h3>مكتبة المعرفة</h3><div className="tablewrap"><table className="table"><thead><tr><th>العنصر</th><th>النوع</th></tr></thead><tbody>
+<section><h3>مكتبة المعرفة</h3><div className="tablewrap ui-table-container"><table className="table ui-table"><thead><tr><th>العنصر</th><th>النوع</th></tr></thead><tbody>
 {[...skills.map(x=>({kind:'مهارة',name:x.id,info:x})),...sources.map(x=>({kind:'مصدر تصميم',name:x.name,info:x})),...Object.entries(flows).map(([name,info])=>({kind:'مسار عمل',name,info}))].filter(x=>(!filter||({skills:'مهارة',sources:'مصدر تصميم',flows:'مسار عمل'} as any)[filter]===x.kind)&&match(x.name)).map(x=><tr key={x.kind+x.name} onClick={()=>M({item:x})} className="clickable"><td><b dir="ltr">{x.name}</b></td><td>{x.kind}</td></tr>)}
 </tbody></table></div></section></>}
  {tab===7&&<><div className="stats">
@@ -273,7 +274,7 @@ export default function Page(){
 <label><input type="checkbox" name="auto" value="yes"/> فحص محلي تلقائي كل 24 ساعة (يتطلب نسخة Git على الخادم)</label>
 <button className="primary" disabled={busy}>ربط المشروع</button></form>
 <p>الربط هوية وتنقل وتهيئة للفحص والتطوير عبر المنظومة. تطوير المشروع بفرع وPR مراجع، لا كتابة مباشرة.</p></section></>}
- {tab===6&&<section><h3>سجل الأحداث</h3><div className="tablewrap"><table className="table"><thead><tr><th>الحدث</th><th>الخبير</th><th>المشروع</th><th>الحالة</th><th>الوقت</th></tr></thead><tbody>
+ {tab===6&&<section><h3>سجل الأحداث</h3><div className="tablewrap ui-table-container"><table className="table ui-table"><thead><tr><th>الحدث</th><th>الخبير</th><th>المشروع</th><th>الحالة</th><th>الوقت</th></tr></thead><tbody>
 {rows.filter(t=>(!project||t.project===project)&&match(t.note+t.title)).map(r=><tr key={r.task+r.seq}><td><b>{r.title}</b>{r.note&&<small>{r.note}</small>}</td><td>{role(r.expert)}</td><td>{r.project}</td><td><span className={r.state}>{states[r.state]}</span></td><td>{new Date(r.stamp).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh'})}</td></tr>)}
 {!rows.length&&<tr><td colSpan={5}>سيظهر هنا كل تغيير تحفظه المنظومة.</td></tr>}
 </tbody></table></div></section>}
@@ -291,7 +292,7 @@ export default function Page(){
 {tab===8&&<><section><h3>الموصلات المربوطة</h3><p>المشاريع وربط الريبو في صفحة «مشاريعنا» بالقائمة الرئيسية. هنا إعدادات المنظومة وربط مزودي MCP فقط.</p>
 <h3>مزودو MCP — ربط الوكلاء بالمنظومة</h3>
 <p>ولّد توكن باسم كل مزود أو منفذ ‏(Muse، Codex، Claude…) واربطه مباشرة بنقطة MCP. التوكن يظهر مرة واحدة ويحفظ في الخادم مشفرا بالهاش فقط. صلاحية القراءة للمراقبة، والكتابة لإطلاق خطوط عمل الخبراء والتحكم بالمهام.</p>
-<div className="tablewrap"><table className="table"><thead><tr><th>الموصل</th><th>الصلاحية</th><th>أُنشئ</th><th>آخر استخدام</th><th>الحالة</th><th></th></tr></thead><tbody>
+<div className="tablewrap ui-table-container"><table className="table ui-table"><thead><tr><th>الموصل</th><th>الصلاحية</th><th>أُنشئ</th><th>آخر استخدام</th><th>الحالة</th><th></th></tr></thead><tbody>
 {(cfg.mcp?.providers||[]).map((v:any)=><tr key={v.id}><td><b>{v.name}</b></td><td>{v.scopes.includes('write')?'قراءة وكتابة':'قراءة فقط'}</td><td>{new Date(v.stamp).toLocaleDateString('ar-SA-u-ca-gregory')}</td><td>{v.last_used?ago(v.last_used):'لم يستخدم بعد'}</td><td><span className={v.last_used?'done':'review'}>{v.last_used?'سبق الاتصال':'بانتظار أول اتصال'}</span></td><td><button onClick={()=>saveMcp({action:'remove',id:v.id})}>إلغاء الربط</button></td></tr>)}
 {!(cfg.mcp?.providers||[]).length&&<tr><td colSpan={6}>لا موصلات مربوطة بعد.</td></tr>}
 </tbody></table></div>
