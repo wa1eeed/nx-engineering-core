@@ -592,5 +592,37 @@
     "scope": "office",
     "licenseHint": "owner repository; Tabler MIT, Tajawal OFL",
     "guidance": "Primary design reference for NX consoles: Tabler RTL + NX brand tokens, grouped workflow sidebar, hash routing with scroll restore, settings sections incl. MCP tokens, KPI cards, tables, badges, filter toolbars, toasts. Analysis and expert map: docs/ADMIN_HUB_ANALYSIS.md."
+  },
+  {
+    "name": "W17ant/Claude-Office",
+    "url": "https://github.com/W17ant/Claude-Office",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "motion-designer",
+      "frontend-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "office",
+    "licenseHint": "check repository license before reuse",
+    "guidance": "Agent-office monitoring reference: live desks, agent status/activity visualization. Adapt patterns, verify license before copying code."
+  },
+  {
+    "name": "ajsahni/agents-office",
+    "url": "https://github.com/ajsahni/agents-office",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "motion-designer",
+      "frontend-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "office",
+    "licenseHint": "check repository license before reuse",
+    "guidance": "Agent-office monitoring reference: rooms, presence, task activity feed. Adapt patterns, verify license before copying code."
   }
 ]

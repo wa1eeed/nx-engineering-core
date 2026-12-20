@@ -100,3 +100,17 @@ project snapshots are never silently rewritten. AffectUI is also assigned
 to the motion, design-system and design-review roles; only the license-verified
 free source components are eligible for consideration, not unapproved Pro
 assets. No provider-specific API subscription is required or enabled.
+
+## Intelligent selection for every expert (owner instruction 2026-12-20, D58)
+
+Intelligent Design Resource Selection is not design-only. Every expert, in
+every project with agents, intelligently selects the best methods, practices,
+skills and registered sources for the task from their recorded expertise and
+the registry, and records considered/applied/deferred decisions with evidence
+in the task report or project decision record. AffectUI
+(flohoeller/affectui, agent-UI patterns) is a primary source for this
+platform's console. Agent-office monitoring references W17ant/Claude-Office
+and ajsahni/agents-office are registered design sources for the design team;
+adapt their monitoring patterns (rooms, desks, presence, live activity) and
+improve them, verifying license before copying code. Presence and activity
+remain journal-derived only; no simulated work.

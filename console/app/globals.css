@@ -368,3 +368,10 @@ input[type=date],input[type=datetime-local]{font-variant-numeric:tabular-nums}
 @media(max-width:700px){.office-kpis .kpi-v{font-size:1.4rem}.wide-floor .office-seat svg{height:70px}}
 .design-evidence{border:1px solid var(--nx-line);border-radius:10px;padding:.8rem;margin:.9rem 0;background:var(--nx-canvas)}
 .design-evidence h3{margin:0 0 .5rem}.design-evidence p{overflow-wrap:anywhere}.design-evidence .log{background:#fff;border-radius:6px;margin:.4rem 0;padding:.55rem}
+
+/* Agent-office monitoring (D58, Claude-Office/agents-office patterns, AffectUI activity) */
+.office-seat.working{box-shadow:0 0 0 2px #4ce9ad55,0 8px 18px rgba(11,37,69,.12)}
+.office-seat .seat-activity{font-size:.72rem;color:#176744;font-weight:700}
+.floor-live-strip b{animation:activityPulse 2.4s ease-in-out infinite}
+@keyframes activityPulse{50%{opacity:.65}}
+@media(prefers-reduced-motion:reduce){.floor-live-strip b{animation:none}}

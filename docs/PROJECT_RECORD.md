@@ -203,3 +203,11 @@ Owner: instead of only analyzing Admin Hub, quote its code itself and apply it t
 ## D56 — 2026-12-20
 
 Owner clarification: quote Admin Hub design elements themselves (blog/social page design, content calendar, tables, buttons, dropdown lists, counters/KPIs) and apply them as design to this console. Applied quoted element styles: KPI cards (2.05rem tabular value, label, accent), dropdown select with chevron and focus ring, primary/secondary buttons, table header/even rows, badge pills, date inputs. Future named components from any NX repo may be taken as-is per docs/CODE_REUSE.md.
+
+## D57 — 2026-12-20
+
+Managed engineering services and live virtual office (ChatGPT update): service request classification, MCP claim/progress/finish with leases, continuous learning proposals, live office floor, Intelligent Design Resource Selection with design_policy snapshot and design_review evidence gate. AffectUI assigned to design roles. See docs/MANAGED_SERVICES.md.
+
+## D58 — 2026-12-20
+
+Owner: apply first on our console; use registered sources especially flohoeller/affectui (agent UI); agent monitoring screen like W17ant/Claude-Office and ajsahni/agents-office, improved as much as possible; register both in design-team sources; Intelligent selection applies to all experts in every agent project (best methods/practices intelligently from sources and expertise). Registered both office sources (48 total), documented all-expert intelligent selection, enhanced live activity monitoring styles with reduced-motion respect.
