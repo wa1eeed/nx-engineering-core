@@ -509,3 +509,18 @@ article[role=dialog]{border-radius:22px;box-shadow:var(--nx-shadow-lg)}
 .guide-editor textarea{min-height:180px;width:100%;resize:vertical;white-space:pre-wrap}.guide-editor label{display:grid;gap:.3rem;margin-bottom:.7rem}
 .guide-item{display:flex;justify-content:space-between;align-items:center;gap:.5rem;width:100%;margin:.35rem 0;text-align:start}.guide-item>span:first-child{overflow-wrap:anywhere;min-width:0}
 .guide-review label{display:block;margin:.8rem 0}.guide-review input[type=checkbox]{width:auto}
+
+/* D64 console UX: expert page, waiting agent, notifications */
+.expert-page{display:grid;gap:1rem;animation:pageIn .35s ease}
+.back-btn{justify-self:start;font-weight:800;color:var(--nx-brand,#144272)}
+.expert-hero{display:flex;gap:1.2rem;align-items:center;background:linear-gradient(135deg,#0B2545,#205295);color:#fff;border-radius:20px;padding:1.4rem;box-shadow:0 18px 40px rgba(11,37,69,.25)}
+.expert-hero .avatar{background:rgba(255,255,255,.12);border-radius:16px;padding:.6rem}
+.expert-hero h2{font-size:2rem;margin:.2rem 0}
+.expert-task{display:flex;justify-content:space-between;gap:1rem;width:100%;text-align:right;background:#fff;border:1px solid #E6EAF0;border-radius:14px;padding:1rem;margin:.5rem 0;transition:transform .18s,box-shadow .18s}
+.expert-task:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(11,37,69,.12)}
+.office-seat.idle,.office-seat.assigned{filter:saturate(.85);border-style:dashed}
+.office-seat.idle{opacity:.92;background:linear-gradient(180deg,#fff,#EEF4FA)}
+.toast{animation:toastIn .3s ease;border-inline-start:5px solid #2C74B3}
+@keyframes toastIn{from{transform:translateY(12px);opacity:0}}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.expert-page,.toast,.expert-task{animation:none;transition:none}}
