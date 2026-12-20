@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Add maintainer handoff, root Claude entry and cross-provider continuity checks. Correct public repository guidance.
 - Add bounded content assessment, line evidence and redacted workflow job import. Distinguish check success from approval.
 - Add six design roles, four routes, scoped CSS, path-only discovery and offline event viewer.
 - Catalog 45 design sources and add offline scope and reviewer filtering.
