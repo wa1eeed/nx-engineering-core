@@ -33,7 +33,7 @@ function Desk({i,active}:{i:number,active:boolean}){
 }
 export default function Page(){
  const [tab,T]=useState(0),[rows,R]=useState<Row[]>([]),[modal,M]=useState<any>(null),[q,Q]=useState(''),[filter,F]=useState(''),[project,P]=useState(''),[error,E]=useState(''),[busy,B]=useState(false),[connected,C]=useState(false)
- const [cfg,K]=useState<any>({projects:{},providers:[],profiles:[]}),[mode,A]=useState('manual'),[live,L]=useState(false),[seen,S]=useState(0),[now,N]=useState(Date.now()),[perf,PF]=useState<any[]>([]),[toast,TO]=useState(''),[palette,PA]=useState(false),[pq,PQ]=useState('')
+ const [cfg,K]=useState<any>({projects:{},providers:[],profiles:[]}),[mode,A]=useState('manual'),[live,L]=useState(false),[seen,S]=useState(0),[now,N]=useState(Date.now()),[perf,PF]=useState<any[]>([]),[toast,TO]=useState(''),[newToken,NT]=useState<any>(null),[palette,PA]=useState(false),[pq,PQ]=useState('')
  async function refresh(){try{const r=await fetch('/api/tasks',{cache:'no-store'});if(r.status===401){location.assign('/login');return}if(!r.ok)throw Error();R(await r.json());C(true);E('');fetch('/api/experts',{cache:'no-store'}).then(x=>x.ok?x.json():[]).then(PF).catch(()=>{})}catch{C(false);E('تعذر الاتصال بسجل الخادم. حدّث الصفحة.')}}
  useEffect(()=>{
  const feed=new EventSource('/api/events')
@@ -49,6 +49,7 @@ export default function Page(){
  function go(t:number){T(t);Q('');F('');M(null)}
  function notify(msg:string){TO(msg);setTimeout(()=>TO(''),3600)}
  async function save(data:any){B(true);try{let res=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();P('');go(2);await refresh();notify('تم الحفظ في سجل المنظومة')}catch{E('تعذر الحفظ. حدّث السجل وتحقق من آخر تعديل.')}finally{B(false)}}
+ async function saveMcp(data:any){B(true);try{let res=await fetch('/api/mcp-providers',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();const out=await res.json();if(out.created)NT(out.created);const c=await (await fetch('/api/config')).json();K(c);notify('تم تحديث مزودي MCP')}catch{E('تعذر حفظ مزود MCP. تحقق من الاسم.')}finally{B(false)}}
  async function saveProject(data:any){B(true);try{let res=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();K(await res.json());E('');notify('تم حفظ ربط المشروع')}catch{E('تعذر حفظ المشروع. تحقق من المعرف وملف المشروع ورابط الريبو.')}finally{B(false)}}
  function task(r:Row){return <button className="line" key={r.task} onClick={()=>M({r})}><div><b>{r.title}</b><small>{r.project} · {role(r.expert)}</small></div><span className={r.state}>{states[r.state]}</span><ChevronLeft size={16}/></button>}
  function history(data:Row[]){return data.map(r=><div className="log" key={r.task+r.seq}><b>{r.title} · {states[r.state]}</b><small>{role(r.expert)} · {new Date(r.stamp).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh'})}</small>{r.note}</div>)}
@@ -125,8 +126,19 @@ export default function Page(){
 <button className="primary" disabled={busy}>حفظ الربط</button></form>
 <p>الربط هنا هوية وتنقّل وتهيئة للفحص والتطوير عبر المنظومة. فحص الكود يحتاج نسخة Git للقراءة فقط على الخادم عند ‎/projects/&lt;id&gt;‎، وتطوير المشروع يتم بفرع وPR مراجع، لا بكتابة مباشرة.</p>
 <h3>المستودع المركزي</h3><p><a href={cfg.core_url||repo} target="_blank" rel="noreferrer">{cfg.core_repo||'wa1eeed/nx-engineering-core'} ↗</a></p>
-<h3>واجهة MCP للمشغل</h3><p>{cfg.mcp?<>النقل {cfg.mcp.transport} · النطاقات {cfg.mcp.scopes.join('، ')}</>:'غير مهيأة'}</p>
-<pre>{JSON.stringify({mcpServers:{'nx-engineering-core':{command:'python3',args:['/path/to/nx-engineering-core/scripts/nx_mcp.py'],env:{NX_MCP_SCOPES:(cfg.mcp?.scopes||['read']).join(',')}}}},null,2)}</pre>
+<h3>مزودو MCP — ربط الوكلاء بالمنظومة</h3>
+<p>ولّد توكن باسم كل مزود أو منفذ ‏(Muse، Codex، Claude…) واربطه مباشرة بنقطة MCP. التوكن يظهر مرة واحدة ويحفظ في الخادم مشفرا بالهاش فقط. صلاحية القراءة للمراقبة، والكتابة لإطلاق خطوط عمل الخبراء والتحكم بالمهام.</p>
+{(cfg.mcp?.providers||[]).map((v:any)=><div className="log" key={v.id}><b>{v.name}</b> · {v.scopes.includes('write')?'قراءة وكتابة':'قراءة فقط'} · أنشئ {new Date(v.stamp).toLocaleDateString('ar-SA-u-ca-gregory')}{v.last_used?' · آخر استخدام '+ago(v.last_used):' · لم يستخدم بعد'}<button onClick={()=>saveMcp({action:'remove',id:v.id})}>إلغاء الربط</button></div>)}
+{!(cfg.mcp?.providers||[]).length&&<p>لا مزودين مربوطين بعد. ابدأ بتوليد توكن باسم Muse بصلاحية كتابة.</p>}
+<form onSubmit={e=>{e.preventDefault();saveMcp(Object.fromEntries(new FormData(e.currentTarget)));e.currentTarget.reset()}}>
+<label>اسم المزود أو المنفذ<input required name="name" maxLength={60} placeholder="Muse"/></label>
+<label>الصلاحية<select name="scopes"><option value="write">قراءة وكتابة — تحكم كامل بالمهام وخطوط العمل</option><option value="read">قراءة فقط — مراقبة</option></select></label>
+<button className="primary" disabled={busy}>توليد توكن الربط</button></form>
+{newToken&&<><p role="alert">توكن {newToken.name} — انسخه الآن، لن يظهر مرة أخرى. أعطه للمزود عبر قناة آمنة لا في محادثة عامة.</p>
+<pre>{newToken.token}</pre>
+<p>إعداد الربط للمزود:</p>
+<pre>{JSON.stringify({mcpServers:{'nx-engineering-core':{url:location.origin+'/mcp',headers:{Authorization:'Bearer '+newToken.token}}}},null,2)}</pre>
+<button onClick={()=>NT(null)}>تم النسخ — إخفاء التوكن</button></>}
 <h3>ميزانيات المزودين</h3>{Object.keys(cfg.budgets||{}).length?Object.entries(cfg.budgets).map(([k,v]:any)=><div className="log" key={k}>{k} · صرف اليوم ${v.spent_today_usd} من ${v.daily_usd} · سقف الطلب ${v.per_request_usd}</div>):<p>لا ميزانيات مهيأة؛ أي مزود بلا ميزانية مرفوض افتراضيا.</p>}
 <h3>مراجعة الذكاء الاصطناعي</h3><p>{cfg.providers.join('، ')||'لم يربط أي مزود'}</p>
 <p>لا يوجد تنفيذ أو نشر تلقائي للكود. أدوات MCP للقراءة افتراضيا، والكتابة مقصورة على تسجيل مهمة يدوية بمفتاح عدم تكرار عند تفعيل نطاق write.</p>
