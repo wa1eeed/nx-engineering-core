@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Add private SQLite review history, evidence-based reopening, advisory gate, viewer filters, launch matrix and synthetic CI rehearsal.
 - Add maintainer handoff, root Claude entry and cross-provider continuity checks. Correct public repository guidance.
 - Add bounded content assessment, line evidence and redacted workflow job import. Distinguish check success from approval.
 - Add six design roles, four routes, scoped CSS, path-only discovery and offline event viewer.

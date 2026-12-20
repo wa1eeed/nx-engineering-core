@@ -18,6 +18,11 @@ small{color:var(--nx-muted)}strong{display:block}select{max-width:100%}article{b
 <button id="example">عرض المثال التجريبي</button>
 <p id="notice" role="status"></p>
 <select id="project" aria-label="المشروع"></select>
+<select id="filter" aria-label="حالة المهمة">
+<option value="">كل الحالات</option><option value="open">مفتوحة</option>
+<option value="review">قيد المراجعة</option><option value="accepted">مقبولة</option>
+<option value="blocked">متوقفة</option><option value="failed">متعثرة</option>
+</select>
 <h2 id="title">المهام حسب الخبير</h2>
 <p id="counts"></p>
 <section id="cards"></section>
@@ -27,7 +32,7 @@ small{color:var(--nx-muted)}strong{display:block}select{max-width:100%}article{b
 <script src="events.js"></script>
 <script>
 const el=id=>document.getElementById(id)
-const labels={passed:'نجحت خطوة الفحص',running:'كان قيد التنفيذ عند التصدير',blocked:'متوقف',accepted:'مسجل كمقبول',failed:'تعثر',unknown:'غير محسوم',candidate:'يتطلب تحقق'}
+const labels={open:'مفتوحة',review:'قيد المراجعة',passed:'نجحت خطوة الفحص',running:'كان قيد التنفيذ عند التصدير',blocked:'متوقف',accepted:'مسجل كمقبول',failed:'تعثر',unknown:'غير محسوم',candidate:'يتطلب تحقق'}
 const demo=[
  {id:'1',task:'G-01',project:'NX Demo',expert:'الربط الحكومي',at:'2026-01-01T08:00:00Z',state:'running',summary:'مراجعة أهلية مقدم الطلب'},
  {id:'2',task:'G-01',project:'NX Demo',expert:'الربط الحكومي',at:'2026-01-01T08:05:00Z',state:'blocked',summary:'بانتظار إثبات التفويض'},
@@ -50,10 +55,13 @@ function render(){
    if(!tasks.has(key)) tasks.set(key,[])
    tasks.get(key).push(r)
  }
+ let shown=0
  for(const items of tasks.values()){
+   if(el('filter').value && el('filter').value!==items[0].state)continue
+   shown++
    const r=items[0],card=node(el('cards'),'details','')
    card.className='panel'
-   node(card,'summary',r.expert+' · '+r.task)
+   node(card,'summary',labels[r.state]+' · '+r.expert+' · '+r.task)
    node(card,'small',r.project)
    node(card,'strong',labels[r.state]).dataset.state=r.state
    node(card,'p',r.summary)
@@ -61,18 +69,20 @@ function render(){
    for(const e of items)node(card,'p',e.at+' · '+e.summary)
  }
  for(const r of current)node(el('history'),'article',[r.at,r.project,r.expert,r.task,labels[r.state],r.summary].join(' · '))
- el('counts').textContent=tasks.size+' مهمة أو فحص · '+current.length+' سجل'
+ el('counts').textContent=shown+' من '+tasks.size+' مهمة أو فحص · '+current.length+' سجل للمشروع قبل تصفية الحالة'
 }
 function display(data,demoMode=false){
  rows=[]
+ el('filter').value=''
  el('project').replaceChildren(new Option('كل المشاريع',''))
  try{
   rows=normalize(data)
-  el('notice').textContent=demoMode?'بيانات افتراضية':Array.isArray(data)?'سجل مستورد دون تحقق مستقل من المصدر':data.evidence==='content-signals'?'مؤشرات محتوى فقط · الأدوار للمراجعة · ملفات مقروءة '+data.files_read+' · مستبعدة '+data.skipped+' · '+data.revision:'مطابقة أسماء الملفات فقط · '+data.revision
+  el('notice').textContent=demoMode?'بيانات افتراضية':Array.isArray(data)?'سجل مستورد · إسناد المهمة لا يعني تشغيل الخبير':data.evidence==='content-signals'?'مؤشرات محتوى فقط · الأدوار للمراجعة · ملفات مقروءة '+data.files_read+' · مستبعدة '+data.skipped+' · '+data.revision:'مطابقة أسماء الملفات فقط · '+data.revision
   for(const p of new Set(rows.map(r=>r.project)))el('project').add(new Option(p,p))
  }catch{el('notice').textContent='تعذر التحقق من بنية الملف. لم يتم عرضه.'}
  render()
 }
+el('filter').onchange=render
 el('project').onchange=render
 el('example').onclick=()=>display(demo,true)
 el('file').onchange=async e=>{
