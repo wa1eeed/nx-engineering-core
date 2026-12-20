@@ -65,3 +65,5 @@ the [managed service selection contract](MANAGED_SERVICES.md)
 and the design-system standard. The owner supplies the outcome, not the
 library list. Use the private task report or equivalent project decision
 record; no automatic dependency installs or project changes are implied.
+
+For new managed tasks and dashboard work, read [Intelligent engineering and owner-facing acceptance](INTELLIGENT_ENGINEERING.md) before implementation. It documents the owner-first request, cross-role selection, target verification, evidence and learning contracts, and the distinction between MCP registration and active execution.

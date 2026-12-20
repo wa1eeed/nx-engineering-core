@@ -482,3 +482,21 @@ article[role=dialog]{border-radius:22px;box-shadow:var(--nx-shadow-lg)}
 .toast{background:var(--nx-grad);border-radius:16px;box-shadow:var(--nx-shadow-lg)}
 @media(max-width:1050px){main.page>header h1{font-size:1.55rem}nav button:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){main.page,.stats button,.kpi,.actions button,.toolcall-card,.office-event,.profile,.projectcard,.whiteboard-card,nav button{animation:none!important;transition:none!important;transform:none!important}}
+
+/* Owner-first request and evidence review: locally scoped to NX Core. */
+.request-composer .owner-goal{min-width:0}
+.owner-goal small,.request-submit small{display:block;color:#475569;line-height:1.6;font-weight:500}
+.brief-preview,.dispatch-notice{display:flex;align-items:flex-start;gap:.7rem;padding:.85rem 1rem;border:1px solid #c6d8e8;border-radius:12px;background:#edf5fb;color:#183b56;grid-column:1/-1}
+.brief-preview svg,.dispatch-notice svg{flex-shrink:0;margin-top:2px}
+.brief-preview p,.dispatch-notice p{margin:.3rem 0 0;color:#304d64;font-size:.85rem;line-height:1.65}
+.dispatch-notice{background:#fff7e8;border-color:#e6c98b;color:#694615;align-items:center}
+.dispatch-notice>div{flex:1;min-width:0}.dispatch-notice button{flex-shrink:0}
+.request-advanced{grid-column:1/-1}.request-advanced label{margin-top:.6rem}
+.learning-brief{display:grid;gap:.55rem}.learning-brief>div,.acceptance-panel{padding:.65rem 1rem;border:1px solid #d5e0e9;border-radius:10px;background:#f5f8fb}
+.learning-brief p,.acceptance-panel p,.acceptance-panel li{margin:.3rem 0;overflow-wrap:anywhere;white-space:pre-wrap;color:#243d50;font-size:.86rem;line-height:1.65}
+.learning-incomplete{color:#884907!important;font-weight:700}
+@media(max-width:700px){.dispatch-notice{flex-wrap:wrap}.dispatch-notice button{width:100%}}
+.release-check{width:100%;margin:.6rem 0;display:flex;justify-content:space-between;align-items:center;color:#694615;background:#fff3dc;border-color:#e4c37d}
+.request-advanced input[type=checkbox]{width:auto;min-height:auto;vertical-align:middle}
+.acceptance-panel input[type=checkbox]{width:auto}
+.nx-claim-loader{--aui-blue:#157b67;--aui-muted:#244d54;--aui-surface:#eef9f6;font-family:Tajawal,sans-serif;max-width:100%}

@@ -18,6 +18,32 @@ def design_report(row):
                          reason='No external source required in fixture')] if policy['candidates'] else [])}
 
 
+FIXTURE_REVISION = 'a'*40
+
+
+def acceptance_report(row):
+    brief = row.get('acceptance_brief')
+    if not brief:
+        return {}
+    target = brief['target']
+    raw = dict(repository=target['repo'],revision=FIXTURE_REVISION,surface='Synthetic fixture route /docs',
+               context_status='matched',checks=[dict(id=x['id'],status='pass',evidence='Synthetic test of '+x['id'])
+                                                for x in brief['checks']])
+    if target.get('url'):
+        raw['target_url']=target['url']
+    if brief['rendered_artifact_required']:
+        raw['artifact']=dict(environment='local',url='http://localhost:8080/docs',
+                             revision=FIXTURE_REVISION,observed=True,evidence='Synthetic browser fixture')
+    return {'acceptance':raw}
+
+
+def learning_report():
+    return dict(kind='skill',scope='global',title='Fixture skill',summary='Generic lesson',
+                source='org/ibp docs/example.md @ fixture',owner_summary='Synthetic lesson for owner',
+                why='Synthetic reuse reason',where='Shared fixture',acceptance_effect='Synthetic outcome',
+                evidence='Synthetic review evidence')
+
+
 class ManagedServiceTests(unittest.TestCase):
     def setUp(self):
         self.work=tempfile.TemporaryDirectory()
@@ -70,13 +96,13 @@ class ManagedServiceTests(unittest.TestCase):
         self.assertEqual(app.health()['ok'],True)
         self.assertEqual(app.claim_work(self.a,{})['task']['state'],'running')
         self.assertRaises(ValueError,app.update_work,self.a,args)
-        finish=dict(task=t['task'],claim_id=t['claim_id'],seq=progress['seq'],evidence='Fixture test: no source edits',state='done',**design_report(t))
+        finish=dict(task=t['task'],claim_id=t['claim_id'],seq=progress['seq'],evidence='Fixture test: no source edits',state='done',**design_report(t),**acceptance_report(t))
         self.assertEqual(app.update_work(self.a,finish,True)['state'],'done')
         self.assertEqual(app.update_work(self.a,finish,True)['state'],'done')
         self.assertRaises(ValueError,app.update_work,self.a,dict(finish,evidence='conflicting evidence'),True)
         next_=app.claim_work(self.b,{})['task']
         self.assertEqual(next_['stage'],0)
-        app.update_work(self.b,dict(task=next_['task'],claim_id=next_['claim_id'],seq=next_['seq'],evidence='Fixture review complete',state='done',**design_report(next_)),True)
+        app.update_work(self.b,dict(task=next_['task'],claim_id=next_['claim_id'],seq=next_['seq'],evidence='Fixture review complete',state='done',**design_report(next_),**acceptance_report(next_)),True)
         nxt=app.claim_work(self.a,{})
         self.assertEqual(nxt['task']['stage'],1)
         self.assertEqual(len(nxt['previous_results']),2)
@@ -85,12 +111,12 @@ class ManagedServiceTests(unittest.TestCase):
     def test_learning_proposal_and_owner_acceptance(self):
         r=app.write(dict(self.request,title='توثيق دليل المطور',note='',idempotency_key='fixture-doc'))
         first=app.claim_work(self.a,{})['task']
-        app.update_work(self.a,dict(task=first['task'],claim_id=first['claim_id'],seq=first['seq'],state='done',evidence='Fixture plan'),True)
+        app.update_work(self.a,dict(task=first['task'],claim_id=first['claim_id'],seq=first['seq'],state='done',evidence='Fixture plan',**acceptance_report(first)),True)
         doc=app.claim_work(self.b,{})['task']
         self.assertEqual(doc['expert'],'documentation-engineer')
-        args=dict(task=doc['task'],claim_id=doc['claim_id'],seq=doc['seq'],state='done',evidence='Fixture documentation')
+        args=dict(task=doc['task'],claim_id=doc['claim_id'],seq=doc['seq'],state='done',evidence='Fixture documentation',**acceptance_report(doc))
         self.assertRaises(ValueError,app.update_work,self.b,args,True)
-        result=app.update_work(self.b,dict(args,learning=dict(kind='skill',scope='global',title='Fixture skill',summary='Generic lesson',source='org/ibp docs/example.md @ fixture')),True)
+        result=app.update_work(self.b,dict(args,learning=learning_report()),True)
         with app.connect() as db: items=app.learning_items(db)
         self.assertEqual(len(items),1)
         self.assertEqual(items[0]['status'],'proposed')
@@ -145,7 +171,7 @@ class ManagedServiceTests(unittest.TestCase):
             task=packet.get('task')
             if task is None:
                 break
-            args=dict(task=task['task'],claim_id=task['claim_id'],seq=task['seq'],state='done',evidence='Synthetic fixture only')
+            args=dict(task=task['task'],claim_id=task['claim_id'],seq=task['seq'],state='done',evidence='Synthetic fixture only',**acceptance_report(task))
             if task.get('design_policy'):
                 self.assertTrue(packet['design_policy']['required'])
                 self.assertRaisesRegex(ValueError,'design_review',app.update_work,self.a,args,True)

@@ -207,10 +207,10 @@
       "design-system-engineer",
       "design-reviewer"
     ],
-    "status": "pilot",
+    "status": "adapted",
     "scope": "office",
     "licenseHint": "MIT",
-    "guidance": "Evaluate agent tool-call cards, decision inboxes, confirmed activity and handoff interfaces. Check the exact free component revision and license; Pro items are not included. Use actual event evidence and preserve NX design tokens."
+    "guidance": "Use pinned free MIT Thinking Loader (Clean) in the NX office for active MCP claims only; exact revision and source are recorded in console/app/vendor/affectui/PROVENANCE.md. Evaluate Tool Call Card and Decision Inbox for confirmed events and server-authoritative approvals. Pro items are not included; preserve actual activity, local tokens and reduced motion."
   },
   {
     "name": "remotion-dev/skills",
@@ -606,8 +606,8 @@
     ],
     "status": "pilot",
     "scope": "office",
-    "licenseHint": "check repository license before reuse",
-    "guidance": "Agent-office monitoring reference: live desks, agent status/activity visualization. Adapt patterns, verify license before copying code."
+    "licenseHint": "MIT; verify exact assets before reuse",
+    "guidance": "Study role desks, rooms, inspection and real event-driven status. Adapt interaction patterns without importing Claude-specific hooks or artwork. Only active claims animate; do not simulate thought or work."
   },
   {
     "name": "ajsahni/agents-office",
@@ -623,6 +623,6 @@
     "status": "pilot",
     "scope": "office",
     "licenseHint": "check repository license before reuse",
-    "guidance": "Agent-office monitoring reference: rooms, presence, task activity feed. Adapt patterns, verify license before copying code."
+    "guidance": "Study spatial team presence, task activity and blocked decision queues. Adapt interaction patterns without coupling to a specific provider or copying unverified artwork. Distinguish connected feed, registered connector and active executor."
   }
 ]

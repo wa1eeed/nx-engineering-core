@@ -64,6 +64,20 @@ for _ in range(40):
         break
     time.sleep(.2)
 assert r['state']=='review' and 'enterprise-ux' in r['note'],r
+
+def acceptance_report(row):
+    brief=row['acceptance_brief']
+    report=dict(repository=brief['target']['repo'],revision='a'*40,surface='/docs',
+        context_status='matched',checks=[dict(id=check['id'],status='pass',evidence='Synthetic check '+check['id'])
+                                         for check in brief['checks']])
+    if brief['target'].get('url'):
+        report['target_url']=brief['target']['url']
+    if brief['rendered_artifact_required']:
+        report['artifact']=dict(environment='local',url='http://localhost:8080/docs',revision='a'*40,
+            observed=True,evidence='Synthetic browser')
+    return {'acceptance':report}
+
+
 # Managed service: auto routing + actual named MCP claim, progress and evidence.
 assert request('/fonts/tajawal-arabic-700-normal.woff2')[:4]==b'wOF2'
 rw=request('/api/mcp-providers',dict(name='Fixture Executor',scopes='write'))['created']['token']
@@ -89,23 +103,24 @@ args=dict(task=claim['task'],claim_id=claim['claim_id'],seq=claim['seq'])
 progress=call('nx_work_progress',dict(args,note='Checked a synthetic fixture'))['result']['structuredContent']
 assert progress['state']=='running'
 request('/health') # must not block a live claim
-finish=call('nx_work_finish',dict(args,seq=progress['seq'],state='done',evidence='Fixture plan evidence'))['result']['structuredContent']
+assert 'acceptance' in call('nx_work_finish',dict(args,seq=progress['seq'],state='done',evidence='Fixture plan evidence'))['error']['message']
+finish=call('nx_work_finish',dict(args,seq=progress['seq'],state='done',evidence='Fixture plan evidence',**acceptance_report(claim)))['result']['structuredContent']
 assert finish['state']=='done'
 doc=call('nx_work_claim',dict(pipeline=service['pipeline']))['result']['structuredContent']['task']
 assert doc['expert']=='documentation-engineer'
-result=call('nx_work_finish',dict(task=doc['task'],claim_id=doc['claim_id'],seq=doc['seq'],state='done',evidence='Fixture docs checked',learning=dict(kind='reference',scope='project',title='Fixture reusable source',summary='Synthetic example',source='fixture path @ fixture revision')))['result']['structuredContent']
+result=call('nx_work_finish',dict(task=doc['task'],claim_id=doc['claim_id'],seq=doc['seq'],state='done',evidence='Fixture docs checked',learning=dict(kind='reference',scope='project',title='Fixture reusable source',summary='Synthetic example',source='fixture path @ fixture revision',owner_summary='Fixture summary',why='Fixture rationale',where='Project fixture',acceptance_effect='Fixture check',evidence='Synthetic evidence'),**acceptance_report(doc)))['result']['structuredContent']
 assert result['learning_id']
 proposal=next(x for x in request('/api/learning') if x['id']==result['learning_id'])
 assert proposal['status']=='proposed'
 assert request('/api/learning',dict(id=proposal['id'],status='accepted-for-pr'))['status']=='accepted-for-pr'
 # Source selection contract through the actual authenticated MCP transport.
 schema=next(x for x in rpc(rw,'tools/list',{})['result']['tools'] if x['name']=='nx_work_finish')
-assert 'design_review' in schema['inputSchema']['properties']
+assert 'design_review' in schema['inputSchema']['properties'] and 'acceptance' in schema['inputSchema']['properties']
 design=request('/api/tasks',dict(mode='service',project='ibp',title='تصميم المكتب الافتراضي',note='Synthetic fixture',idempotency_key='http-fixture-design'))
 for _ in range(2):
     packet=call('nx_work_claim',dict(pipeline=design['pipeline']))['result']['structuredContent']
     current=packet['task']
-    args=dict(task=current['task'],claim_id=current['claim_id'],seq=current['seq'],state='done',evidence='Fixture only')
+    args=dict(task=current['task'],claim_id=current['claim_id'],seq=current['seq'],state='done',evidence='Fixture only',**acceptance_report(current))
     if current.get('design_policy'):
         assert 'design_review' in call('nx_work_finish',args)['error']['message']
         policy=packet['design_policy']
@@ -118,6 +133,31 @@ for _ in range(2):
     assert call('nx_work_finish',args)['result']['structuredContent']['state']=='done'
 else:
     raise AssertionError('No gated design assignment found')
+
+
+# Full managed release flow: pre-deploy review never implies live verification.
+release=request('/api/tasks',dict(mode='service',project='ibp',title='Release staging',
+    note='Synthetic fixture; do not deploy anything',flow='release',idempotency_key='http-fixture-release',
+    target_url='https://fixture.invalid/docs',target_environment='staging',deployment_required=True))
+while True:
+    packet=call('nx_work_claim',dict(pipeline=release['pipeline']))['result']['structuredContent']
+    current=packet['task']
+    if not current:
+        break
+    args=dict(task=current['task'],claim_id=current['claim_id'],seq=current['seq'],state='done',
+              evidence='Synthetic evidence only',**acceptance_report(current))
+    if current['expert']=='documentation-engineer':
+        args['learning']=dict(kind='none',summary='Synthetic fixture only')
+    done=call('nx_work_finish',args)['result']['structuredContent']
+pending=next(x for x in request('/api/tasks') if x.get('pipeline')==release['pipeline']
+             and x.get('acceptance_gate',{}).get('status')=='awaiting_deployment_verification')
+verification=dict(task=pending['task'],seq=pending['seq'],artifact=dict(environment='staging',
+    url='https://fixture.invalid/docs',revision='a'*40,observed=True,evidence='Synthetic attestation only'))
+request('/api/acceptance',verification,403,'https://untrusted.invalid')
+request('/api/acceptance',dict(verification,artifact=dict(verification['artifact'],revision='b'*40)),409)
+verified=request('/api/acceptance',verification)
+assert verified['acceptance_gate']['status']=='deployment_verified'
+assert verified['acceptance_gate']['verification']=='owner-reported'
 
 old=cookie
 request('/logout',{},303)

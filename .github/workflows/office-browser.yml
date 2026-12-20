@@ -1,0 +1,41 @@
+name: NX office browser acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Start isolated office
+        run: |
+          docker build -t nx-office-browser-ci .
+          export NX_EMAIL=fixture@example.invalid NX_ORIGIN=http://localhost:8080
+          export NX_PASSWORD="$(python3 -c 'import secrets;print(secrets.token_urlsafe(30))')"
+          echo "::add-mask::$NX_PASSWORD"
+          printf 'NX_EMAIL=%s\nNX_ORIGIN=%s\nNX_PASSWORD=%s\n' "$NX_EMAIL" "$NX_ORIGIN" "$NX_PASSWORD" >> "$GITHUB_ENV"
+          docker run --detach --name nx-office-browser -p 127.0.0.1:8080:8080 -e NX_EMAIL -e NX_PASSWORD -e NX_ORIGIN -v nx-browser-test:/data nx-office-browser-ci
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8080/health >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Verify real browser and event transitions
+        run: |
+          python3 -m venv /tmp/nx-browser-ci
+          . /tmp/nx-browser-ci/bin/activate
+          pip install --disable-pip-version-check playwright==1.62.0
+          if command -v google-chrome >/dev/null; then
+            export NX_TEST_CHROMIUM="$(command -v google-chrome)"
+          else
+            playwright install --with-deps chromium
+          fi
+          python3 tests/browser_office.py
+      - name: Stop isolated office
+        if: always()
+        run: docker rm -f nx-office-browser || true
