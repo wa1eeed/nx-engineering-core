@@ -93,3 +93,5 @@ Use python3 scripts/nx_team.py ibp mcp to plan an agent integration. See [MCP st
 Start with the [decision register](docs/PROJECT_RECORD.md), [continuous engineering design](docs/CONTINUOUS_ENGINEERING.md) and [regulatory readiness procedure](docs/REGULATORY_READINESS.md). These design documents do not enable autonomous execution, appoint a reviewer or authorize releases.
 
 Use `python3 scripts/nx_team.py ibp government-integration` to plan service onboarding and evidence review. This produces a plan only.
+
+See [design intake](docs/DESIGN_INTAKE.md) and run `python3 scripts/nx_design.py office frontend-engineer` to filter candidates offline.

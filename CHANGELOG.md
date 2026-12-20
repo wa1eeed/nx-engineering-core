@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Catalog 45 design sources and add offline scope and reviewer filtering.
 - Document continuous engineering, autonomy boundaries, regulatory scoping, assurance evidence and the shared government integration role and workflow. No runtime changes.
 
 ## 0.2.0 — scoped registry and upstream adaptations

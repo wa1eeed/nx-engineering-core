@@ -35,3 +35,7 @@ Evaluate internal platform operations and delegated third-party use separately f
 | D14 | Reuse reviewed lessons without exposing customer or product evidence. | Require an anonymized example, independent review, license check and target-specific tests before distribution. |
 
 Maintain this as a decision history. Preserve previous entries, record supersession and link material changes to PR, verification and dated owner decision. Keep private deliberations and evidence outside public Git. This is a technical synthesis, not a transcript.
+
+## D15 — Design intake, 2026-12-20
+
+Use a [role-based review queue](DESIGN_INTAKE.md). Separate design guidance, production dependencies, animation engines and reference galleries. Evaluate a shared web foundation and optional office scene before considering distribution. Native adoption requires separate verification.
