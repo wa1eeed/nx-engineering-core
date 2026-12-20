@@ -223,3 +223,7 @@ Owner additions: apply design/monitoring also to مكتبة الوسائط / med
 ## D61 — 2026-12-20
 
 Owner: design is great but colors must follow NX identity. NX brand tokens from Admin Hub are now dominant across office/monitoring/media/overview cards: navy #0B2545/#0E2B50, blues #144272/#205295/#2C74B3, canvas #F4F6FA, line #E6EAF0, Tajawal; room accents muted subordinate blues; status colors retained only for state meaning.
+
+## D62 — 2026-12-20
+
+Owner correction: «آخر العملاء المحتملين», «آخر الصفحات» and media-office cards do not belong on this console's overview (they are Admin Hub concepts), and the agent monitoring screen was not findable. Removed those three cards from overview; office surface renamed «مراقبة الوكلاء» in navigation and overview entry points. Monitoring remains journal-derived with rooms/desks/presence/live activity.
