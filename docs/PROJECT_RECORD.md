@@ -115,3 +115,7 @@ Operations rehearsal (NX21): `scripts/nx_backup.py` performs online SQLite backu
 ## D34 — 2026-12-20
 
 Documentation validation (NX24): `scripts/nx_docs.py` guards the handoff contract in CI — entry points exist and cross-reference START_HERE, every internal Markdown link resolves, the decision register is contiguous, and the release queue covers NX01–NX25 with owners and acceptance tests. Remaining NX24: API contract/Postman validation for product kits and fresh-session handoff exercises per provider (with NX09).
+
+## D35 — 2026-12-20
+
+Owner direction confirmed: finish the dashboard as the operating surface first — a settings page linking every project repository and MCP — then onboard IBP as the first live trial of developing through the system, then the remaining projects. Implemented: persistent console project registry (SQLite `projects` table merged over `NX_PROJECTS` env entries, source-labelled), owner-authenticated `/api/projects` add/remove with repo-link validation, settings UI with project linking form, MCP client configuration snippet and budget display. Linking remains identity/navigation plus scan/development preparation; code scanning still needs a trusted read-only checkout on the server, and project development proceeds by branch and reviewed PR. Next: deploy, link IBP in settings, onboard `nx-ibp` (preview/apply/check, project context from real evidence), and run the first development task through the system.

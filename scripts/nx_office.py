@@ -99,12 +99,54 @@ def repo_url(repo):
     return 'https://github.com/' + repo
 
 
+def stored_projects():
+    try:
+        with closing(connect()) as db:
+            db.execute('CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, profile TEXT, repo TEXT, auto INTEGER, stamp INTEGER)')
+            rows = db.execute('SELECT id, profile, repo, auto FROM projects ORDER BY id').fetchall()
+    except Exception:
+        return {}
+    projects = {}
+    for ident, profile, repo, auto in rows:
+        entry = dict(profile=profile, auto=bool(auto), source='console')
+        if repo:
+            entry['repo'] = repo
+            entry['repo_url'] = repo_url(repo)
+        projects[ident] = entry
+    return projects
+
+
+def save_project(data):
+    ident = field(data, 'id', 60)
+    valid(re.fullmatch('[a-z0-9][a-z0-9-]{0,59}', ident))
+    profile = data.get('profile')
+    valid(profile in PROFILES)
+    repo = data.get('repo', '').strip() if isinstance(data.get('repo', ''), str) else ''
+    if repo.startswith('https://github.com/'):
+        repo = repo[len('https://github.com/'):].strip('/')
+    if repo.endswith('.git'):
+        repo = repo[:-4]
+    if repo:
+        repo_url(repo)  # validates owner/name shape
+    auto = data.get('auto') in (True, 'yes', 'on', 'true')
+    init()
+    with closing(connect()) as db, db:
+        if data.get('action') == 'remove':
+            db.execute('DELETE FROM projects WHERE id=?', (ident,))
+        else:
+            db.execute('INSERT OR REPLACE INTO projects VALUES (?,?,?,?,?)',
+                       (ident, profile, repo or None, int(auto), int(time.time() * 1000)))
+    notify()
+    return config()
+
+
+
 def config():
     projects = {}
     for key, value in PROJECTS.items():
         valid(re.fullmatch('[a-z0-9-]+', key) and value.get('profile') in PROFILES)
         valid(isinstance(value.get('auto', False), bool))
-        entry = dict(profile=value['profile'], auto=value.get('auto', False))
+        entry = dict(profile=value['profile'], auto=value.get('auto', False), source='env')
         if value.get('repo'):
             entry['repo'] = value['repo']
             entry['repo_url'] = repo_url(value['repo'])
@@ -112,6 +154,7 @@ def config():
     for key, value in PROVIDERS.items():
         valid(re.fullmatch('[a-z0-9-]+', key) and value['url'].startswith('https://')
               and value['model'] and re.fullmatch('NX_KEY_[A-Z0-9_]+',value['secret']))
+    projects.update(stored_projects())
     core_repo = os.getenv('NX_CORE_REPO', 'wa1eeed/nx-engineering-core')
     scopes = [s.strip() for s in os.getenv('NX_MCP_SCOPES', 'read').split(',') if s.strip()]
     valid(all(s in ('read', 'write') for s in scopes))
@@ -134,6 +177,7 @@ def init():
     with closing(connect()) as db, db:
         db.execute('CREATE TABLE IF NOT EXISTS journal (id INTEGER PRIMARY KEY AUTOINCREMENT, task TEXT, seq INTEGER, body TEXT, UNIQUE(task,seq))')
         db.execute('CREATE TABLE IF NOT EXISTS scans (project TEXT PRIMARY KEY, rev TEXT)')
+        db.execute('CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, profile TEXT, repo TEXT, auto INTEGER, stamp INTEGER)')
         for item in latest_rows(db):
             if item['state'] in ('running','queued'):
                 append(db,item,'blocked','توقف الخادم أثناء التنفيذ. تحقق قبل إعادة الطلب.')
@@ -160,7 +204,7 @@ def create(db,data):
         valid(data.get('profile') in PROFILES and data.get('flow') in FLOWS)
         item.update(profile=data['profile'],flow=data['flow'])
     if mode == 'scan':
-        valid(project in PROJECTS)
+        valid(project in PROJECTS or project in stored_projects())
     if mode == 'provider':
         valid(data.get('provider') in config()['providers'] and data.get('consent')=='yes')
         item['provider']=data['provider']
@@ -387,14 +431,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect('/login','')
         if not self.allowed():
             return
-        if self.path!='/api/tasks' or self.headers.get('X-NX')!='console' or self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
+        if self.path not in ('/api/tasks','/api/projects') or self.headers.get('X-NX')!='console' or self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
             return self.respond(403,{})
         try:
             n=int(self.headers['Content-Length'])
             valid(0<n<=8000)
             data=json.loads(self.rfile.read(n))
             valid(type(data) is dict)
-            result=write(data)
+            result=save_project(data) if self.path=='/api/projects' else write(data)
         except (KeyError,ValueError,TypeError,sqlite3.IntegrityError):
             return self.respond(409,{})
         self.respond(200,result)

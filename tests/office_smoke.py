@@ -39,6 +39,8 @@ assert cookie
 assert b'app.js' in request('/')
 assert len(request('/app.js'))>10000
 assert 'ibp' in request('/api/config')['profiles']
+linked=request('/api/projects',dict(id='ibp',profile='ibp',repo='https://github.com/wa1eeed/nx-ibp.git'))
+assert linked['projects']['ibp']['repo_url']=='https://github.com/wa1eeed/nx-ibp',linked
 data=dict(project='demo',expert='technical-lead',title='Fixture',mode='manual')
 request('/api/tasks',data,403,'https://untrusted.invalid')
 request('/api/tasks',dict(data,mode='provider',provider='not-configured'),409)

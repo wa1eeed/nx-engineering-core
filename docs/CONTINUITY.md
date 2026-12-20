@@ -106,3 +106,9 @@ The owner shared the ChatGPT conversation in which Core and the console were bui
 - Visibility: the build chat debated public vs private and uploaded while public; D18 settled this as public with sanitized content only. Private product/security material stays out.
 - Access note: a third-party connector was granted broad repository access during the build; least-privilege scoping to selected repositories remains the standing recommendation.
 - Commercial sequence from the build chat (IBP readiness, iSales, NX Connect integration skills) is owner strategy context, not Core scope; Core serves it through onboarding and distribution.
+
+## 2026-12-20 — D35: dashboard project settings, IBP first
+
+- Owner confirmed the sequence: complete the dashboard/settings linking, then onboard and develop IBP through the system as the first trial, then other projects.
+- Implemented on branch `feat/dashboard-project-settings` (stacked on `docs/chatgpt-reconciliation`): persistent project registry, /api/projects, settings UI (link form, repo links, MCP snippet, budgets), smoke coverage.
+- Next: push/merge/deploy (owner approval), link IBP in settings, onboard nx-ibp with preview/apply/check and evidence-based project context, first supervised development task.

@@ -18,7 +18,7 @@ Optional NX_PROJECTS runtime JSON example:
 
     {"demo":{"profile":"generic","auto":false,"repo":"wa1eeed/demo"}}
 
-The optional `repo` field (`owner/name`) links the project repository in the console and MCP status; it is identity/navigation only and grants no file access. `NX_CORE_REPO` overrides the central repository identity (default `wa1eeed/nx-engineering-core`). `NX_MCP_SCOPES` (`read` default, or `read,write`) controls the operator MCP server described in [MCP](MCP.md); the MCP process runs on the operator's client machine against a trusted checkout, not inside this container.
+Projects can also be linked from the console settings page (stored in the journal database, source-labelled `console`, overriding env entries); env `NX_PROJECTS` remains for server-mounted scan checkouts. The optional `repo` field (`owner/name`) links the project repository in the console and MCP status; it is identity/navigation only and grants no file access. `NX_CORE_REPO` overrides the central repository identity (default `wa1eeed/nx-engineering-core`). `NX_MCP_SCOPES` (`read` default, or `read,write`) controls the operator MCP server described in [MCP](MCP.md); the MCP process runs on the operator's client machine against a trusted checkout, not inside this container.
 
 Mount the full trusted Git checkout read-only at /projects/demo, including its .git directory. Ensure the Git working copy is owned by UID 10001 and readable. Do not disable Git ownership protections. Do not mount Docker sockets or production secrets. With auto true the first local check can start immediately and the scheduler checks every five minutes for scans due after 24 hours. No automated external calls, patches, commits, migrations or deployments.
 

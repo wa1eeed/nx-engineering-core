@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Dashboard project settings (D35): persistent project/repo registry in the console, MCP configuration snippet and budget display; IBP is the first onboarding trial.
 - Add documentation continuity validation (D34) to CI: links, decisions, release queue, entry points.
 - Add journal backup/restore rehearsal (D33) with integrity checks and overwrite refusal.
 - Add compliance expiry reminders (D32) with private obligations and idempotent journal tasks.

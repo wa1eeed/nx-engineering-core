@@ -33,6 +33,20 @@ class OfficeTests(unittest.TestCase):
         with patch.dict(app.PROJECTS, {'demo': dict(profile='generic', repo='../evil')}, clear=True):
             self.assertRaises(ValueError, app.config)
 
+    def test_console_project_settings(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(app,'DB',folder+'/db'):
+            app.init()
+            cfg = app.save_project(dict(id='ibp', profile='ibp',
+                                        repo='https://github.com/wa1eeed/nx-ibp.git'))
+            self.assertEqual(cfg['projects']['ibp']['repo'], 'wa1eeed/nx-ibp')
+            self.assertEqual(cfg['projects']['ibp']['source'], 'console')
+            self.assertRaises(ValueError, app.save_project,
+                              dict(id='Bad Id', profile='ibp', repo=''))
+            self.assertRaises(ValueError, app.save_project,
+                              dict(id='x', profile='ibp', repo='../evil'))
+            cfg = app.save_project(dict(id='ibp', profile='ibp', action='remove'))
+            self.assertNotIn('ibp', cfg['projects'])
+
     def test_project_scan_followups(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(app,'DB',folder+'/db'):
             app.init()

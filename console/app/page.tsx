@@ -48,6 +48,7 @@ export default function Page(){
  const match=(v:string)=>v.toLowerCase().includes(q.trim().toLowerCase())
  function go(t:number){T(t);Q('');F('');M(null)}
  async function save(data:any){B(true);try{let res=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();P('');go(2);await refresh()}catch{E('تعذر الحفظ. حدّث السجل وتحقق من آخر تعديل.')}finally{B(false)}}
+ async function saveProject(data:any){B(true);try{let res=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();K(await res.json());E('')}catch{E('تعذر حفظ المشروع. تحقق من المعرف وملف المشروع ورابط الريبو.')}finally{B(false)}}
  function task(r:Row){return <button className="line" key={r.task} onClick={()=>M({r})}><div><b>{r.title}</b><small>{r.project} · {role(r.expert)}</small></div><span className={r.state}>{states[r.state]}</span><ChevronLeft size={16}/></button>}
  function history(data:Row[]){return data.map(r=><div className="log" key={r.task+r.seq}><b>{r.title} · {states[r.state]}</b><small>{role(r.expert)} · {new Date(r.stamp).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh'})}</small>{r.note}</div>)}
  function person(i:number){M({i})}
@@ -72,7 +73,7 @@ export default function Page(){
 <button onClick={()=>add(0,'خطة مشروع جديد','plan')}>تخطيط مشروع جديد<small>اختيار الخبراء والمهارات</small></button>
 <button onClick={()=>add(0,'فحص مشروع قائم','scan')}>فحص مشروع قائم<small>{Object.keys(cfg.projects).length} مشروع مربوط بالقراءة فقط</small></button>
 <button onClick={()=>add(0,'','provider')}>طلب رأي خبير<small>{cfg.providers.length} مزود مهيأ · لا يغير الكود</small></button>
-<button onClick={()=>M({settings:true})}>إعدادات التشغيل<small>الفحص اليومي والمزودون</small></button>
+<button onClick={()=>M({settings:true})}>إعدادات المنظومة<small>ربط المشاريع والريبو وMCP</small></button>
 </div><div className="hero"><div><small>خطة الإطلاق　 /　 NX CORE</small><h2>جاهزية المنظومة</h2><p>المراجعة مستمرة · لم يُعتمد الإطلاق الإنتاجي</p>
  <div className="bar">{['Ready','Partial','Planned'].flatMap(s=>plan.filter(a=>a[2]===s).map(x=><i key={x[0]} className={s}/>))}</div>
  <div className="legend">{['Ready','Partial','Planned'].map(s=><b key={s}>{plan.filter(x=>x[2]===s).length} {states[s]}</b>)}</div></div>
@@ -94,13 +95,23 @@ export default function Page(){
  </main>
  {modal&&<div className="shade" onClick={()=>M(null)}><article role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>M(null)} aria-label="إغلاق"><X/></button>
  {error&&<p role="alert">{error}</p>}
- {modal.settings?<><h2>سياسة التشغيل</h2><h3>الفحص المحلي</h3>
-{Object.keys(cfg.projects).length===0&&<p>لا توجد مشاريع مربوطة. اربط نسخة Git للقراءة فقط عبر Coolify.</p>}
-{Object.entries(cfg.projects).map(([k,v]:any)=><div className="log" key={k}>{k} · {v.profile} · {v.auto?'كل 24 ساعة':'عند الطلب'}{v.repo_url&&<> · <a href={v.repo_url} target="_blank" rel="noreferrer">{v.repo} ↗</a></>}</div>)}
+ {modal.settings?<><h2>إعدادات المنظومة</h2><h3>المشاريع المربوطة</h3>
+{Object.keys(cfg.projects).length===0&&<p>لا توجد مشاريع مربوطة بعد. أضف أول مشروع من النموذج التالي، وابدأ بـ IBP.</p>}
+{Object.entries(cfg.projects).map(([k,v]:any)=><div className="log" key={k}><b>{k}</b> · {v.profile} · {v.auto?'فحص كل 24 ساعة':'فحص عند الطلب'} · {v.source==='env'?'من بيئة الخادم':'من إعدادات اللوحة'}{v.repo_url&&<> · <a href={v.repo_url} target="_blank" rel="noreferrer">{v.repo} ↗</a></>}{v.source!=='env'&&<button onClick={()=>saveProject({id:k,profile:v.profile,action:'remove'})}>إزالة</button>}</div>)}
+<form onSubmit={e=>{e.preventDefault();saveProject(Object.fromEntries(new FormData(e.currentTarget)))}}>
+<h3>ربط مشروع</h3>
+<label>معرف المشروع<input required name="id" pattern="[a-z0-9][a-z0-9-]*" placeholder="ibp" maxLength={60}/></label>
+<label>ملف المشروع<select name="profile">{cfg.profiles.map((v:string)=><option key={v}>{v}</option>)}</select></label>
+<label>رابط الريبو أو owner/name<input name="repo" dir="ltr" placeholder="https://github.com/wa1eeed/nx-ibp" maxLength={120}/></label>
+<label><input type="checkbox" name="auto" value="yes"/> فحص محلي تلقائي كل 24 ساعة (يتطلب نسخة Git مربوطة على الخادم)</label>
+<button className="primary" disabled={busy}>حفظ الربط</button></form>
+<p>الربط هنا هوية وتنقّل وتهيئة للفحص والتطوير عبر المنظومة. فحص الكود يحتاج نسخة Git للقراءة فقط على الخادم عند ‎/projects/&lt;id&gt;‎، وتطوير المشروع يتم بفرع وPR مراجع، لا بكتابة مباشرة.</p>
 <h3>المستودع المركزي</h3><p><a href={cfg.core_url||repo} target="_blank" rel="noreferrer">{cfg.core_repo||'wa1eeed/nx-engineering-core'} ↗</a></p>
-<h3>واجهة MCP للمشغل</h3><p>{cfg.mcp?<>النقل {cfg.mcp.transport} · النطاقات {cfg.mcp.scopes.join('، ')} · <span dir="ltr">{cfg.mcp.command}</span></>:'غير مهيأة'}</p>
+<h3>واجهة MCP للمشغل</h3><p>{cfg.mcp?<>النقل {cfg.mcp.transport} · النطاقات {cfg.mcp.scopes.join('، ')}</>:'غير مهيأة'}</p>
+<pre>{JSON.stringify({mcpServers:{'nx-engineering-core':{command:'python3',args:['/path/to/nx-engineering-core/scripts/nx_mcp.py'],env:{NX_MCP_SCOPES:(cfg.mcp?.scopes||['read']).join(',')}}}},null,2)}</pre>
+<h3>ميزانيات المزودين</h3>{Object.keys(cfg.budgets||{}).length?Object.entries(cfg.budgets).map(([k,v]:any)=><div className="log" key={k}>{k} · صرف اليوم ${v.spent_today_usd} من ${v.daily_usd} · سقف الطلب ${v.per_request_usd}</div>):<p>لا ميزانيات مهيأة؛ أي مزود بلا ميزانية مرفوض افتراضيا.</p>}
 <h3>مراجعة الذكاء الاصطناعي</h3><p>{cfg.providers.join('، ')||'لم يربط أي مزود'}</p>
-<p>تضبط الاتصالات في متغيرات بيئة الخادم. لا يوجد تنفيذ أو نشر تلقائي للكود. أدوات MCP للقراءة افتراضيا، والكتابة مقصورة على تسجيل مهمة يدوية بمفتاح عدم تكرار عند تفعيل نطاق write.</p>
+<p>لا يوجد تنفيذ أو نشر تلقائي للكود. أدوات MCP للقراءة افتراضيا، والكتابة مقصورة على تسجيل مهمة يدوية بمفتاح عدم تكرار عند تفعيل نطاق write.</p>
 <a href={repo+'/blob/main/docs/COOLIFY.md'} target="_blank" rel="noreferrer">دليل الربط والتشغيل ←</a></>:modal.add?<form onSubmit={e=>{e.preventDefault();save(Object.fromEntries(new FormData(e.currentTarget)))}}><h2>كيف تريد التعامل مع الطلب؟</h2>
 <label>طريقة العمل<select name="mode" value={mode} onChange={e=>A(e.target.value)}>
 <option value="manual">تسجيل يدوي بلا تشغيل</option><option value="plan">توليد خطة فريق محلية</option><option value="scan">تشغيل فحص المستودع</option><option value="provider">مراجعة نصية عبر مزود</option></select></label>
