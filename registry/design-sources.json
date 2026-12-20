@@ -530,18 +530,6 @@
     "guidance": "Plan accessible footer navigation, legal pages and contact links."
   },
   {
-    "name": "horizonx.so",
-    "url": "https://horizonx.so",
-    "roles": [
-      "creative-director",
-      "landing-designer"
-    ],
-    "status": "reference",
-    "scope": "marketing",
-    "licenseHint": "check terms",
-    "guidance": "Assess premium assets only after commercial and redistribution rights review."
-  },
-  {
     "name": "land-book.com",
     "url": "https://land-book.com",
     "roles": [
@@ -552,18 +540,6 @@
     "scope": "marketing",
     "licenseHint": "check terms",
     "guidance": "Compare landing page structure across industries. Produce original compositions."
-  },
-  {
-    "name": "boardui.com",
-    "url": "https://boardui.com",
-    "roles": [
-      "ui-ux-designer",
-      "enterprise-ux"
-    ],
-    "status": "reference",
-    "scope": "office",
-    "licenseHint": "check terms",
-    "guidance": "Study dashboard density, hierarchy and responsive navigation."
   },
   {
     "name": "impeccable.style",
@@ -746,5 +722,465 @@
     "scope": "web",
     "licenseHint": "check license per component (free components)",
     "guidance": "200+ free React components (owner-added D70). Pilot: verify license/revision per component before vendoring, record provenance, no paid/held assets, reduced-motion. Free/license-clear use only; any paid-license item is excluded and deleted from consideration (owner D70)."
+  },
+  {
+    "name": "transitions.dev",
+    "url": "https://transitions.dev",
+    "roles": [
+      "motion-designer",
+      "ui-ux-designer",
+      "frontend-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "free core; Pro paid excluded",
+    "guidance": "Essential UI transitions; use free core snippets only. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "orbui.dev",
+    "url": "https://orbui.dev",
+    "roles": [
+      "motion-designer",
+      "ui-ux-designer",
+      "frontend-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "office",
+    "licenseHint": "free components; Pro paid excluded",
+    "guidance": "AI-product React components (chat/tool-call/agent states); free source only. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "awesmos.com",
+    "url": "https://awesmos.com",
+    "roles": [
+      "landing-designer",
+      "creative-director",
+      "ui-ux-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "free components; paid plans excluded",
+    "guidance": "Animated landing components; free items only, reference otherwise. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "originkit.dev",
+    "url": "https://originkit.dev",
+    "roles": [
+      "landing-designer",
+      "creative-director",
+      "ui-ux-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "free copies; paid excluded",
+    "guidance": "Animated sections/heroes; free copies only. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "beui.dev",
+    "url": "https://beui.dev",
+    "roles": [
+      "motion-designer",
+      "ui-ux-designer",
+      "frontend-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT public library; Pro paid excluded",
+    "guidance": "Animated React components; public MIT library only. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "libraries.dev",
+    "url": "https://libraries.dev",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check terms per library",
+    "guidance": "Library discovery index; verify each library license before use. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "motion-primitives.com",
+    "url": "https://motion-primitives.com",
+    "roles": [
+      "motion-designer",
+      "ui-ux-designer",
+      "frontend-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Animated React primitives; reduced-motion required. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "cult-ui.com",
+    "url": "https://cult-ui.com",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "check component license",
+    "guidance": "shadcn-style components; verify license per component. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "animate-ui.com",
+    "url": "https://animate-ui.com",
+    "roles": [
+      "motion-designer",
+      "ui-ux-designer",
+      "frontend-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "check component license",
+    "guidance": "Animated components; verify license per component. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "ui.aceternity.com",
+    "url": "https://ui.aceternity.com",
+    "roles": [
+      "landing-designer",
+      "creative-director",
+      "ui-ux-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "free components; Pro paid excluded",
+    "guidance": "Marketing effects; free components only, never operational tables. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "21st.dev",
+    "url": "https://21st.dev",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check license per component",
+    "guidance": "Component community; verify author license per component. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "scrollshaders.com",
+    "url": "https://scrollshaders.com",
+    "roles": [
+      "motion-designer",
+      "ui-ux-designer",
+      "frontend-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check terms",
+    "guidance": "Animated shaders reference; performance budget required. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT free repo; paid Premium excluded",
+    "guidance": "Searchable styles/palettes/UX guidelines; treat output as default to beat, NX identity governs. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "vercel-labs/agent-skills",
+    "url": "https://github.com/vercel-labs/agent-skills",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check individual skills",
+    "guidance": "Vercel agent skills/guidelines; review each skill before adoption. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "tt-a1i/archify",
+    "url": "https://github.com/tt-a1i/archify",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check repository license",
+    "guidance": "Idea-to-diagram skill; verify license before reuse. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "cathrynlavery/diagram-design",
+    "url": "https://github.com/cathrynlavery/diagram-design",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check repository license",
+    "guidance": "Editorial diagram types; brand tokens + WCAG AA. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "Nutlope/hallmark",
+    "url": "https://github.com/Nutlope/hallmark",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check repository license",
+    "guidance": "Anti-template web design skill; verify license. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "JCodesMore/ai-website-cloner-template",
+    "url": "https://github.com/JCodesMore/ai-website-cloner-template",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check repository license; target-site rights",
+    "guidance": "Clone only sites NX owns or is licensed for; never copy third-party design/assets. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "zarazhangrui/frontend-slides",
+    "url": "https://github.com/zarazhangrui/frontend-slides",
+    "roles": [
+      "landing-designer",
+      "creative-director",
+      "ui-ux-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check repository license",
+    "guidance": "HTML presentations; verify license. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "jakubkrehel/skills",
+    "url": "https://github.com/jakubkrehel/skills",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check individual skills",
+    "guidance": "Polished-interface skills; review each before adoption. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "oso95/scroll-world",
+    "url": "https://github.com/oso95/scroll-world",
+    "roles": [
+      "motion-designer",
+      "ui-ux-designer",
+      "frontend-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check repository license",
+    "guidance": "Flight-style scroll landings; reduced-motion fallback. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "google-labs-code/stitch-skills",
+    "url": "https://github.com/google-labs-code/stitch-skills",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "check individual skills",
+    "guidance": "Google Stitch skills; review each before adoption. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "benjitaylor/skills",
+    "url": "https://github.com/benjitaylor/skills",
+    "roles": [
+      "motion-designer",
+      "ui-ux-designer",
+      "frontend-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "per-skill license; check before use",
+    "guidance": "Stageshow faux product UI demos; film self-check. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "penpot/penpot",
+    "url": "https://github.com/penpot/penpot",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "reference",
+    "scope": "web",
+    "licenseHint": "MPL-2.0",
+    "guidance": "Open-source design tool with code export. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "lucide-icons/lucide",
+    "url": "https://github.com/lucide-icons/lucide",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "ISC",
+    "guidance": "Consistent icon set; no emoji UI icons. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "floating-ui/floating-ui",
+    "url": "https://github.com/floating-ui/floating-ui",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Tooltip/menu positioning; RTL placement checks. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "clauderic/dnd-kit",
+    "url": "https://github.com/clauderic/dnd-kit",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Drag-and-drop; keyboard alternative required. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "microsoft/playwright",
+    "url": "https://github.com/microsoft/playwright",
+    "roles": [
+      "frontend-engineer",
+      "design-system-engineer",
+      "design-reviewer",
+      "qa-engineer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "Apache-2.0",
+    "guidance": "Real-browser verification, screenshots, contrast gates. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "landddding.com",
+    "url": "https://landddding.com",
+    "roles": [
+      "landing-designer",
+      "creative-director",
+      "ui-ux-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check terms per item",
+    "guidance": "Landing inspiration reference only. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "fontinlogo.com",
+    "url": "https://fontinlogo.com",
+    "roles": [
+      "landing-designer",
+      "creative-director",
+      "ui-ux-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check terms per item",
+    "guidance": "Brand-font identification reference only. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "on.design",
+    "url": "https://on.design",
+    "roles": [
+      "landing-designer",
+      "creative-director",
+      "ui-ux-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check terms per item",
+    "guidance": "Design community reference only. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "recent.design",
+    "url": "https://recent.design",
+    "roles": [
+      "landing-designer",
+      "creative-director",
+      "ui-ux-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check terms per item",
+    "guidance": "Award-site inspiration reference only. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "backgrounds.supply",
+    "url": "https://backgrounds.supply",
+    "roles": [
+      "landing-designer",
+      "creative-director",
+      "ui-ux-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check terms per item",
+    "guidance": "Background inspiration; verify asset license. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+  },
+  {
+    "name": "posts.design",
+    "url": "https://posts.design",
+    "roles": [
+      "landing-designer",
+      "creative-director",
+      "ui-ux-designer"
+    ],
+    "status": "reference",
+    "scope": "marketing",
+    "licenseHint": "check terms per item",
+    "guidance": "Brand-post inspiration reference only. Free/license-clear only (owner D71); paid/Pro/premium excluded."
   }
 ]

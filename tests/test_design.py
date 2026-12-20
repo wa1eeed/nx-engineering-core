@@ -44,3 +44,21 @@ class DesignTests(unittest.TestCase):
         self.assertRaises(ValueError,validate_selection,policy,report)
         row['decision']='reference'
         self.assertEqual(validate_selection(policy,report)['considered'][0],dict(source=reference,decision='reference',reason='Fixture'))
+
+    def test_d71_owner_sources_free_only(self):
+        rows = json.loads((ROOT / "design-sources.json").read_text())
+        names = {r["name"] for r in rows}
+        # Paid-license / premium sources deleted and never re-added (D71).
+        for banned in ("scrolltide.co", "horizonx.so", "boardui.com", "mobbin.com",
+                       "logotouse.com", "modulify.ai", "iconly.design"):
+            self.assertNotIn(banned, names)
+        for added in ("transitions.dev", "orbui.dev", "beui.dev", "libraries.dev",
+                      "motion-primitives.com", "cult-ui.com", "animate-ui.com",
+                      "21st.dev", "nextlevelbuilder/ui-ux-pro-max-skill",
+                      "cathrynlavery/diagram-design", "Nutlope/hallmark",
+                      "benjitaylor/skills", "penpot/penpot", "lucide-icons/lucide",
+                      "floating-ui/floating-ui", "clauderic/dnd-kit",
+                      "microsoft/playwright"):
+            self.assertIn(added, names)
+        self.assertEqual(len(rows), 85)
+        self.assertEqual(len(rows), len({r["url"] for r in rows}))
