@@ -75,7 +75,7 @@ class OfficeTests(unittest.TestCase):
             cfg = app.config()
             self.assertEqual(cfg['projects']['demo']['repo_url'], 'https://github.com/wa1eeed/demo')
             self.assertEqual(cfg['core_url'], 'https://github.com/wa1eeed/nx-engineering-core')
-            self.assertEqual(cfg['mcp']['transport'], 'stdio')
+            self.assertEqual(cfg['mcp']['transport'], 'http')
         with patch.dict(app.PROJECTS, {'demo': dict(profile='generic', repo='../evil')}, clear=True):
             self.assertRaises(ValueError, app.config)
 
