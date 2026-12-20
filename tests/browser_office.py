@@ -80,7 +80,7 @@ with sync_playwright() as playwright:
     # No explicit title and no manually assigned expert or flow.
     page.locator('.request-composer button[type=submit]').click()
     expect(page.locator('.workflow-card .request-title')).to_have_text(GOAL)
-    expect(page.locator('.dispatch-notice')).to_contain_text('لم يستلمها منفذ بعد')
+    expect(page.locator('.dispatch-notice')).to_contain_text('بانتظار بدء التنفيذ')
     expect(page.locator(WORK)).to_have_count(0)
     expect(page.locator('details.quick-request')).not_to_have_attribute('open','')
     idle = page.locator(STATION+'.nxo-idle').first
