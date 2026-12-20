@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Add design-system verification tests (D31): RTL shells, contrast, focus, reduced motion, accessible live regions.
 - Add blind expert evaluation harness (D30) with hashed outputs and reviewer/provider separation.
 - Virtual office liveness (D29): accessible live event log, stale/overdue indicators, full reduced-motion handling.
 - Add administration proposals (D28): validated expert/skill changes with fingerprint, diff preview and feature-branch-only apply for reviewed PRs.

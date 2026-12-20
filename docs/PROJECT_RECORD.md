@@ -99,3 +99,7 @@ Virtual office liveness (NX15): the office view now shows an accessible recent-e
 ## D30 — 2026-12-20
 
 Blind expert evaluations (NX16): `scripts/nx_eval.py` issues calibration assignments from each expert's registered scenario/criterion without provider identity in the brief, hashes outputs instead of storing them, enforces reviewer/provider separation, and aggregates first-pass rate, rework and evidence coverage per expert/provider in a private ledger outside Core. Small samples are calibration evidence, not provider rankings. Remaining NX16: scheduled blind rounds across providers (NX09), regression comparison between registry versions, and console reporting.
+
+## D31 — 2026-12-20
+
+Design-system verification (NX17): deterministic tests (`tests/test_design_system.py`) now guard the console against the design standard — Arabic RTL shells with responsive viewport, Tajawal-first stack, visible focus, reduced motion including hover transforms, narrow-width layout, WCAG AA contrast (≥4.5) for the core text/background pairs in use, accessible live regions/labels/alerts, keyboard dialog dismissal, and no emoji as icons. Remaining NX17: browser-based keyboard/screen-reader/zoom passes, English LTR story, native mobile checks and asset/license inventory.

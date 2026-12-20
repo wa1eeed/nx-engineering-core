@@ -76,3 +76,8 @@ Follow [Coolify](COOLIFY.md). The root Dockerfile uses console/app/page.tsx and 
 
 - Implemented on branch `feat/nx16-expert-evaluations` (stacked on `feat/nx15-virtual-office`): blind calibration assignments, hashed outputs, self-review denial, first-pass/rework/evidence aggregates in a private ledger.
 - Remaining NX16: scheduled provider rounds (with NX09), regression comparison, console reporting. Next: NX17 design-system verification.
+
+## 2026-12-20 — D31: design-system verification (NX17)
+
+- Implemented on branch `feat/nx17-design-system` (stacked on `feat/nx16-expert-evaluations`): deterministic design tests for RTL, typography, focus, motion, narrow layout, contrast and accessible regions; all passing against the current console without visual changes.
+- Remaining NX17: browser accessibility passes, English LTR, native mobile, asset/license inventory. Next in plan: NX18 compliance expiry reminders, NX19 security review support, NX21 operations rehearsals.
