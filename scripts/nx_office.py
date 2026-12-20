@@ -463,12 +463,13 @@ def schedule():
 
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version='HTTP/1.1'
     def respond(self,status,data,kind='application/json'):
         raw=data if isinstance(data,bytes) else json.dumps(data).encode()
         self.send_response(status)
         self.send_header('Content-Type',kind)
         self.send_header('Content-Length',str(len(raw)))
-        self.send_header('Cache-Control','no-store')
+        self.send_header('Cache-Control','no-store'); self.send_header('Connection','close')
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Content-Security-Policy',"form-action 'self'; default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
         if status==401:
@@ -479,7 +480,7 @@ class Handler(BaseHTTPRequestHandler):
     def redirect(self, path, token=None):
         self.send_response(303)
         self.send_header('Location',path)
-        self.send_header('Cache-Control','no-store')
+        self.send_header('Cache-Control','no-store'); self.send_header('Connection','close')
         if token is not None:
             flags = '; Secure' if os.environ['NX_ORIGIN'].startswith('https://') else ''
             self.send_header('Set-Cookie',f'nx_session={token}; Max-Age={28800 if token else 0}; Path=/; HttpOnly; SameSite=Lax'+flags)
@@ -508,7 +509,7 @@ class Handler(BaseHTTPRequestHandler):
     def stream(self):
         self.send_response(200)
         self.send_header('Content-Type','text/event-stream')
-        self.send_header('Cache-Control','no-store')
+        self.send_header('Cache-Control','no-store'); self.send_header('Connection','close')
         self.send_header('X-Accel-Buffering','no')
         self.end_headers()
         last=-1
