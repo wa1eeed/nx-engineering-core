@@ -80,3 +80,8 @@ details summary{cursor:pointer;font-weight:800}
 .cardactions button{border:1px solid var(--line);border-radius:11px;padding:8px 13px;font-weight:700;background:#fff}
 .cardactions button:hover{border-color:var(--accent-2)}
 .cardactions .primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* nx-website admin patterns (D42): grouped sidebar, pretitle breadcrumb */
+.navgroup{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.navgroup>span{font-size:11px;font-weight:800;letter-spacing:.06em;color:#8a94a6;padding:0 12px 4px}
+.pretitle{display:block;font-size:12px;font-weight:700;color:var(--accent-2);margin-bottom:2px}
