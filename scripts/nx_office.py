@@ -89,7 +89,14 @@ def health():
         version = (ROOT/'VERSION').read_text().strip()
     except OSError:
         version = 'unknown'
-    return dict(ok=True, revision=revision, version=version or 'unknown')
+    try:
+        init()
+        with closing(connect()) as db:
+            providers=db.execute('SELECT COUNT(*) FROM mcp_providers').fetchone()[0]
+            tasks=db.execute('SELECT COUNT(*) FROM journal').fetchone()[0]
+    except Exception:
+        providers=tasks=-1
+    return dict(ok=True, revision=revision, version=version or 'unknown', mcp_providers=providers, journal=tasks)
 
 
 REPO = r'[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9][A-Za-z0-9._-]*'
