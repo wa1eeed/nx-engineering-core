@@ -26,10 +26,11 @@ def request(path, data=None, status=200, source=origin):
 
 for _ in range(40):
     try:
-        request('/health')
+        health=request('/health')
         break
     except OSError:
         time.sleep(.5)
+assert health['ok'] is True and health['revision'] and health['version'],health
 request('/api/tasks',status=401)
 request('/login',dict(email='invalid@example.invalid',password='wrong'),303)
 request('/api/config',status=401)

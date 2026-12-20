@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Report deployed revision and version from the console `/health` endpoint (NX_REVISION build argument) so the VPS build can be verified against the reviewed commit; correct stale console handoff and owner-guide notes to the D23 self-hosted target.
 - Add independent Coolify image, persistent owner journal, session login, live event updates, local planning and read-only scanning plus optional provider advice.
 - Add release owners and acceptance checks, portable console application layer, catalog generation and database fixture tests.
 - Validate scoped provider response forms without auto-approval. Record the verified first main observer run.

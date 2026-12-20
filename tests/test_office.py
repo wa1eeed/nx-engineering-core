@@ -11,6 +11,18 @@ from nx_assess import assess
 
 
 class OfficeTests(unittest.TestCase):
+    def test_health_reports_deployed_revision(self):
+        with patch.dict(os.environ, NX_REVISION='F4867428008FF527398D84FF58A27E0A8BC3B7BE'):
+            self.assertEqual(app.health()['revision'], 'f4867428008ff527398d84ff58a27e0a8bc3b7be')
+            self.assertTrue(app.health()['ok'])
+            self.assertTrue(app.health()['version'])
+        with patch.dict(os.environ, NX_REVISION='not a revision; rm -rf'):
+            self.assertEqual(app.health()['revision'], 'unknown')
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop('NX_REVISION', None)
+            self.assertEqual(app.health()['revision'], 'unknown')
+
+
     def test_project_scan_followups(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(app,'DB',folder+'/db'):
             app.init()

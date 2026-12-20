@@ -79,6 +79,17 @@ def field(data, key, limit=120):
     return value.strip()
 
 
+def health():
+    revision = os.getenv('NX_REVISION', '').strip().lower()
+    if not re.fullmatch(r'[0-9a-f]{7,40}', revision):
+        revision = 'unknown'
+    try:
+        version = (ROOT/'VERSION').read_text().strip()
+    except OSError:
+        version = 'unknown'
+    return dict(ok=True, revision=revision, version=version or 'unknown')
+
+
 def config():
     for key, value in PROJECTS.items():
         valid(re.fullmatch('[a-z0-9-]+', key) and value.get('profile') in PROFILES)
@@ -303,8 +314,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,html.replace('<!--notice-->', 'تعذر الدخول. تحقق من بياناتك أو حاول بعد دقيقة.' if '?' in self.path else '').encode(),'text/html; charset=utf-8')
         if self.path=='/app.css':
             return self.respond(200,(STATIC/'app.css').read_bytes(),'text/css')
-        if self.path=='/health': 
-            return self.respond(200,{'ok':True})
+        if self.path=='/health':
+            return self.respond(200,health())
         if not self.allowed():
             return
         if self.path=='/api/events':

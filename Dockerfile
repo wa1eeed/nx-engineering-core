@@ -17,7 +17,8 @@ COPY docs/RELEASE_QUEUE.md docs/
 COPY VERSION .
 COPY --from=ui /app/console/vps/public console/vps/public
 USER office
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ARG NX_REVISION=unknown
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 NX_REVISION=$NX_REVISION
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=3)"
 CMD ["python","scripts/nx_office.py"]
