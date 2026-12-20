@@ -1,0 +1,7 @@
+# NX Engineering Core — maintainer instructions
+This repository is an internal standards distributor, not a product runtime.
+- Source files are authoritative. Update standards, skills, profiles and roles once; generate tool adapters through scripts/nx_sync.py.
+- Keep bootstrap offline, dependency-free, reviewable and non-destructive. Never add secrets, production endpoints, tenant data, or broad tool permissions.
+- All changes require tests and a reviewed release. Run python3 -m unittest discover -s tests -v before submitting.
+- Do not write to external project repositories or publish versions without explicit scope and owner approval.
+- Distinguish implemented, tested, and proposed functionality. Preserve backward compatibility and document changes.

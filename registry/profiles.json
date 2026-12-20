@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "profiles": {
+    "generic": {
+      "sectors": []
+    },
+    "ibp": {
+      "sectors": [
+        "insurance"
+      ]
+    },
+    "carz": {
+      "sectors": [
+        "marketplace"
+      ]
+    },
+    "nx-connect": {
+      "sectors": [
+        "payments",
+        "integrations"
+      ]
+    },
+    "nx-trust": {
+      "sectors": [
+        "digital-trust",
+        "integrations"
+      ]
+    },
+    "isales": {
+      "sectors": [
+        "sales",
+        "integrations"
+      ]
+    },
+    "bznss": {
+      "sectors": [
+        "business-applications"
+      ]
+    },
+    "naqlah": {
+      "sectors": [
+        "logistics"
+      ]
+    },
+    "admin-hub": {
+      "sectors": [
+        "internal-operations",
+        "integrations"
+      ]
+    },
+    "media-office": {
+      "sectors": [
+        "media",
+        "internal-operations"
+      ]
+    }
+  }
+}

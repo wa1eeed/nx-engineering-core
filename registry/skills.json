@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "skills": [
+    {
+      "id": "nx-api-mcp-integration",
+      "scope": "global",
+      "status": "active",
+      "sectors": [],
+      "projects": [],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-handoff",
+      "scope": "global",
+      "status": "active",
+      "sectors": [],
+      "projects": [],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-release-readiness",
+      "scope": "global",
+      "status": "active",
+      "sectors": [],
+      "projects": [],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-saas-architecture",
+      "scope": "global",
+      "status": "active",
+      "sectors": [],
+      "projects": [],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-security-review",
+      "scope": "global",
+      "status": "active",
+      "sectors": [],
+      "projects": [],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-task-planning",
+      "scope": "global",
+      "status": "active",
+      "sectors": [],
+      "projects": [],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-test-and-review",
+      "scope": "global",
+      "status": "active",
+      "sectors": [],
+      "projects": [],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-ui-quality",
+      "scope": "global",
+      "status": "active",
+      "sectors": [],
+      "projects": [],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-frontend-design",
+      "scope": "global",
+      "status": "active",
+      "sectors": [],
+      "projects": [],
+      "origin": "adapted",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-insurance-workflows",
+      "scope": "sector",
+      "status": "active",
+      "sectors": [
+        "insurance"
+      ],
+      "projects": [],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-payment-workflows",
+      "scope": "sector",
+      "status": "active",
+      "sectors": [
+        "payments"
+      ],
+      "projects": [],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-digital-trust-workflows",
+      "scope": "sector",
+      "status": "active",
+      "sectors": [
+        "digital-trust"
+      ],
+      "projects": [],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-mcp-builder",
+      "scope": "sector",
+      "status": "active",
+      "sectors": [
+        "integrations"
+      ],
+      "projects": [],
+      "origin": "adapted",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-ibp-document-review",
+      "scope": "project",
+      "status": "active",
+      "sectors": [],
+      "projects": [
+        "ibp"
+      ],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-connect-provider-routing",
+      "scope": "project",
+      "status": "active",
+      "sectors": [],
+      "projects": [
+        "nx-connect"
+      ],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-carz-marketplace",
+      "scope": "project",
+      "status": "active",
+      "sectors": [],
+      "projects": [
+        "carz"
+      ],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-isales-outreach",
+      "scope": "project",
+      "status": "active",
+      "sectors": [],
+      "projects": [
+        "isales"
+      ],
+      "origin": "nx",
+      "version": "0.2.0"
+    },
+    {
+      "id": "nx-webapp-testing-lab",
+      "scope": "experimental",
+      "status": "experimental",
+      "sectors": [],
+      "projects": [],
+      "origin": "adapted",
+      "version": "0.2.0"
+    }
+  ]
+}

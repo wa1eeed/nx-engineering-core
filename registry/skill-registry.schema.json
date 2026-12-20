@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NX skill registry",
+  "type": "object",
+  "required": ["schema", "skills"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": 1},
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "version", "scope", "status", "sectors", "projects", "origin"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64},
+          "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+          "scope": {"enum": ["global", "sector", "project", "experimental"]},
+          "status": {"enum": ["active", "experimental", "draft", "retired"]},
+          "sectors": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+          "projects": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+          "origin": {"enum": ["nx", "adapted"]}
+        },
+        "allOf": [
+          {"if":{"properties":{"scope":{"const":"global"}}},"then":{"properties":{"sectors":{"maxItems":0},"projects":{"maxItems":0},"status":{"enum":["active","draft","retired"]}}}},
+          {"if":{"properties":{"scope":{"const":"sector"}}},"then":{"properties":{"sectors":{"minItems":1},"projects":{"maxItems":0},"status":{"enum":["active","draft","retired"]}}}},
+          {"if":{"properties":{"scope":{"const":"project"}}},"then":{"properties":{"projects":{"minItems":1},"sectors":{"maxItems":0},"status":{"enum":["active","draft","retired"]}}}},
+          {"if":{"properties":{"scope":{"const":"experimental"}}},"then":{"properties":{"projects":{"maxItems":0},"sectors":{"maxItems":0},"status":{"enum":["experimental","draft","retired"]}}}}
+        ]
+      }
+    }
+  }
+}

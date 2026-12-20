@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.2.0 — scoped registry and upstream adaptations
+- Versioned JSON registry for Global, Sector, Project and Experimental skills.
+- Profile and project identity resolution; persistent explicit experimental opt-ins, revocation and safe pruning of unchanged managed skill files.
+- Schema 2 installation manifest retains compatibility with schema 1.
+- Adapted three pinned Anthropic skill guides and three VoltAgent role definitions with exact upstream license/provenance; no upstream executable scripts.
+- Added insurance, payment, trust and project workflow skill guidance. Product profiles are onboarding assumptions, not inspected product facts.
+- Read-only JSON catalog CLI and control-plane integration contract for a future Admin Hub module.
+- Automated installer/scope tests; no remote project onboarding or actual native agent testing yet.
+
+## 0.1.0 — initial starter
+- Vendor-neutral engineering, security, quality, delivery and architecture policies.
+- Portable agent skills and role guidance, with separate Claude/Muse role adapters.
+- Safe preview-first installation, manifest drift checks, and non-destructive upgrades.
+- Product-specific context prompts, handoff templates and IBP pilot.
+- Local automated tests; native agent interoperability is not yet empirically certified.
