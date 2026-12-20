@@ -64,6 +64,40 @@ for _ in range(40):
         break
     time.sleep(.2)
 assert r['state']=='review' and 'enterprise-ux' in r['note'],r
+# Managed service: auto routing + actual named MCP claim, progress and evidence.
+assert request('/fonts/tajawal-arabic-700-normal.woff2')[:4]==b'wOF2'
+rw=request('/api/mcp-providers',dict(name='Fixture Executor',scopes='write'))['created']['token']
+ro=request('/api/mcp-providers',dict(name='Fixture Reader',scopes='read'))['created']['token']
+def rpc(token, method, params):
+    conn=http.client.HTTPConnection('127.0.0.1',8080,timeout=15)
+    conn.request('POST','/mcp',json.dumps(dict(jsonrpc='2.0',id=1,method=method,params=params)),{'Authorization':'Bearer '+token,'Content-Type':'application/json'})
+    res=conn.getresponse()
+    raw=json.loads(res.read())
+    assert res.status==200,raw
+    conn.close()
+    return raw
+tools=rpc(ro,'tools/list',{})['result']['tools']
+assert 'nx_work_claim' not in [x['name'] for x in tools]
+def call(name,args,token=rw):
+    return rpc(token,'tools/call',dict(name=name,arguments=args))
+assert 'error' in call('nx_work_claim',{},ro)
+service=request('/api/tasks',dict(mode='service',project='ibp',title='توثيق دليل المطور',note='Synthetic fixture',idempotency_key='http-fixture-service'))
+assert service['flow']=='documentation' and service['managed']
+claim=call('nx_work_claim',dict(pipeline=service['pipeline']))['result']['structuredContent']['task']
+assert claim['state']=='running' and claim['executor_name']=='Fixture Executor'
+args=dict(task=claim['task'],claim_id=claim['claim_id'],seq=claim['seq'])
+progress=call('nx_work_progress',dict(args,note='Checked a synthetic fixture'))['result']['structuredContent']
+assert progress['state']=='running'
+request('/health') # must not block a live claim
+finish=call('nx_work_finish',dict(args,seq=progress['seq'],state='done',evidence='Fixture plan evidence'))['result']['structuredContent']
+assert finish['state']=='done'
+doc=call('nx_work_claim',dict(pipeline=service['pipeline']))['result']['structuredContent']['task']
+assert doc['expert']=='documentation-engineer'
+result=call('nx_work_finish',dict(task=doc['task'],claim_id=doc['claim_id'],seq=doc['seq'],state='done',evidence='Fixture docs checked',learning=dict(kind='reference',scope='project',title='Fixture reusable source',summary='Synthetic example',source='fixture path @ fixture revision')))['result']['structuredContent']
+assert result['learning_id']
+proposal=next(x for x in request('/api/learning') if x['id']==result['learning_id'])
+assert proposal['status']=='proposed'
+assert request('/api/learning',dict(id=proposal['id'],status='accepted-for-pr'))['status']=='accepted-for-pr'
 old=cookie
 request('/logout',{},303)
 cookie=old

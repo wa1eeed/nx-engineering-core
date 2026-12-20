@@ -1,0 +1,133 @@
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+import nx_office as app
+from nx_service import classify
+
+
+class ManagedServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.work=tempfile.TemporaryDirectory()
+        self.addCleanup(self.work.cleanup)
+        self.db=patch.object(app,'DB',self.work.name+'/db')
+        self.db.start()
+        self.addCleanup(self.db.stop)
+        self.projects=patch.object(app,'PROJECTS',{})
+        self.projects.start()
+        self.addCleanup(self.projects.stop)
+        app.init()
+        app.save_project(dict(id='ibp',profile='ibp',repo='org/ibp'))
+        self.a=dict(id='a',name='Muse fixture',scopes=['read','write'])
+        self.b=dict(id='b',name='Codex fixture',scopes=['read','write'])
+        self.request=dict(mode='service',project='ibp',title='اقتـبس تصميم لوحة Admin Hub',note='تطوير واجهة وتجربة المستخدم',idempotency_key='fixture-request-1')
+
+    def test_classification(self):
+        for title,flow in [('تصميم لوحة التحكم','enterprise'),('مراجعة قاعدة البيانات','database'),
+                           ('ربط MCP','mcp'),('اختبار الأمن السيبراني','security'),('رفع staging','release'),
+                           ('ربط هيئة التأمين','government-integration'),('create a landing page','landing'),
+                           ('توثيق API','documentation'),('اكتب لنا شيئا','triage')]:
+            self.assertEqual(classify(title)['flow'],flow,title)
+
+    def test_idempotency_profile_scope_and_stage_order(self):
+        r=app.write(self.request)
+        self.assertEqual(r['flow'],'enterprise')
+        self.assertEqual(r['pipeline'],app.write(self.request)['pipeline'])
+        self.assertIn('nx-engineering-learning',r['skills'])
+        self.assertIn('nx-ibp-document-review',r['skills'])
+        self.assertRaises(ValueError,app.write,dict(self.request,project='unknown'))
+        self.assertRaises(ValueError,app.write,dict(self.request,title='مهمة أخرى'))
+        self.assertRaises(ValueError,app.write,dict(self.request,flow='database'))
+        rows=app.latest_rows(app.connect())
+        self.assertTrue(all(v['state']=='waiting' for v in rows if v['stage']>0))
+        self.assertTrue(all(v['state']=='open' for v in rows if v['stage']==0))
+
+    def test_lease_and_automatic_handoffs(self):
+        r=app.write(self.request)
+        p=app.claim_work(self.a,{'pipeline':r['pipeline']})
+        t=p['task']
+        self.assertEqual(t['state'],'running')
+        self.assertEqual(t['executor_name'],self.a['name'])
+        self.assertTrue(p['skill_paths'])
+        self.assertEqual(app.claim_work(self.a,{})['task']['claim_id'],t['claim_id'])
+        self.assertIsNone(app.claim_work(self.b,{})['task'])
+        args=dict(task=t['task'],claim_id=t['claim_id'],seq=t['seq'],note='Reviewed fixture project context')
+        self.assertRaises(ValueError,app.update_work,self.b,args)
+        self.assertRaises(ValueError,app.write,dict(task=t['task'],seq=t['seq'],state='done',note='bypass'))
+        progress=app.update_work(self.a,args)
+        self.assertEqual(app.health()['ok'],True)
+        self.assertEqual(app.claim_work(self.a,{})['task']['state'],'running')
+        self.assertRaises(ValueError,app.update_work,self.a,args)
+        finish=dict(task=t['task'],claim_id=t['claim_id'],seq=progress['seq'],evidence='Fixture test: no source edits',state='done')
+        self.assertEqual(app.update_work(self.a,finish,True)['state'],'done')
+        self.assertEqual(app.update_work(self.a,finish,True)['state'],'done')
+        self.assertRaises(ValueError,app.update_work,self.a,dict(finish,evidence='conflicting evidence'),True)
+        next_=app.claim_work(self.b,{})['task']
+        self.assertEqual(next_['stage'],0)
+        app.update_work(self.b,dict(task=next_['task'],claim_id=next_['claim_id'],seq=next_['seq'],evidence='Fixture review complete',state='done'),True)
+        nxt=app.claim_work(self.a,{})
+        self.assertEqual(nxt['task']['stage'],1)
+        self.assertEqual(len(nxt['previous_results']),2)
+        self.assertTrue(nxt['task']['state']=='running')
+
+    def test_learning_proposal_and_owner_acceptance(self):
+        r=app.write(dict(self.request,title='توثيق دليل المطور',note='',idempotency_key='fixture-doc'))
+        first=app.claim_work(self.a,{})['task']
+        app.update_work(self.a,dict(task=first['task'],claim_id=first['claim_id'],seq=first['seq'],state='done',evidence='Fixture plan'),True)
+        doc=app.claim_work(self.b,{})['task']
+        self.assertEqual(doc['expert'],'documentation-engineer')
+        args=dict(task=doc['task'],claim_id=doc['claim_id'],seq=doc['seq'],state='done',evidence='Fixture documentation')
+        self.assertRaises(ValueError,app.update_work,self.b,args,True)
+        result=app.update_work(self.b,dict(args,learning=dict(kind='skill',scope='global',title='Fixture skill',summary='Generic lesson',source='org/ibp docs/example.md @ fixture')),True)
+        with app.connect() as db: items=app.learning_items(db)
+        self.assertEqual(len(items),1)
+        self.assertEqual(items[0]['status'],'proposed')
+        self.assertEqual(result['learning_id'],items[0]['id'])
+        self.assertEqual(app.review_learning(dict(id=items[0]['id'],status='accepted-for-pr'))['status'],'accepted-for-pr')
+        self.assertRaises(ValueError,app.review_learning,dict(id=items[0]['id'],status='dismissed'))
+
+    def test_expiry_and_read_scope(self):
+        app.write(self.request)
+        self.assertRaises(ValueError,app.claim_work,dict(id='read',scopes=['read']),{})
+        p=app.claim_work(self.a,{})['task']
+        with patch.object(app.time,'time',return_value=p['claim_until']/1000+1):
+            self.assertIsNone(app.claim_work(self.b,{})['task'])
+            self.assertRaises(ValueError,app.update_work,self.a,dict(task=p['task'],claim_id=p['claim_id'],seq=p['seq'],note='late'))
+        rows=app.latest_rows(app.connect())
+        self.assertEqual(next(r for r in rows if r['task']==p['task'])['state'],'blocked')
+
+    def test_repo_alias_and_relink(self):
+        app.write(self.request)
+        one=app.claim_work(self.a,{})['task']
+        app.save_project(dict(id='alias',profile='generic',repo='ORG/IBP'))
+        app.write(dict(self.request,project='alias',idempotency_key='fixture-alias'))
+        self.assertIsNone(app.claim_work(self.b,{'project':'alias'})['task'])
+        app.save_project(dict(id='ibp',profile='ibp',repo='org/new'))
+        self.assertRaises(ValueError,app.update_work,self.a,dict(task=one['task'],claim_id=one['claim_id'],seq=one['seq'],note='stale repo'))
+        self.assertIsNone(app.claim_work(self.b,{'project':'ibp'})['task'])
+        with app.connect() as db:
+            self.assertEqual(next(x for x in app.latest_rows(db) if x['task']==one['task'])['state'],'blocked')
+
+    def test_revoke_named_executor(self):
+        app.write(self.request)
+        created=app.save_mcp_provider(dict(name='Fixture',scopes='write'))['created']
+        actor=app.mcp_identity('Bearer '+created['token'])
+        row=app.claim_work(actor,{})['task']
+        result=app.save_mcp_provider(dict(action='remove',id=actor['id']))
+        self.assertNotIn(actor['id'],[x['id'] for x in result['providers']])
+        self.assertIsNone(app.mcp_identity('Bearer '+created['token']))
+        self.assertRaises(ValueError,app.claim_work,actor,{})
+        with app.connect() as db:
+            self.assertEqual(next(x for x in app.latest_rows(db) if x['task']==row['task'])['state'],'blocked')
+
+    def test_ambiguous_classification(self):
+        self.assertEqual(classify('integrate two services')['flow'],'engineering')
+        self.assertEqual(classify('لا تنشر التغيير، أصلح خلل الواجهة')['flow'],'triage')
+
+
+if __name__=='__main__':
+    unittest.main()

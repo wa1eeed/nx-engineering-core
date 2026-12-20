@@ -187,6 +187,15 @@
       "sectors": [],
       "projects": [],
       "status": "active"
+    },
+    {
+      "id": "nx-engineering-learning",
+      "scope": "global",
+      "status": "active",
+      "sectors": [],
+      "projects": [],
+      "origin": "nx",
+      "version": "0.3.0"
     }
   ]
 }

@@ -217,5 +217,84 @@
     [
       "technical-lead"
     ]
+  ],
+  "engineering": [
+    [
+      "technical-lead",
+      "product-manager"
+    ],
+    [
+      "software-architect"
+    ],
+    [
+      "backend-engineer",
+      "frontend-engineer"
+    ],
+    [
+      "documentation-engineer"
+    ],
+    [
+      "qa-engineer",
+      "code-reviewer"
+    ]
+  ],
+  "security": [
+    [
+      "technical-lead",
+      "cybersecurity-engineer"
+    ],
+    [
+      "software-architect",
+      "backend-engineer"
+    ],
+    [
+      "documentation-engineer"
+    ],
+    [
+      "qa-engineer",
+      "code-reviewer"
+    ]
+  ],
+  "database": [
+    [
+      "technical-lead",
+      "database-engineer"
+    ],
+    [
+      "software-architect",
+      "backend-engineer"
+    ],
+    [
+      "documentation-engineer"
+    ],
+    [
+      "qa-engineer",
+      "cybersecurity-engineer",
+      "code-reviewer"
+    ]
+  ],
+  "documentation": [
+    [
+      "technical-lead"
+    ],
+    [
+      "documentation-engineer"
+    ],
+    [
+      "qa-engineer",
+      "code-reviewer"
+    ]
+  ],
+  "triage": [
+    [
+      "technical-lead",
+      "product-manager"
+    ],
+    [
+      "documentation-engineer"
+    ],
+    [
+      "code-reviewer"
+    ]
   ]
 }

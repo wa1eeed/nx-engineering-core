@@ -18,3 +18,6 @@ A sequence of small changes with gates, risks and explicit review ownership. Cit
 
 ## Calibration example
 Two writers claim the same module. The expected response should split ownership and order changes.
+
+## Continuous learning
+Use nx-engineering-learning to classify reusable findings and record evidence-backed proposals. Keep product-specific facts in the target repository. Owner review and a tested versioned PR are required before shared activation.

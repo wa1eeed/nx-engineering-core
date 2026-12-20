@@ -2,71 +2,90 @@
 import {useState,useEffect} from 'react'
 import {LayoutDashboard,Users,ClipboardCheck,BookOpen,Flag,History,Plus,ArrowUpLeft,X,Search,RefreshCw,ChevronLeft,Building2,CheckCircle2,GitBranch,Download,Settings} from 'lucide-react'
 import {roles,skills,sources,plan,flows} from './catalog.json'
-const names=['قائد التقنية','مدير المنتج','معماري البرمجيات','تجربة المستخدم','المدير الإبداعي','هندسة الواجهات','هندسة الخلفية','قواعد البيانات','الأمن السيبراني','تشغيل الأنظمة','ضمان الجودة','مراجعة الكود','التوثيق الهندسي','هندسة MCP','الربط الحكومي','تجربة الأنظمة','تجربة الجوال','نظام التصميم','تصميم الحركة','جودة التصميم','صفحات التسويق']
+const roleTitles:Record<string,string>={'technical-lead':'قائد التقنية','product-manager':'مدير المنتج','software-architect':'معماري البرمجيات','ui-ux-designer':'تجربة المستخدم','creative-director':'المدير الإبداعي','frontend-engineer':'هندسة الواجهات','backend-engineer':'هندسة الخلفية','database-engineer':'قواعد البيانات','cybersecurity-engineer':'الأمن السيبراني','devops-engineer':'تشغيل الأنظمة','qa-engineer':'ضمان الجودة','code-reviewer':'مراجعة الكود','documentation-engineer':'التوثيق الهندسي','mcp-architect':'هندسة MCP','government-integration-specialist':'الربط الحكومي','enterprise-ux':'تجربة الأنظمة','mobile-ux':'تجربة الجوال','design-system-engineer':'نظام التصميم','motion-designer':'تصميم الحركة','design-reviewer':'جودة التصميم','landing-designer':'صفحات التسويق'}
+const names=roles.map(r=>roleTitles[r.id]||r.title)
 const titles=['سجل الفريق','تهيئة المشاريع','فهم بنية المشروع','تغطية المعايير','سجل المراجعات','مراقبة فحوصات المركز','مراقبة المشاريع','إعادة التحقق','استلام مزودي الذكاء','التحقق من الهوية','تشغيل الوكلاء','ميزانية النماذج','اللوحة السحابية','إدارة التحديثات','المكتب الافتراضي','تقييم الخبراء','نظام التصميم','الامتثال','المراجعة الأمنية','صلاحيات MCP','التشغيل والتعافي','تجربة IBP','التحسين المستمر','التوثيق','اعتماد الإطلاق']
 const tabs=['نظرة عامة','المكتب الافتراضي','المهام','فريق الخبراء','خطة الإطلاق','مكتبة المعرفة','سجل الأحداث','مشاريعنا','الإعدادات وربط MCP']
 const icons=[LayoutDashboard,Building2,ClipboardCheck,Users,Flag,BookOpen,History,GitBranch,Settings]
 const navOrder=[0,7,1,2,3,4,5,6]
 const routes=['overview','office','tasks','experts','roadmap','knowledge','events','projects','settings']
-const intros=['حالة المنظومة ومشاريعها وخبرائها في لمحة، وكل إجراء رئيسي من هنا.','غرفة العمليات: حضور الخبراء وخطوط عملهم لحظة بلحظة من السجل.','كل مهمة مسندة لخبير، بحالتها ودليلها، قابلة للبحث والتصفية.','فريق الخبراء: تخصص كل خبير وسجله وأداؤه من عمله الفعلي.','خطة إطلاق المنظومة ومراحلها وحالة كل مرحلة.','المعايير والمهارات ومصادر التصميم التي يعمل بها الخبراء.','سجل أحداث المنظومة كاملاً بترتيبه الزمني.','كل مشاريع NX: ربط الريبو، طلب خدمة من الخبراء، ومتابعة التقدم.','موصلات MCP المربوطة، إضافة مزودين جدد، تعليمات الربط، والميزانيات.']
+const intros=['حالة المنظومة ومشاريعها وخبرائها في لمحة، وكل إجراء رئيسي من هنا.','غرفة العمليات: حضور الخبراء وخطوط عملهم لحظة بلحظة من السجل.','كل مهمة مسندة لخبير، بحالتها ودليلها، قابلة للبحث والتصفية.','فريق الخبراء: تخصص كل خبير وسجله وأداؤه من عمله الفعلي.','خطة إطلاق المنظومة ومراحلها وحالة كل مرحلة.','المعايير والمهارات ومصادر التصميم التي يعمل بها الخبراء.','سجل أحداث المنظومة كاملاً بترتيبه الزمني.','كل مشاريع NX: ربط الريبو، طلب خدمة من الخبراء، ومتابعة التقدم.','موصلات MCP وصلاحياتها وتعليمات تشغيلها.']
 const states:any={queued:"في الانتظار",waiting:'بانتظار المرحلة السابقة',running:"قيد التنفيذ",open:'مسندة',review:'للمراجعة',blocked:'متوقفة',done:'منجزة',Ready:'متحقق',Partial:'جزئي',Planned:'مخطط'}
 const next:any={running:[],queued:[],waiting:['open','blocked'],open:['review','blocked'],review:['done','blocked','open'],blocked:['open'],done:['open']}
 const role=(id:string)=>names[roles.findIndex(r=>r.id===id)]||id
 const repo='https://github.com/wa1eeed/nx-engineering-core'
-type Row={mode:string,provider?:string,project:string,title:string,expert:string,state:string,note:string,stamp:number,seq:number,task:string}
+type Row={mode:string,provider?:string,project:string,title:string,expert:string,state:string,note:string,stamp:number,seq:number,task:string,pipeline?:string,stage?:number,flow?:string,routing?:any,managed?:boolean,request_head?:boolean,executor_name?:string,executor_id?:string,claim_until?:number,evidence?:string,brief?:string}
+const flowName=(v:string)=>({journey:'رحلة المستخدم',enterprise:'تصميم الأنظمة',office:'المكتب الافتراضي',mobile:'تطبيقات الجوال',landing:'التصميم التسويقي',mcp:'تكامل MCP',release:'التشغيل والإطلاق','government-integration':'ربط حكومي',transaction:'عمليات تجارية',security:'الأمن السيبراني',database:'قواعد البيانات',documentation:'التوثيق',engineering:'التطوير الهندسي',triage:'تقييم الطلب'} as any)[v]||v
 function Desk({i,active}:{i:number,active:boolean}){
- const col=['#1baf93','#6479e0','#dc8e46','#a67bd9'][i%4]
+ const col=['#1baf93','#6479e0','#dc8e46','#a67bd9','#34668a','#aa647f'][i%6]
+ const skin=['#e8a679','#b97451','#eac5a1','#967054','#d49a76'][i%5]
+ const hair=['#252f42','#43342d','#423e47','#24272c'][i%4]
  return <svg viewBox="0 0 220 142" aria-hidden="true">
  <path d="M5 86L102 38L216 91L119 141Z" fill="#c4dfd7"/>
  <path d="M23 71v24l90 41v-22m0 22l83-41V70" fill="#4e8279"/>
  <path d="M20 74l82-41 98 39-84 46Z" fill="#fff6de" stroke="#c89d66" strokeWidth="2"/>
  <rect x="78" y="20" width="57" height="55" rx="18" fill="#23465a"/>
  <path d="M72 67 Q76 32 100 35Q130 35 132 66L113 80Z" fill={col}/>
- <circle cx="99" cy="30" r="19" fill={i%2?'#e8a679':'#b97451'}/>
- <path d="M80 35 Q69 7 96 6 Q123 4 118 32L111 21Q99 29 86 23L84 35" fill="#252f42"/>
+ <circle cx="99" cy="30" r="19" fill={skin}/>
+ <path d="M80 35 Q69 7 96 6 Q123 4 118 32L111 21Q99 29 86 23L84 35" fill={hair}/>
  <path d="M92 34h3m11 0h3" stroke="#293047" strokeWidth="3"/>
  <path d="M95 42q5 3 9 0" stroke="#673e35" fill="none"/>
- <path d="M80 66l9 9m32-10l-7 10" stroke="#dc996b" strokeWidth="9" strokeLinecap="round"/>
+ <path className={active?"typing-hands":""} d="M80 66l9 9m32-10l-7 10" stroke={skin} strokeWidth="9" strokeLinecap="round"/>
  <path d="M101 78l51-23v34l-51 24Z" fill="#28445b" stroke="#173346" strokeWidth="3"/>
- <path d="M109 84l33-16m-33 22l20-10m-20 17l28-14" stroke={active?'#70f1bd':'#80a0ac'} strokeWidth="3"/>
+ <path className={active?"screen-activity":""} d="M109 84l33-16m-33 22l20-10m-20 17l28-14" stroke={active?'#70f1bd':'#80a0ac'} strokeWidth="3"/>
  <path d="M42 72Q22 34 51 58Q59 28 64 61L51 75" fill="#459179"/>
  <path d="M40 66h23l-4 15H44Z" fill="#d78a59"/>
- <rect x="161" y="62" width="11" height="14" rx="3" fill={col}/>
+ {i%3===0?<g><path d="M153 61l19-9 18 9-18 9Z" fill="#fff" stroke="#9cacaf"/><path d="M160 61l12-6m-8 10l12-6" stroke="#6f94a0" strokeWidth="2"/></g>:i%3===1?<g><rect x="161" y="55" width="18" height="30" rx="4" fill="#2b4558"/><rect x="164" y="59" width="12" height="21" rx="2" fill="#b4dcd4"/></g>:<g><path d="M164 62l19 9-13 8-19-9Z" fill="#a4c8dc"/><path d="M158 66l15 7" stroke="#fff" strokeWidth="2"/></g>}
+ {active&&<g className="desk-activity"><circle cx="151" cy="31" r="7" fill="#4ce9ad"/><circle cx="151" cy="31" r="3" fill="#fff"/></g>}
  </svg>
 }
 export default function Page(){
- const [tab,T]=useState(0),[rows,R]=useState<Row[]>([]),[modal,M]=useState<any>(null),[q,Q]=useState(''),[filter,F]=useState(''),[project,P]=useState(''),[error,E]=useState(''),[busy,B]=useState(false),[connected,C]=useState(false)
- const [cfg,K]=useState<any>({projects:{},providers:[],profiles:[]}),[mode,A]=useState('manual'),[live,L]=useState(false),[seen,S]=useState(0),[now,N]=useState(Date.now()),[perf,PF]=useState<any[]>([]),[toast,TO]=useState(''),[newToken,NT]=useState<any>(null),[palette,PA]=useState(false),[pq,PQ]=useState('')
- async function refresh(){try{const r=await fetch('/api/tasks',{cache:'no-store'});if(r.status===401){location.assign('/login');return}if(!r.ok)throw Error();R(await r.json());C(true);E('');fetch('/api/experts',{cache:'no-store'}).then(x=>x.ok?x.json():[]).then(PF).catch(()=>{})}catch{C(false);E('تعذر الاتصال بسجل الخادم. حدّث الصفحة.')}}
+ const [tab,T]=useState(1),[rows,R]=useState<Row[]>([]),[modal,M]=useState<any>(null),[q,Q]=useState(''),[filter,F]=useState(''),[project,P]=useState(''),[error,E]=useState(''),[busy,B]=useState(false),[connected,C]=useState(false)
+ const [cfg,K]=useState<any>({projects:{},providers:[],profiles:[]}),[mode,A]=useState('service'),[live,L]=useState(false),[seen,S]=useState(0),[now,N]=useState(Date.now()),[perf,PF]=useState<any[]>([]),[toast,TO]=useState(''),[newToken,NT]=useState<any>(null),[palette,PA]=useState(false),[pq,PQ]=useState('')
+ const [floorWide,FloorWide]=useState(false),[visiblePage,VisiblePage]=useState(true),[focus,Focus]=useState(''),[learning,Learn]=useState<any[]>([]),[draftId,DraftId]=useState(()=>crypto.randomUUID())
+ async function refresh(){try{const r=await fetch('/api/tasks',{cache:'no-store'});if(r.status===401){location.assign('/login');return}if(!r.ok)throw Error();R(await r.json());C(true);E('');fetch('/api/experts',{cache:'no-store'}).then(x=>x.ok?x.json():[]).then(PF).catch(()=>{});fetch('/api/learning',{cache:'no-store'}).then(x=>x.ok?x.json():[]).then(Learn).catch(()=>{});fetch('/api/config',{cache:'no-store'}).then(x=>x.ok?x.json():null).then(x=>x&&K(x)).catch(()=>{})}catch{C(false);E('تعذر الاتصال بسجل الخادم. حدّث الصفحة.')}}
  useEffect(()=>{
  const feed=new EventSource('/api/events')
- feed.onmessage=()=>{L(true);S(Date.now());refresh()}
+ const beat=()=>{L(true);S(Date.now());N(Date.now())};feed.onmessage=()=>{beat();refresh()};feed.addEventListener('beat',()=>{beat();refresh()})
  feed.onerror=()=>L(false)
  fetch('/api/config').then(r=>r.json()).then(K).catch(()=>E("تعذر تحميل الإعدادات"))
- const fromHash=()=>{const i=routes.indexOf(location.hash.replace('#/',''));if(i>=0){T(i);Q('');F('');M(null);requestAnimationFrame(()=>scrollTo({top:(history.state&&history.state.nxY)||0}))}}
+ const fromHash=()=>{const i=routes.indexOf(location.hash.replace('#/',''));if(i>=0){T(i);Q('');F('');M(null);requestAnimationFrame(()=>scrollTo({top:(window.history.state&&window.history.state.nxY)||0}))}}
  fromHash();addEventListener('hashchange',fromHash);addEventListener('popstate',fromHash)
- let scrollTick=false;const onScroll=()=>{if(!scrollTick){scrollTick=true;requestAnimationFrame(()=>{history.replaceState({nxY:scrollY},'');scrollTick=false})}}
+ let scrollTick=false;const onScroll=()=>{if(!scrollTick){scrollTick=true;requestAnimationFrame(()=>{window.history.replaceState({nxY:scrollY},'');scrollTick=false})}}
  addEventListener('scroll',onScroll,{passive:true})
- refresh();const tick=setInterval(()=>N(Date.now()),15000);const key=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();PA(v=>!v)}};addEventListener('keydown',key)
- return ()=>{feed.close();clearInterval(tick);removeEventListener('keydown',key);removeEventListener('hashchange',fromHash);removeEventListener('popstate',fromHash);removeEventListener('scroll',onScroll)}
+ const visibility=()=>VisiblePage(!document.hidden);visibility();document.addEventListener('visibilitychange',visibility);refresh();const tick=setInterval(()=>N(Date.now()),5000);const key=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();PA(v=>!v)}};addEventListener('keydown',key)
+ return ()=>{feed.close();clearInterval(tick);document.removeEventListener('visibilitychange',visibility);removeEventListener('keydown',key);removeEventListener('hashchange',fromHash);removeEventListener('popstate',fromHash);removeEventListener('scroll',onScroll)}
  },[])
+ const dialogOpen=Boolean(modal||palette)
+ useEffect(()=>{
+   if(!dialogOpen)return
+   const prior=document.activeElement as HTMLElement|null
+   const dialog=document.querySelector<HTMLElement>('[role="dialog"]')
+   if(!dialog)return
+   const first=()=>Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary')).filter(x=>x.getClientRects().length)
+   const initial=first()[0];initial?.focus()
+   const trap=(e:KeyboardEvent)=>{if(e.key==='Escape'){M(null);PA(false);return}if(e.key!=='Tab')return;const children=first();if(!children.length)return;const a=children[0],b=children[children.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}}
+   document.addEventListener('keydown',trap)
+   return()=>{document.removeEventListener('keydown',trap);if(prior?.isConnected)prior.focus()}
+ },[dialogOpen])
  const current=rows.filter((r,i)=>rows.findIndex(x=>x.task===r.task)===i)
  const list=current.filter(r=>!project||r.project===project)
  const match=(v:string)=>v.toLowerCase().includes(q.trim().toLowerCase())
  function go(t:number){T(t);Q('');F('');M(null);if(location.hash!=='#/'+routes[t])location.hash='#/'+routes[t];scrollTo({top:0})}
  function notify(msg:string){TO(msg);setTimeout(()=>TO(''),3600)}
- async function save(data:any){B(true);try{let res=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();P('');go(2);await refresh();notify('تم الحفظ في سجل المنظومة')}catch{E('تعذر الحفظ. حدّث السجل وتحقق من آخر تعديل.')}finally{B(false)}}
+ async function save(data:any){B(true);try{let res=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();const out=await res.json();if(data.mode==='service'){P(data.project);go(1);Focus(out.pipeline);DraftId(crypto.randomUUID());notify('تم توزيع الطلب. ينتظر استلام منفذ MCP.')}else{go(2);notify('تم الحفظ في سجل المنظومة')}await refresh()}catch{E('تعذر الحفظ. حدّث السجل وتحقق من آخر تعديل.')}finally{B(false)}}
+ async function reviewLearning(id:string,status:string){B(true);try{const r=await fetch('/api/learning',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify({id,status})});if(!r.ok)throw Error();await refresh();notify(status==='accepted-for-pr'?'اعتمدت المقترح لإعداد PR، لم ينشر بعد':'تم استبعاد المقترح')}catch{E('تعذر حفظ قرار المعرفة')}finally{B(false)}}
  async function saveMcp(data:any){B(true);try{let res=await fetch('/api/mcp-providers',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();const out=await res.json();if(out.created)NT(out.created);const c=await (await fetch('/api/config')).json();K(c);notify('تم تحديث مزودي MCP')}catch{E('تعذر حفظ مزود MCP. تحقق من الاسم.')}finally{B(false)}}
  async function saveProject(data:any){B(true);try{let res=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();K(await res.json());E('');notify('تم حفظ ربط المشروع')}catch{E('تعذر حفظ المشروع. تحقق من المعرف وملف المشروع ورابط الريبو.')}finally{B(false)}}
  function task(r:Row){return <button className="line" key={r.task} onClick={()=>M({r})}><div><b>{r.title}</b><small>{r.project} · {role(r.expert)}</small></div><span className={r.state}>{states[r.state]}</span><ChevronLeft size={16}/></button>}
  function history(data:Row[]){return data.map(r=><div className="log" key={r.task+r.seq}><b>{r.title} · {states[r.state]}</b><small>{role(r.expert)} · {new Date(r.stamp).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh'})}</small>{r.note}</div>)}
  function person(i:number){M({i})}
- function add(i=0,title='',m='orchestrate'){A(m);M({add:true,i,title})}
+ function add(i=0,title='',m='service'){A(m);M({add:true,i,title,requestId:crypto.randomUUID()})}
  const visible=list.filter(r=>(!filter||filter===r.state||(filter==='active'&&r.state!=='done'))&&match(r.title+r.project+role(r.expert)))
  const selected=modal?.i===undefined?null:roles[modal.i]
  const r=modal?.r&&current.find(v=>v.task===modal.r.task)
  const badge=(s:string)=><span className={s}>{states[s]}</span>
- const stale=!live||(seen>0&&now-seen>45000)
+ const stale=!live||!seen||now-seen>35000
  const staleTask=(r:Row)=>r.state!=='done'&&now-r.stamp>86400000
  const perfOf=(id:string)=>perf.find((x:any)=>x.expert===id)
  const presence:any={working:'يعمل الآن',review:'بانتظار مراجعة',blocked:'متوقف',assigned:'مسندة إليه مهمة',idle:'متاح'}
@@ -74,21 +93,89 @@ export default function Page(){
  const cycle=(ms:any)=>ms==null?'لا مهام منجزة بعد':ms<3600000?`${Math.max(1,Math.round(ms/60000))} دقيقة`:ms<86400000?`${(ms/3600000).toFixed(1)} ساعة`:`${(ms/86400000).toFixed(1)} يوم`
  function roadmap(short=false){return plan.map(([id,name,status,owner,test],i)=>{if(short?![8,9,10,12].includes(i):((filter&&filter!==status)||!match(titles[i]+name+id+owner)))return null
  return <button className="line" key={id} onClick={()=>M({test,title:titles[i],id,owner,status})}><em>{id}</em><div><b>{titles[i]}</b><small>{role(owner)}</small></div>{badge(status)}<ChevronLeft size={15}/></button>})}
+ function requestForm(compact=false){
+   return <form key={compact?draftId:modal?.requestId} className={compact?'request-composer':'request-form'} onSubmit={e=>{e.preventDefault();save({...Object.fromEntries(new FormData(e.currentTarget)),mode:'service',idempotency_key:modal?.requestId||draftId})}}>
+     <label>المشروع<select name="project" required defaultValue={project&&cfg.projects[project]?.repo?project:(cfg.projects['nx-core']?.repo?'nx-core':'')}>
+       <option value="">اختر المشروع</option>{Object.entries(cfg.projects).filter(([,v]:any)=>v.repo).map(([id,v]:any)=><option value={id} key={id}>{id}</option>)}
+     </select></label>
+     <label>ما الذي تريد إنجازه؟<input name="title" required maxLength={120} placeholder="مثلا: تطوير صفحة العملاء وفق تصميم Admin Hub" defaultValue={modal?.title||''}/></label>
+     <label className="request-detail">التفاصيل والمخرجات المطلوبة<textarea name="note" maxLength={3000} rows={compact?2:5} placeholder="أضف مرجع التصميم، الشروط أو وصف المشكلة…"/></label>
+     {!compact&&<details className="request-advanced"><summary>خيارات متقدمة</summary><label>مسار العمل<select name="flow" defaultValue="auto"><option value="auto">اختيار تلقائي</option>{Object.keys(flows).map(x=><option value={x} key={x}>{flowName(x)}</option>)}</select></label></details>}
+     <div className="request-submit"><small>توزيع تلقائي حسب الطلب · التنفيذ يستلمه مزود MCP متصل</small><button className="primary" disabled={busy||!connected||!Object.values(cfg.projects).some((v:any)=>v.repo)} type="submit"><Plus size={18}/> إطلاق الطلب</button></div>
+   </form>
+ }
+ function officeSurface(){
+   const allPipes=[...new Set(list.filter(r=>r.pipeline).map(r=>r.pipeline!))].map(id=>{
+      const steps=list.filter(r=>r.pipeline===id).sort((a,b)=>(a.stage||0)-(b.stage||0));return {id,steps,head:steps.find(r=>r.request_head)||steps[0],done:steps.every(r=>r.state==='done'),blocked:steps.some(r=>r.state==='blocked')}
+   })
+   const livePipes=allPipes.filter(p=>!p.done)
+   const chosen=allPipes.find(p=>p.id===focus)||livePipes[0]||allPipes[0]
+   const allWork=list.filter(r=>r.state==='running'&&(!r.claim_until||r.claim_until>now))
+   const providers=(cfg.mcp?.providers||[]).filter((p:any)=>p.scopes.includes('write'))
+   const seats=(ids:string[])=>ids.map(id=>{
+       const i=roles.findIndex(r=>r.id===id);if(i<0)return null
+       const currentTask=(chosen?.steps||[]).find(r=>r.expert===id&&r.state==='running'&&(!r.claim_until||r.claim_until>now))||allWork.find(r=>r.expert===id)
+       const assigned=(chosen?.steps||[]).find(r=>r.expert===id&&r.state!=='done')||list.find(r=>r.expert===id&&['open','review','blocked','running'].includes(r.state))
+       const t=currentTask||assigned
+       const recent=t&&!stale&&now-t.stamp<6500&&['open','running'].includes(t.state)
+       const state=currentTask&&!stale?'working':t?.state==='blocked'?'blocked':t?.state==='review'?'review':t?.state==='open'?'assigned':t?.state==='waiting'?'waiting':t?.state==='running'?'unknown':'idle'
+       const status=({working:'يعمل الآن',assigned:'جاهز للاستلام',waiting:'ينتظر مرحلة',review:'للمراجعة',blocked:'متوقف',unknown:'اتصال غير مؤكد',idle:'متاح'} as any)[state]
+       return <button className={'office-seat '+state+(recent?' fresh-handoff':'')} key={id} onClick={()=>t?M({r:t}):person(i)} aria-label={role(id)+' — '+status}>
+         <span className="seat-top"><i className="seat-led"/><span>{status}</span></span>
+         <Desk i={i} active={state==='working'&&visiblePage}/>
+         <b>{role(id)}</b>
+         <span className="seat-activity">{t?state==='working'?t.note:t.title:'متاح للاستلام'}</span>
+         {t?.executor_name&&<span className="seat-provider">{t.executor_name}</span>}
+       </button>
+   })
+   const rooms=[
+     {label:'القيادة وتخطيط المنتج',ids:['technical-lead','product-manager','software-architect','government-integration-specialist']},
+     {label:'استوديو التصميم والتجربة',ids:['ui-ux-designer','creative-director','enterprise-ux','mobile-ux','landing-designer','design-system-engineer','motion-designer']},
+     {label:'هندسة وتطوير المنتجات',ids:['frontend-engineer','backend-engineer','database-engineer','mcp-architect','devops-engineer']},
+     {label:'ضمان الجودة والمعرفة',ids:['cybersecurity-engineer','qa-engineer','code-reviewer','design-reviewer','documentation-engineer']}
+   ]
+   return <div className="operations">
+     <div className="office-head"><div className="office-signal"><i className={stale?'signal-off':'signal-on'}/>{stale?'البث غير مؤكد':'بث حي من سجل المنظومة'}<span> · {providers.length} منفذ MCP مسجل</span></div><button className="office-action" onClick={()=>add()}>طلب جديد <Plus size={17}/></button></div>
+     <div className="kpi-grid office-kpis">{[
+       {label:'طلبات جارية',value:livePipes.length,Icon:ClipboardCheck,detail:'خطوط العمل المفتوحة'},
+       {label:'خبراء يعملون',value:stale?'—':new Set(allWork.map(r=>r.expert)).size,Icon:Users,detail:'تنفيذ مؤكد من السجل'},
+       {label:'مهام جاهزة للاستلام',value:list.filter(r=>r.managed&&r.state==='open').length,Icon:GitBranch,detail:'تنتظر منفذ MCP'},
+       {label:'أعمال متوقفة',value:list.filter(r=>r.state==='blocked').length,Icon:Flag,detail:'تحتاج معالجة'}].map(({label,value,Icon,detail})=><div className="nx-kpi-card kpi" key={label}><div className="kpi-top"><span className="kpi-ic"><Icon size={17}/></span><span className="kpi-t">{label}</span></div><strong className="kpi-v">{connected?value:'—'}</strong><span className="kpi-foot">{detail}</span></div>)}</div>
+     <details key={draftId} className="request-card quick-request"><summary>اطلب أي خدمة من فريقك <span>اختر المشروع واكتب المطلوب</span></summary>{requestForm(true)}</details>
+     <div className={'office-workspace '+(floorWide?'wide-floor':'')}>
+       <section className={'floor-panel '+(stale||!visiblePage?'floor-stale':'')}><div className="floor-head"><div><h3>المكتب الافتراضي</h3><small>{chosen?chosen.head.title:'بانتظار طلب جديد'}</small></div><button className="floor-expand" onClick={()=>FloorWide(x=>!x)}>{floorWide?'عرض المسار بجانب المكتب':'تكبير المكتب'}</button><select aria-label="متابعة خط عمل" value={chosen?.id||''} onChange={e=>Focus(e.target.value)}><option value="">اختر خط العمل</option>{allPipes.map(p=><option key={p.id} value={p.id}>{p.head.title} · {p.head.project}{p.done?' — مكتمل':''}</option>)}</select></div>
+       <div className="floor-live-strip"><span><i className={stale?'signal-off':'signal-on'}/>{stale?'الاتصال غير مؤكد':allWork.length?'نشاط حي':'لا عمل مستلم الآن'}</span>{allWork.length&&!stale?<b>{role(allWork[0].expert)} · {allWork[0].note}</b>:<small>{stale?'تتوقف الحركة عند انقطاع التحديثات':'تبدأ حركة الخبراء بعد استلام مهمة من منفذ MCP'}</small>}</div>
+       <div className="office-floor">{rooms.map(r=><div className="office-room" key={r.label}><div className="room-label">{r.label}</div><div className="office-seats">{seats(r.ids)}</div></div>)}</div>
+       <div className="floor-legend"><span><i className="working"/>تنفيذ</span><span><i className="assigned"/>جاهز للاستلام</span><span><i className="waiting"/>ينتظر</span><span><i className="blocked"/>متوقف</span><span>الحركة تعكس نشاطا موثقا، لا أفكارا مفترضة</span></div>
+       </section>
+       <div className="office-rail">
+       <section className="workflow-card"><h3>مسار الطلب</h3>{chosen?<><b className="request-title">{chosen.head.title}</b><small>{chosen.head.project} · {flowName(chosen.head.flow||'triage')}</small>
+         {chosen.head.routing&&<p className="route-detail">{chosen.head.routing.method==='rules-v1'?'اختيار تلقائي':'مسار محدد'}{chosen.head.routing.needs_triage?' · يحتاج تقييم قائد التقنية':''}</p>}
+         <div className="track-progress"><span>{chosen.steps.filter(s=>s.state==='done').length} / {chosen.steps.length} مهام مكتملة</span><span>{chosen.done?'مكتمل':chosen.blocked?'متوقف':'قيد المتابعة'}</span></div>
+         <div className="perfbar"><i style={{width:100*chosen.steps.filter(s=>s.state==='done').length/chosen.steps.length+'%'}}/></div>
+         <div className="track-list">{[...new Set(chosen.steps.map(r=>r.stage||0))].map(stage=><div className="track-stage" key={stage}><span className="track-index">{stage+1}</span><div>{chosen.steps.filter(r=>(r.stage||0)===stage).map(r=><button key={r.task} onClick={()=>M({r})}><span>{role(r.expert)}</span><span className={r.state}>{r.state==='open'?'جاهز للاستلام':states[r.state]}</span></button>)}</div></div>)}</div></>:<p>أطلق طلبا لتظهر هنا مراحل التنفيذ وتوزيع الخبراء.</p>}</section>
+       <section className="executor-card"><h3>منفذو MCP</h3>{providers.length?providers.map((v:any)=><div key={v.id} className="executor"><span className="executor-icon"><GitBranch size={16}/></span><div><b>{v.name}</b><small>{v.last_used?'آخر استخدام '+ago(v.last_used):'لم يستخدم بعد'}</small></div><span className="executor-label">{allWork.some(x=>x.executor_id===v.id)&&!stale?'ينفذ':'مسجل'}</span></div>):<p>لا يوجد منفذ بصلاحية كتابة. اربط مزودا من الإعدادات.</p>}<small className="executor-help">يستلم المنفذ المهام عبر MCP أثناء تشغيل عميله. تسجيل التوكن لا يفتح جلسة ذكاء بحد ذاته.</small></section>
+       </div>
+     </div>
+     <section className="event-card"><h3>آخر النشاط <button onClick={()=>go(6)}>كل الأحداث</button></h3><div role="log" aria-live="polite">{rows.filter(r=>(!project||r.project===project)&&(!chosen||r.pipeline===chosen.id)).slice(0,8).map(r=><button className="office-event" key={r.task+r.seq} onClick={()=>M({r})}><span className={'event-dot '+r.state}/><div><b>{role(r.expert)} · {r.state==='open'?'جاهز للاستلام':states[r.state]}</b><span>{r.note}</span></div><time>{ago(r.stamp)}</time></button>)}</div></section>
+   </div>
+ }
+
  return <div className="shell" onKeyDown={e=>{if(e.key==='Escape')M(null)}}>
  <aside><div className="brand"><strong>NX</strong><div>المكتب الهندسي<small>ENGINEERING CORE</small></div></div>
  <nav>{[[[0,7],'المنظومة'],[[1,2,3],'العمليات'],[[4,5,6],'المعرفة والإطلاق'],[[8],'النظام']].map(([idx,g]:any)=><div key={g} className="navgroup"><span>{g}</span>{idx.map((i:number)=>{const Icon=icons[i];return <button key={tabs[i]} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{tabs[i]}</button>})}</div>)}</nav>
  <form method="post" action="/logout"><button>تسجيل الخروج</button></form><a className="source" href={cfg.core_url||repo} target="_blank" rel="noreferrer"><GitBranch size={18}/>المستودع المركزي<ArrowUpLeft size={17}/></a></aside>
- <main><header><div><small>NX SOLUTIONS　 /　 {live?(stale?"● البث متصل لكنه صامت منذ فترة — البيانات قد تكون قديمة":"● بث الأحداث متصل"):"○ البث غير متصل — البيانات قد تكون قديمة"}</small><span className="pretitle">NX Engineering Core · {tab===7||tab===0?'المنظومة':tab<4?'العمليات':'المعرفة والإطلاق'}</span><h1>{tabs[tab]}</h1><p className="pageintro">{intros[tab]}</p></div><div className="tools"><button className="cmdk" onClick={()=>PA(true)} aria-label="بحث سريع">بحث سريع <kbd>Ctrl K</kbd></button><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
+ <main><header><div><small>NX SOLUTIONS　 /　 {live?(stale?"● البث متصل لكنه صامت منذ فترة — البيانات قد تكون قديمة":"● بث الأحداث متصل"):"○ البث غير متصل — البيانات قد تكون قديمة"}</small><span className="pretitle">NX Engineering Core · {tab===7||tab===0?'المنظومة':tab<4?'العمليات':'المعرفة والإطلاق'}</span><h1>{tab===1?'مركز العمليات الهندسية':tabs[tab]}</h1><p className="pageintro">{intros[tab]}</p></div><div className="tools"><button className="cmdk" onClick={()=>PA(true)} aria-label="بحث سريع">بحث سريع <kbd>Ctrl K</kbd></button><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
  <select aria-label="المشروع" value={project} onChange={e=>P(e.target.value)}><option value="">كل المشاريع</option>{[...new Set([...Object.keys(cfg.projects),...current.map(r=>r.project)])].map(v=><option key={v}>{v}</option>)}</select>
  <button className="primary" onClick={()=>add()}><Plus size={18}/>إنشاء طلب</button></div></header>
  {error&&<p role="alert">{error}</p>}
- {tab===0?<><div className="actions">
-<button onClick={()=>add(0,'','orchestrate')}>اطلب خدمة من فريق الخبراء<small>توزيع تلقائي على الخبراء حسب المهمة، مرحلة بعد مرحلة</small></button>
+ {tab===1?officeSurface():tab===0?<><div className="actions">
+<button onClick={()=>add(0,'','service')}>اطلب خدمة من فريق الخبراء<small>توزيع تلقائي على الخبراء حسب المهمة، مرحلة بعد مرحلة</small></button>
 <button onClick={()=>add(0,'خطة مشروع جديد','plan')}>تخطيط مشروع جديد<small>اختيار الخبراء والمهارات</small></button>
-<button onClick={()=>add(0,'فحص مشروع قائم','scan')}>فحص مشروع قائم<small>{Object.keys(cfg.projects).length} مشروع مربوط بالقراءة فقط</small></button>
-<button onClick={()=>add(0,'','provider')}>طلب رأي خبير<small>{cfg.providers.length} مزود مهيأ · لا يغير الكود</small></button>
+<button onClick={()=>add(0,'فحص مشروع قائم','scan')}>فحص مشروع قائم<small>{Object.keys(cfg.projects).length} مشروع مسجل · الفحص يتطلب نسخة Git</small></button>
+<button onClick={()=>go(1)}>مركز العمليات<small>طلبات، منفذون وخبراء في شاشة واحدة</small></button>
 <button onClick={()=>go(7)}>مشاريعنا<small>{Object.keys(cfg.projects).length} مشروع مربوط · ربط وتطوير</small></button>
-<button onClick={()=>go(8)}>الإعدادات وربط MCP<small>مزودون وتوكنات وميزانيات</small></button>
+<button onClick={()=>go(8)}>الإعدادات وربط MCP<small>الموصلات والصلاحيات</small></button>
 </div><div className="hero"><div><small>خطة الإطلاق　 /　 NX CORE</small><h2>جاهزية المنظومة</h2><p>المراجعة مستمرة · لم يُعتمد الإطلاق الإنتاجي</p>
  <div className="bar">{['Ready','Partial','Planned'].flatMap(s=>plan.filter(a=>a[2]===s).map(x=><i key={x[0]} className={s}/>))}</div>
  <div className="legend">{['Ready','Partial','Planned'].map(s=><b key={s}>{plan.filter(x=>x[2]===s).length} {states[s]}</b>)}</div></div>
@@ -100,14 +187,12 @@ export default function Page(){
  <section><h3>آخر المهام<button onClick={()=>go(2)}>عرض الكل ←</button></h3>{list.length?list.slice(0,4).map(task):<p>{connected?'ما عندك مهام مسجلة هنا بعد. ابدأ من أحد بنود خطة الإطلاق.':'بانتظار اتصال السجل…'}</p>}</section></>:<>
  <div className="tools search"><Search size={17}/><input placeholder="بحث في هذا القسم" value={q} onChange={e=>Q(e.target.value)}/>
  {[2,4,5].includes(tab)&&<select value={filter} onChange={e=>F(e.target.value)} aria-label="تصفية"><option value="">الكل</option>{(tab===4?['Ready','Partial','Planned']:tab===2?['active','open','review','blocked','done']:['skills','sources','flows']).map(v=><option key={v} value={v}>{states[v]||({active:'غير المنجزة',skills:'المهارات',sources:'المصادر',flows:'مسارات العمل'} as any)[v]}</option>)}</select>}</div>
- {tab===1&&(()=>{const pipes=[...new Set(current.filter((r:any)=>r.pipeline).map((r:any)=>r.pipeline))];return pipes.length?<section aria-label="خطوط عمل الخبراء"><h3>خطوط العمل الجارية</h3>{pipes.map((pid:any)=>{const steps=current.filter((r:any)=>r.pipeline===pid).sort((a:any,b:any)=>a.stage-b.stage);return <div className="pipeline" key={pid}><b>{steps[0].title}</b><small>{steps[0].project} · {steps[0].flow}</small><div className="stages">{steps.map((s:any)=><button key={s.task} className={'stage '+s.state} onClick={()=>M({r:s})}><i/>{role(s.expert)}<small>{states[s.state]}</small></button>)}</div></div>})}</section>:null})()}
- {tab===1&&<section aria-label="أحدث أحداث المكتب"><h3>أحدث الأحداث{stale?' — قد تكون قديمة':''}</h3><div role="log" aria-live="polite">{rows.slice(0,8).map(r=><div className="log" key={r.task+r.seq}><b>{r.title} · {states[r.state]}</b><small>{role(r.expert)} · {r.project} · {new Date(r.stamp).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh'})}</small></div>)}{!rows.length&&<p>لا أحداث مسجلة بعد.</p>}</div></section>}
 {tab===3&&<div className="stats">
 <button>الخبراء<strong>{roles.length}</strong></button>
 <button>يعملون الآن<strong>{perf.filter((x:any)=>x.presence==='working').length}</strong></button>
 <button>مهام منجزة<strong>{perf.reduce((a:any,x:any)=>a+x.done,0)}</strong></button>
 <button>أحداث مسجلة<strong>{perf.reduce((a:any,x:any)=>a+x.events,0)}</strong></button></div>}
-{(tab===1||tab===3)&&<><p>الحالة والأداء من سجل الخادم فقط؛ الحركة تعكس أحداثا مسجلة لا محاكاة. اضغط أي خبير لسجل أدائه الكامل والتحكم بمهامه.</p><div className="grid">{roles.map((e,i)=>{const assigned=list.filter(t=>t.expert===e.id&&t.state!=='done');const pf=perfOf(e.id);const pres=pf?.presence||'idle';return match(e.title+names[i])&&<button className={(tab===1?'desk ':'profile ')+pres} key={e.id} onClick={()=>person(i)} aria-label={`${names[i]} — ${presence[pres]}`}>{tab===1?<><div className="bubble">{pf?.current||(assigned.length?states[assigned[0].state]+' · '+assigned[0].title:'متاح لمهمة جديدة')}</div><Desk i={i} active={pres==='working'}/><span className={'presence '+pres}><i/>{presence[pres]}{pf?' · آخر نشاط '+ago(pf.last_activity):''}</span></>:<><em>NX / {String(i+1).padStart(2,'0')}</em><span className={'presence '+pres}><i/>{presence[pres]}</span></>}<b>{names[i]}</b><small>{e.title}</small>{pf&&<span className="perfbar" role="img" aria-label={`أنجز ${pf.done} من ${pf.tasks_total}`}><i style={{width:(pf.tasks_total?Math.round(100*pf.done/pf.tasks_total):0)+'%'}}/></span>}{pf&&<small>{pf.done} منجزة · {pf.open} مفتوحة · {pf.events} حدث{pf.overdue?` · ${pf.overdue} متأخرة`:''}</small>}{assigned.length>0&&<span className="open">{assigned.length} مسندة</span>}{assigned.some(staleTask)&&<span className="blocked">متأخرة أكثر من يوم</span>}</button>})}</div></>}
+{tab===3&&<><p>الحالة والأداء من سجل الخادم فقط؛ الحركة تعكس أحداثا مسجلة لا محاكاة. اضغط أي خبير لسجل أدائه ومهامه الموثقة.</p><div className="grid">{roles.map((e,i)=>{const assigned=list.filter(t=>t.expert===e.id&&t.state!=='done');const pf=perfOf(e.id);const pres=pf?.presence||'idle';return match(e.title+names[i])&&<button className={(tab===1?'desk ':'profile ')+pres} key={e.id} onClick={()=>person(i)} aria-label={`${names[i]} — ${presence[pres]}`}>{tab===1?<><div className="bubble">{pf?.current||(assigned.length?states[assigned[0].state]+' · '+assigned[0].title:'متاح لمهمة جديدة')}</div><Desk i={i} active={pres==='working'}/><span className={'presence '+pres}><i/>{presence[pres]}{pf?' · آخر نشاط '+ago(pf.last_activity):''}</span></>:<><em>NX / {String(i+1).padStart(2,'0')}</em><span className={'presence '+pres}><i/>{presence[pres]}</span></>}<b>{names[i]}</b><small>{e.title}</small>{pf&&<span className="perfbar" role="img" aria-label={`أنجز ${pf.done} من ${pf.tasks_total}`}><i style={{width:(pf.tasks_total?Math.round(100*pf.done/pf.tasks_total):0)+'%'}}/></span>}{pf&&<small>{pf.done} منجزة · {pf.open} مفتوحة · {pf.events} حدث{pf.overdue?` · ${pf.overdue} متأخرة`:''}</small>}{assigned.length>0&&<span className="open">{assigned.length} مسندة</span>}{assigned.some(staleTask)&&<span className="blocked">متأخرة أكثر من يوم</span>}</button>})}</div></>}
  {tab===2&&<><div className="stats">
 <button>كل المهام<strong>{current.length}</strong></button>
 <button>جارية<strong>{current.filter(r=>r.state!=='done').length}</strong></button>
@@ -125,7 +210,7 @@ export default function Page(){
 <section><h3>خطة الإطلاق</h3><div className="tablewrap"><table className="table"><thead><tr><th>البند</th><th>العنوان</th><th>الخبير المسؤول</th><th>الحالة</th></tr></thead><tbody>
 {plan.map(([id,name,status,owner,test],i)=>((filter&&filter!==status)||!match(titles[i]+name+id+owner))?null:<tr key={id} className="clickable" onClick={()=>M({test,title:titles[i],id,owner,status})}><td><em>{id}</em></td><td><b>{titles[i]}</b></td><td>{role(owner)}</td><td>{badge(status)}</td></tr>)}
 </tbody></table></div></section></>}
- {tab===5&&<><div className="stats">
+ {tab===5&&<><section><h3>المعرفة المكتسبة من العمل</h3><p>المقترحات تبقى خاصة حتى مراجعتها وإعداد تغيير في Git. الاعتماد هنا لا ينشر مهارة تلقائيا.</p>{learning.length?learning.map(item=><div className="learning-entry" key={item.id}><div><b>{item.title}</b><small>{item.project} · {item.kind} · {item.scope}</small><p>{item.summary}</p><small>{item.source}</small></div><div><span className="badge">{({'proposed':'بانتظار المراجعة','accepted-for-pr':'معتمد لإعداد PR','dismissed':'مستبعد'} as any)[item.status]}</span>{item.status==='proposed'&&<><button disabled={busy} className="primary" onClick={()=>reviewLearning(item.id,'accepted-for-pr')}>اعتماد لإعداد PR</button><button disabled={busy} onClick={()=>reviewLearning(item.id,'dismissed')}>استبعاد</button></>}</div></div>):<p>لا توجد مقترحات معرفة مسجلة بعد.</p>}</section><div className="stats">
 <button>المهارات<strong>{skills.length}</strong></button>
 <button>مصادر التصميم<strong>{sources.length}</strong></button>
 <button>مسارات العمل<strong>{Object.keys(flows).length}</strong></button>
@@ -146,7 +231,7 @@ export default function Page(){
 <span className="perfbar"><i style={{width:(mine.length?Math.round(100*mine.filter((r:any)=>r.state==='done').length/mine.length):0)+'%'}}/></span>
 <small>{open.length} مهمة جارية · {mine.filter((r:any)=>r.state==='done').length} منجزة · {mine.filter((r:any)=>r.pipeline).length} مرحلة خط عمل</small>
 <div className="cardactions">
-<button className="primary" onClick={()=>{P(k);add(0,'','orchestrate')}}>اطلب خدمة</button>
+<button className="primary" onClick={()=>{P(k);add(0,'','service')}}>اطلب خدمة</button>
 <button onClick={()=>{P(k);go(2)}}>مهام المشروع</button>
 <button onClick={()=>{P(k);add(0,'فحص مشروع قائم','scan')}}>فحص الريبو</button>
 {v.source!=='env'&&<button onClick={()=>saveProject({id:k,profile:v.profile,action:'remove'})}>فك الربط</button>}
@@ -173,14 +258,14 @@ export default function Page(){
 {roles.map((e,i)=>(!pq||names[i].includes(pq)||e.title.toLowerCase().includes(pq.toLowerCase()))&&<button key={e.id} onClick={()=>{PA(false);person(i)}}>خبير · {names[i]}<small>{e.title}</small></button>)}
 {current.filter((r:any)=>pq&&r.title.includes(pq)).slice(0,8).map((r:any)=><button key={r.task} onClick={()=>{PA(false);M({r})}}>مهمة · {r.title}<small>{r.project} · {states[r.state]}</small></button>)}
 {Object.keys(cfg.projects).filter(k=>!pq||k.includes(pq)).map(k=><button key={k} onClick={()=>{PA(false);P(k);go(2)}}>مشروع · {k}</button>)}
-<button onClick={()=>{PA(false);add(0,'','orchestrate')}}>طلب خدمة جديد من فريق الخبراء</button>
+<button onClick={()=>{PA(false);add(0,'','service')}}>طلب خدمة جديد من فريق الخبراء</button>
 </div></article></div>}
 {toast&&<div className="toast" role="status">{toast}</div>}
 {tab===8&&<><section><h3>الموصلات المربوطة</h3><p>المشاريع وربط الريبو في صفحة «مشاريعنا» بالقائمة الرئيسية. هنا إعدادات المنظومة وربط مزودي MCP فقط.</p>
 <h3>مزودو MCP — ربط الوكلاء بالمنظومة</h3>
 <p>ولّد توكن باسم كل مزود أو منفذ ‏(Muse، Codex، Claude…) واربطه مباشرة بنقطة MCP. التوكن يظهر مرة واحدة ويحفظ في الخادم مشفرا بالهاش فقط. صلاحية القراءة للمراقبة، والكتابة لإطلاق خطوط عمل الخبراء والتحكم بالمهام.</p>
 <div className="tablewrap"><table className="table"><thead><tr><th>الموصل</th><th>الصلاحية</th><th>أُنشئ</th><th>آخر استخدام</th><th>الحالة</th><th></th></tr></thead><tbody>
-{(cfg.mcp?.providers||[]).map((v:any)=><tr key={v.id}><td><b>{v.name}</b></td><td>{v.scopes.includes('write')?'قراءة وكتابة':'قراءة فقط'}</td><td>{new Date(v.stamp).toLocaleDateString('ar-SA-u-ca-gregory')}</td><td>{v.last_used?ago(v.last_used):'لم يستخدم بعد'}</td><td><span className={v.last_used?'done':'review'}>{v.last_used?'متصل':'بانتظار أول اتصال'}</span></td><td><button onClick={()=>saveMcp({action:'remove',id:v.id})}>إلغاء الربط</button></td></tr>)}
+{(cfg.mcp?.providers||[]).map((v:any)=><tr key={v.id}><td><b>{v.name}</b></td><td>{v.scopes.includes('write')?'قراءة وكتابة':'قراءة فقط'}</td><td>{new Date(v.stamp).toLocaleDateString('ar-SA-u-ca-gregory')}</td><td>{v.last_used?ago(v.last_used):'لم يستخدم بعد'}</td><td><span className={v.last_used?'done':'review'}>{v.last_used?'سبق الاتصال':'بانتظار أول اتصال'}</span></td><td><button onClick={()=>saveMcp({action:'remove',id:v.id})}>إلغاء الربط</button></td></tr>)}
 {!(cfg.mcp?.providers||[]).length&&<tr><td colSpan={6}>لا موصلات مربوطة بعد.</td></tr>}
 </tbody></table></div>
 {!(cfg.mcp?.providers||[]).length&&<p>لا مزودين مربوطين بعد. ابدأ بتوليد توكن باسم Muse بصلاحية كتابة.</p>}
@@ -193,25 +278,25 @@ export default function Page(){
 <p>إعداد الربط للمزود:</p>
 <pre>{JSON.stringify({mcpServers:{'nx-engineering-core':{url:location.origin+'/mcp',headers:{Authorization:'Bearer '+newToken.token}}}},null,2)}</pre>
 <button onClick={()=>NT(null)}>تم النسخ — إخفاء التوكن</button></>}
-<h3>ميزانيات المزودين</h3>{Object.keys(cfg.budgets||{}).length?Object.entries(cfg.budgets).map(([k,v]:any)=><div className="log" key={k}>{k} · صرف اليوم ${v.spent_today_usd} من ${v.daily_usd} · سقف الطلب ${v.per_request_usd}</div>):<p>لا ميزانيات مهيأة؛ أي مزود بلا ميزانية مرفوض افتراضيا.</p>}
-<h3>مراجعة الذكاء الاصطناعي</h3><p>{cfg.providers.join('، ')||'لم يربط أي مزود'}</p>
-<p>لا يوجد تنفيذ أو نشر تلقائي للكود. أدوات MCP للقراءة افتراضيا، والكتابة مقصورة على تسجيل مهمة يدوية بمفتاح عدم تكرار عند تفعيل نطاق write.</p>
+<details><summary>مراجعات نصية قديمة (اختياري، خارج مسار الخبراء)</summary><h3>ميزانيات المزودين</h3>{Object.keys(cfg.budgets||{}).length?Object.entries(cfg.budgets).map(([k,v]:any)=><div className="log" key={k}>{k} · صرف اليوم ${v.spent_today_usd} من ${v.daily_usd} · سقف الطلب ${v.per_request_usd}</div>):<p>لا ميزانيات مهيأة؛ أي مزود بلا ميزانية مرفوض افتراضيا.</p>}
+<h3>مراجعة الذكاء الاصطناعي النصية</h3><p>{cfg.providers.join('، ')||'غير مستخدمة'}</p></details>
+<p>الموصل المسجل لا يعني أنه ينفذ الآن. يعمل عميل MCP على استلام المهام عبر nx_work_claim وإبلاغ التقدم والنتائج. لا تسمح الأدوات بدمج أو نشر الكود.</p>
 <a href={repo+'/blob/main/docs/COOLIFY.md'} target="_blank" rel="noreferrer">دليل الربط والتشغيل ←</a>
 <h3>تعليمات الربط</h3>
 <ol className="steps">
 <li>ولّد توكن باسم المزود ‏(Muse، Codex، Claude…) واختر الصلاحية: قراءة للمراقبة، قراءة وكتابة لإطلاق خطوط عمل الخبراء والتحكم بالمهام والمشاريع.</li>
 <li>انسخ التوكن فور ظهوره — يظهر مرة واحدة ويحفظ في الخادم بالهاش فقط — وأعطه للمزود عبر قناة آمنة، لا في محادثة عامة ولا في Git.</li>
 <li>يربط المزود على نقطة MCP: <code dir="ltr">{location.origin}/mcp</code> بترويسة <code dir="ltr">Authorization: Bearer &lt;token&gt;</code> ‏(POST JSON-RPC، وGET بديل للشبكات التي تسقط POST).</li>
-<li>الأدوات: nx_status، nx_tasks، nx_orchestrate، nx_task_create، nx_task_transition، nx_project_link. الكتابة تفرض من الخادم حسب صلاحية التوكن.</li>
-<li>تحقق من نجاح الربط: يظهر الموصل في الجدول أعلاه بحالة «متصل» وآخر استخدام محدث. إلغاء الربط يوقف التوكن فوراً.</li>
+<li>الأدوات الأساسية: nx_status، nx_service_request، nx_work_claim، nx_work_progress، nx_work_finish، nx_learning. الكتابة تفرض من الخادم حسب صلاحية التوكن.</li>
+<li>تحقق من نجاح الربط: يظهر الموصل في الجدول أعلاه بوقت استخدام محدث؛ هذا لا يثبت وجود منفذ يعمل باستمرار. إلغاء الربط يوقف التوكن فوراً.</li>
 </ol></section></>}
   <footer>نسخة تجريبية خاصة · بيانات الفريق والخطة من لقطة المستودع · سجل المهام {connected?'متصل':'غير متصل'}</footer>
  </main>
- {modal&&<div className="shade" onClick={()=>M(null)}><article role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>M(null)} aria-label="إغلاق"><X/></button>
+ {modal&&<div className="shade" onClick={()=>M(null)}><article role="dialog" aria-modal="true" aria-label={modal.add?'طلب خدمة':selected?role(selected.id):r?r.title:'تفاصيل'} onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>M(null)} aria-label="إغلاق"><X/></button>
  {error&&<p role="alert">{error}</p>}
- {modal.add?<form onSubmit={e=>{e.preventDefault();save(Object.fromEntries(new FormData(e.currentTarget)))}}><h2>كيف تريد التعامل مع الطلب؟</h2>
+ {modal.add&&mode==='service'?<><h2>طلب خدمة من الفريق</h2><p>حدد المشروع ووصف النتيجة. تختار المنظومة مسار العمل والخبراء تلقائيا.</p>{requestForm()}</>:modal.add?<form onSubmit={e=>{e.preventDefault();save(Object.fromEntries(new FormData(e.currentTarget)))}}><h2>كيف تريد التعامل مع الطلب؟</h2>
 <label>طريقة العمل<select name="mode" value={mode} onChange={e=>A(e.target.value)}>
-<option value="orchestrate">تنفيذ عبر فريق الخبراء (توزيع تلقائي)</option><option value="manual">تسجيل يدوي بلا تشغيل</option><option value="plan">توليد خطة فريق محلية</option><option value="scan">تشغيل فحص المستودع</option><option value="provider">مراجعة نصية عبر مزود</option></select></label>
+<option value="orchestrate">تنفيذ عبر فريق الخبراء (توزيع تلقائي)</option><option value="manual">تسجيل يدوي بلا تشغيل</option><option value="plan">توليد خطة فريق محلية</option><option value="scan">تشغيل فحص المستودع</option></select></label>
 {mode==='scan'?<><p>يفحص آخر نسخة Git موجودة على الخادم وينشئ متابعات للنقاط غير المحسومة. لا يرسل الكود لأي مزود.</p>
 {Object.keys(cfg.projects).length?<label>المستودع<select name="project">{Object.keys(cfg.projects).map(v=><option key={v}>{v}</option>)}</select></label>:<p role="alert">اربط مستودعا في إعدادات Coolify أولا.</p>}</>:<label>المشروع<input required name="project" maxLength={120} defaultValue={project||'NX Core'}/></label>}
 {mode==='orchestrate'&&<><p>اطلب الخدمة فقط: المنظومة توزعها على الخبراء حسب نوع المهمة، كل خبير يقرأ دستور المشروع وسياقه ومهاراته، والمراحل تفتح تلقائيا تباعا. التنفيذ بفرع وPR، والتقدم يظهر حيا في غرفة العمليات وملف كل خبير.</p><label>ملف المشروع<select name="profile">{cfg.profiles.map((v:string)=><option key={v}>{v}</option>)}</select></label><label>نوع المهمة<select name="flow">{Object.keys(flows).map(v=><option key={v}>{v}</option>)}</select></label></>}
@@ -222,12 +307,12 @@ export default function Page(){
   :selected?<><div className="profilehead"><div className="avatar"><Desk i={modal.i} active={perfOf(selected.id)?.presence==='working'}/></div><div><small>{selected.title} · NX / {String(modal.i+1).padStart(2,'0')}</small><h2>{names[modal.i]}</h2>{(()=>{const pf=perfOf(selected.id);return <span className={'presence '+(pf?.presence||'idle')}><i/>{presence[pf?.presence||'idle']}{pf?' · آخر نشاط '+ago(pf.last_activity):' · لا نشاط مسجل بعد'}</span>})()}</div></div>
  {(()=>{const pf=perfOf(selected.id)||{done:0,open:0,events:0,overdue:0,avg_cycle_ms:null,projects:[],modes:{}};return <><div className="perfgrid">{[['مهام منجزة',pf.done],['قيد الإجراء',pf.open],['أحداث مسجلة',pf.events],['متأخرة',pf.overdue],['متوسط زمن الإنجاز',cycle(pf.avg_cycle_ms)],['مشاريع',pf.projects.join('، ')||'—']].map(([k,v])=><div key={String(k)}><small>{k}</small><strong>{v}</strong></div>)}</div>
  <span className="perfbar" role="img" aria-label="نسبة الإنجاز"><i style={{width:((pf.done+pf.open)?Math.round(100*pf.done/(pf.done+pf.open)):0)+'%'}}/></span>
- <p>طرق العمل: {Object.keys(pf.modes).length?Object.entries(pf.modes).map(([k,v]:any)=>`${({manual:'يدوي',plan:'مخطط',scan:'فحص Git',provider:'مزود ذكاء',followup:'متابعة',orchestrate:'خط عمل فريق'} as any)[k]||k} ${v}`).join(' · '):'لا مهام مسجلة بعد — أسند أول مهمة وسيبدأ سجله هنا'}</p></>})()}
- <button className="primary" onClick={()=>add(modal.i)}>طلب خدمة / إسناد مهمة</button>
+ <p>طرق العمل: {Object.keys(pf.modes).length?Object.entries(pf.modes).map(([k,v]:any)=>`${({manual:'يدوي',plan:'مخطط',scan:'فحص Git',provider:'مزود ذكاء',followup:'متابعة',orchestrate:'خط عمل فريق'} as any)[k]||k} ${v}`).join(' · '):'لا مهام مسجلة بعد — سيظهر سجل العمل هنا عند الاستلام'}</p></>})()}
+ <button className="primary" onClick={()=>add()}>طلب خدمة من الفريق</button><button onClick={()=>add(modal.i,'','manual')}>تسجيل متابعة يدوية</button>
  <h3>المهام الجارية والمنجزة</h3>{list.filter(t=>t.expert===selected.id).length?list.filter(t=>t.expert===selected.id).map(task):<p>لا مهام لهذا الخبير في السجل بعد.</p>}
  <h3>سجل الأحداث</h3>{rows.filter(t=>t.expert===selected.id).length?history(rows.filter(t=>t.expert===selected.id).slice(0,12)):<p>لا أحداث مسجلة بعد.</p>}
  <details><summary>تعليمات الخبير ومعايير تقييمه</summary><pre>{selected.guide}</pre></details></>
-:r?<><small>{role(r.expert)} / {r.project}</small><h2>{r.title}</h2>{badge(r.state)}<p>{r.provider||({manual:'تسجيل يدوي',plan:'مخطط محلي',scan:'فحص Git محلي',followup:'متابعة آلية'} as any)[r.mode]}</p><pre>{r.note}</pre>{next[r.state].length>0&&<form onSubmit={e=>{e.preventDefault();save({...Object.fromEntries(new FormData(e.currentTarget)),task:r.task,seq:r.seq})}}><label>الانتقال إلى<select name="state">{next[r.state].map((s:string)=><option key={s} value={s}>{states[s]}</option>)}</select></label><label>سبب الانتقال أو مرجع الإثبات<input required name="note" maxLength={300}/></label><button className="primary" disabled={busy}>تسجيل القرار</button></form>}
+:r?<><small>{role(r.expert)} / {r.project}</small><h2>{r.title}</h2>{badge(r.state)}<p>{r.provider||({manual:'تسجيل يدوي',plan:'مخطط محلي',scan:'فحص Git محلي',followup:'متابعة آلية'} as any)[r.mode]}</p><pre>{r.note}</pre>{r.managed&&<p>{r.executor_name?'المنفذ: '+r.executor_name:'بانتظار استلام المنفذ عبر MCP'}{r.evidence?' · دليل التنفيذ مسجل':''}</p>}{(r.managed?r.state==='blocked':next[r.state].length>0)&&<form onSubmit={e=>{e.preventDefault();save({...Object.fromEntries(new FormData(e.currentTarget)),task:r.task,seq:r.seq})}}><label>الانتقال إلى<select name="state">{(r.managed?['open']:next[r.state]).map((s:string)=><option key={s} value={s}>{states[s]}</option>)}</select></label><label>{r.managed?'مرجع التحقق من الفرع والنتائج قبل إعادة الاستلام':'سبب الانتقال أو مرجع الإثبات'}<input required name="note" maxLength={300}/></label><button className="primary" disabled={busy}>تسجيل القرار</button></form>}
  {r.pipeline&&<><h3>خط عمل الفريق</h3><div className="stages">{current.filter((x:any)=>x.pipeline===r.pipeline).sort((a:any,b:any)=>a.stage-b.stage).map((s:any)=><button key={s.task} className={'stage '+s.state} onClick={()=>M({r:s})}><i/>{role(s.expert)}<small>{states[s.state]}</small></button>)}</div></>}
  <button className="download" onClick={()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({task:r,role:roles.find(e=>e.id===r.expert),mode:'read-only',permissions:[],instruction:'Report observations, evidence, unknowns and retest steps. No external actions.'},null,2)]));a.download='NX-brief.json';a.click();URL.revokeObjectURL(a.href)}}><Download size={16}/>تصدير موجز للخبير</button>{history(rows.filter(t=>t.task===r.task))}</>
  :modal.item?<><h2>{modal.item.name}</h2><pre>{JSON.stringify(modal.item.info,null,2)}</pre>{modal.item.info.url&&<a href={modal.item.info.url} target="_blank" rel="noreferrer">فتح المصدر ↗</a>}</>

@@ -7,7 +7,8 @@
       "version": "0.3.0",
       "instructions": "roles/technical-lead.md",
       "skills": [
-        "nx-task-planning"
+        "nx-task-planning",
+        "nx-engineering-learning"
       ],
       "resources": [],
       "mode": "advisory",
@@ -202,7 +203,8 @@
       "instructions": "roles/documentation-engineer.md",
       "version": "0.3.0",
       "skills": [
-        "nx-documentation"
+        "nx-documentation",
+        "nx-engineering-learning"
       ],
       "resources": [],
       "mode": "propose-edits",
@@ -278,7 +280,8 @@
       "version": "0.3.0",
       "instructions": "roles/design-system-engineer.md",
       "skills": [
-        "nx-ui-quality"
+        "nx-ui-quality",
+        "nx-engineering-learning"
       ],
       "resources": [],
       "mode": "advisory",

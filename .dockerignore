@@ -8,6 +8,9 @@
 !console/app/globals.css
 !console/vps/
 !console/vps/build.sh
+!console/vps/fonts.css
+!console/vps/fonts/
+!console/vps/fonts/**
 !console/vps/index.html
 !console/vps/login.html
 !console/vps/package*.json

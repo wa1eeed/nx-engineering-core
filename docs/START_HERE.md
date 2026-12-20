@@ -49,3 +49,12 @@ Read AGENTS.md and docs/START_HERE.md from the current checkout. Inspect the dec
 Start with [release work](RELEASE_QUEUE.md), [console source](../console/README.md) and [continuity log](CONTINUITY.md). Verify authenticated synthetic task persistence across devices before relying on cloud records. Review current PRs and keep the security pilot private.
 
 Latest hosting decision D23 supersedes the earlier hosted console target. Read [the VPS runbook](COOLIFY.md) before any deployment. Keep credentials outside source and verify the deployed revision via `GET /health` (`revision` must equal the reviewed commit, not `unknown`). On 2026-12-20 the dashboard was verified reachable and login-gated read-only, and the full local test suite passed at f486742; NX13 owner acceptance (synthetic task, event stream, redeploy persistence, isolated restore) is the next step, then NX09; NX10 first slice (signed dispatch, D25) is implemented, with key provisioning and console intake remaining. See the NX13 checkpoint in [the continuity log](CONTINUITY.md). Decision D24 adds dashboard/MCP repository linking and the operator MCP server ([MCP](MCP.md)); read it before extending agent access.
+
+## Current operational follow-up (D57)
+
+For console work and product service coordination use [Managed services](MANAGED_SERVICES.md).
+The live office and HTTP MCP claim/progress/finish tools supersede older
+manual-only descriptions. Provider sessions still run externally. Every
+completed service includes continuous learning assessment and private
+proposals; promote only through reviewed versioned Git changes. Remain
+within D53 MCP-only execution and the target-specific repository scope.

@@ -52,3 +52,13 @@
 ## 0.3.0 review build
 Added English documentation templates, a documentation role, a change-impact helper and synthetic API examples.
 Fifteen role guides, linked resources, five workflow plans, calibration examples, upstream monitoring and IBP renewal routing tests. Native provider performance remains unmeasured.
+
+### Managed services and learning (2026-12-20, D57)
+
+- Automatic Arabic/English routing from linked-project requests; scoped skills, staged expert assignment, named MCP claims, sequence-checked progress, evidence completion, lease recovery and automated stage advancement.
+- Central operations view with registered executors, live heartbeat, grouped event-driven desks, task composer, pipeline rail and private learning review.
+- Engineering learning skill; evidence-based candidates for skills, components, standards, references and project knowledge, with owner review for Git PR preparation.
+- Reused NX Admin Hub KPI code and bundled licensed original Tajawal Arabic/Latin fonts.
+- Existing sessions, project registry and SQLite data are retained. External MCP execution sessions and a real product pilot still need verification. No product repository writes or deployment.
+
+- Managed office: connected room layout, safety regressions and optional MCP runner contract.
