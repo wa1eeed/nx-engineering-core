@@ -95,7 +95,7 @@ with sync_playwright() as playwright:
     guide=page.locator('.expert-guide')
     expect(guide).to_be_visible()
     expect(guide.locator('pre').first).to_contain_text('اقرأ')
-    guide.get_by_role('button',name='English').click()
+    guide.get_by_text('English',exact=True).click()
     expect(guide.locator('pre').first).to_contain_text('name:')
     guide.get_by_role('button',name='اقترح تحديث التعليمات').click()
     editor=guide.locator('.guide-editor')
