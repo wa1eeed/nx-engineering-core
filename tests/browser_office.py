@@ -74,7 +74,7 @@ with sync_playwright() as playwright:
     expect(page.locator(STATION)).to_have_count(21)
     expect(page.locator(WORK)).to_have_count(0)
     expect(page.locator('.floor-live-strip')).to_contain_text('لا عمل مستلم الآن')
-    page.locator('details.quick-request summary').click()
+    page.locator('details.quick-request > summary').click()
     page.locator('.request-composer select[name=project]').select_option('fixture-core')
     page.locator('.owner-goal textarea').fill(GOAL)
     # No explicit title and no manually assigned expert or flow.
