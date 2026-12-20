@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Validate scoped provider response forms without auto-approval. Record the verified first main observer run.
 - Require explicit live workflow inventory for queue review. Add Core main checks, read-only verification, deterministic packet reproduction and handoff log.
 - Add private SQLite review history, evidence-based reopening, advisory gate, viewer filters, launch matrix and synthetic CI rehearsal.
 - Add maintainer handoff, root Claude entry and cross-provider continuity checks. Correct public repository guidance.

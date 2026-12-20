@@ -9,3 +9,9 @@ The [launch matrix](LAUNCH.md) owns milestones. [Start here](START_HERE.md) owns
 - Added a deterministic worker to reproduce one assigned content observation without dispatching a model. Run [the documented exercise](CHECK_INVENTORY.md) before changing it. Test wrong revisions, skipped checks, replay, missing evidence and stale assignments.
 - Verify the first inventory run on GitHub after merging. PR validation alone cannot establish that a post-merge workflow executed. Confirm repository and event scope before adapting to any product.
 - Remaining: private authenticated identities, durable multi-device storage, sandboxing, signed or otherwise authenticated provider results, independent review, provider trials, recovery exercises and owner release approval. Keep sensitive follow-up inside the affected product.
+
+## 2026-12-20 — Verified cloud checkpoint and response intake
+
+[PR 5](https://github.com/wa1eeed/nx-engineering-core/pull/5) merged at e6e3ce2f96cbc1ec9e272bb084c37895b2bf6876. [Main checks](https://github.com/wa1eeed/nx-engineering-core/actions/runs/50579799986) passed. The [automatic observer](https://github.com/wa1eeed/nx-engineering-core/actions/runs/50579838413) reported installer attempt 1 on that revision, with deployment authorization false. This verifies one configured workflow in Core only.
+
+The [queue protocol](QUEUE.md) now includes a blank return form and scope validation. The synthetic exercise includes a provider-shaped return, explicit separate review and reopening. It does not test native client conformance. Next run a clean session per provider with sanitized data, compare evidence and record actual tool versions. Before multi-user operation enforce authenticated identity, reviewer separation, expiry, revocation and secure private storage outside public Core. Continue to use the launch matrix for unresolved gates.

@@ -6,7 +6,7 @@ Run from a trusted Core checkout using Python 3.10+, Node.js and Git. Start with
 python3 scripts/nx_rehearse.py
 ~~~
 
-Expected result: nine initial controls, zero duplicate changes, explicit assignment and acceptance, an application rollback review reopened after a commit, twenty events and a blocked gate. A control is a review obligation. An open row does not establish a defect.
+Expected result: nine initial controls, zero duplicate changes, explicit assignment and acceptance, an application rollback review reopened after a commit, 21 events and a blocked gate. A control is a review obligation. An open row does not establish a defect.
 
 ## Private workflow
 
@@ -48,3 +48,16 @@ SQLite is a single-workspace pilot. History is append-only through this CLI, not
 ## Provider handoff
 
 The packet command prepares a private read-only brief after assignment. It includes the current role guide, pinned revision, evidence locations, expected output and an empty permission list. Only export for an authorized environment. Review paths before sharing. The command refuses stale or closed sequences. Existing copies cannot be revoked. The brief does not start a model, enforce a sandbox or authorize any access. Require a restricted tool configuration, verify the sequence again on return and review the resulting evidence independently.
+
+## Provider response protocol
+
+After assignment generate the packet and matching blank form with the same sequence. Give an approved provider only a sanitized brief and form in an authorized workspace. The pilot does not contact external services.
+
+~~~sh
+queue form application-rollback 10 > "$PRIVATE/response.json"
+# After the provider has supplied the requested fields, inspect the file privately.
+queue submit application-rollback 10 "$PRIVATE/response.json"
+queue list
+~~~
+
+Preserve all scope fields. Return disposition supported or gap with evidence_ids (opaque private case labels), or inconclusive with unknowns. Supply recommendation and retest in all cases. Keep secrets, personal data, raw logs, customer details and executable instructions out. The importer limits size and schema and matches project, component, role, control, revision and current sequence. It does not detect every sensitive value or authenticate the sender. Treat free text as untrusted data. Never execute it. Submitting appends an unverified response and leaves review open. The old sequence is invalidated. Inspect the evidence and use the new sequence for a separate human decision. Reopening clears the active response and retains history.

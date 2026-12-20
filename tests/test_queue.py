@@ -112,3 +112,22 @@ class QueueTests(unittest.TestCase):
             self.assertFalse(verify(self.db,self.key,seq,'fixture')['reproduced'])
         self.act('accept')
         self.assertRaises(ValueError,verify,self.db,self.key,seq,'fixture')
+
+    def test_untrusted_feedback(self):
+        from scripts.nx_queue import packet, response_form, submit
+        self.act('assign')
+        seq=latest(self.db,self.key)['seq']
+        form=response_form(packet(self.db,self.key,seq))
+        form.update(recommendation='Verify',retest='Repeat drill',unknowns=['scope'])
+        for changes in (dict(project='other'),dict(control='other'),dict(owner='other'),
+                        dict(component='other'),dict(revision='b'*40),dict(sequence=seq+1),
+                        dict(accepted=True),dict(disposition='supported'),dict(unknowns=[]),
+                        dict(evidence_ids=['../secret']),dict(retest='')):
+            self.assertRaises(ValueError,submit,self.db,self.key,seq,{**form,**changes})
+        submit(self.db,self.key,seq,form)
+        row=latest(self.db,self.key)
+        self.assertEqual(row['state'],'review')
+        self.assertIn(self.key[-1],gate(snapshot(self.db,*self.scope),REV))
+        self.assertRaises(ValueError,submit,self.db,self.key,seq,form)
+        self.act('reopen')
+        self.assertNotIn('response',latest(self.db,self.key))

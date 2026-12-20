@@ -105,3 +105,5 @@ See [design intake](docs/DESIGN_INTAKE.md) and run `python3 scripts/nx_design.py
 See [pilot instructions](docs/DESIGN_PILOT.md) for the 21-role roster, design routes, offline discovery and [snapshot viewer](design/office.html).
 
 Review [content signals and workflow outcomes](docs/EVIDENCE_REVIEW.md) without executing product code.
+
+Use the [private review protocol](docs/QUEUE.md) to exchange scoped work packets and unverified provider responses.
