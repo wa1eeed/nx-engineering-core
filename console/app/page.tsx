@@ -1,0 +1,89 @@
+"use client"
+import {useState,useEffect} from 'react'
+import {LayoutDashboard,Users,ClipboardCheck,BookOpen,Flag,History,Plus,ArrowUpLeft,X,Search,RefreshCw,ChevronLeft,Building2,CheckCircle2,GitBranch,Download} from 'lucide-react'
+import {roles,skills,sources,plan,flows} from './catalog.json'
+const names=['قائد التقنية','مدير المنتج','معماري البرمجيات','تجربة المستخدم','المدير الإبداعي','هندسة الواجهات','هندسة الخلفية','قواعد البيانات','الأمن السيبراني','تشغيل الأنظمة','ضمان الجودة','مراجعة الكود','التوثيق الهندسي','هندسة MCP','الربط الحكومي','تجربة الأنظمة','تجربة الجوال','نظام التصميم','تصميم الحركة','جودة التصميم','صفحات التسويق']
+const titles=['سجل الفريق','تهيئة المشاريع','فهم بنية المشروع','تغطية المعايير','سجل المراجعات','مراقبة فحوصات المركز','مراقبة المشاريع','إعادة التحقق','استلام مزودي الذكاء','التحقق من الهوية','تشغيل الوكلاء','ميزانية النماذج','اللوحة السحابية','إدارة التحديثات','المكتب الافتراضي','تقييم الخبراء','نظام التصميم','الامتثال','المراجعة الأمنية','صلاحيات MCP','التشغيل والتعافي','تجربة IBP','التحسين المستمر','التوثيق','اعتماد الإطلاق']
+const tabs=['نظرة عامة','المكتب الافتراضي','المهام','فريق الخبراء','خطة الإطلاق','مكتبة المعرفة','سجل الأحداث']
+const icons=[LayoutDashboard,Building2,ClipboardCheck,Users,Flag,BookOpen,History]
+const states:any={open:'مسندة',review:'للمراجعة',blocked:'متوقفة',done:'منجزة',Ready:'متحقق',Partial:'جزئي',Planned:'مخطط'}
+const next:any={open:['review','blocked'],review:['done','blocked','open'],blocked:['open'],done:['open']}
+const role=(id:string)=>names[roles.findIndex(r=>r.id===id)]||id
+const repo='https://github.com/wa1eeed/nx-engineering-core'
+type Row={project:string,title:string,expert:string,state:string,note:string,stamp:number,seq:number,task:string}
+function Desk({i,active}:{i:number,active:boolean}){
+ const col=['#1baf93','#6479e0','#dc8e46','#a67bd9'][i%4]
+ return <svg viewBox="0 0 220 142" aria-hidden="true">
+ <path d="M5 86L102 38L216 91L119 141Z" fill="#c4dfd7"/>
+ <path d="M23 71v24l90 41v-22m0 22l83-41V70" fill="#4e8279"/>
+ <path d="M20 74l82-41 98 39-84 46Z" fill="#fff6de" stroke="#c89d66" strokeWidth="2"/>
+ <rect x="78" y="20" width="57" height="55" rx="18" fill="#23465a"/>
+ <path d="M72 67 Q76 32 100 35Q130 35 132 66L113 80Z" fill={col}/>
+ <circle cx="99" cy="30" r="19" fill={i%2?'#e8a679':'#b97451'}/>
+ <path d="M80 35 Q69 7 96 6 Q123 4 118 32L111 21Q99 29 86 23L84 35" fill="#252f42"/>
+ <path d="M92 34h3m11 0h3" stroke="#293047" strokeWidth="3"/>
+ <path d="M95 42q5 3 9 0" stroke="#673e35" fill="none"/>
+ <path d="M80 66l9 9m32-10l-7 10" stroke="#dc996b" strokeWidth="9" strokeLinecap="round"/>
+ <path d="M101 78l51-23v34l-51 24Z" fill="#28445b" stroke="#173346" strokeWidth="3"/>
+ <path d="M109 84l33-16m-33 22l20-10m-20 17l28-14" stroke={active?'#70f1bd':'#80a0ac'} strokeWidth="3"/>
+ <path d="M42 72Q22 34 51 58Q59 28 64 61L51 75" fill="#459179"/>
+ <path d="M40 66h23l-4 15H44Z" fill="#d78a59"/>
+ <rect x="161" y="62" width="11" height="14" rx="3" fill={col}/>
+ </svg>
+}
+export default function Page(){
+ const [tab,T]=useState(0),[rows,R]=useState<Row[]>([]),[modal,M]=useState<any>(null),[q,Q]=useState(''),[filter,F]=useState(''),[project,P]=useState(''),[error,E]=useState(''),[busy,B]=useState(false),[connected,C]=useState(false)
+ async function refresh(){try{const r=await fetch('/api/tasks',{cache:'no-store'});if(!r.ok)throw Error();R(await r.json());C(true);E('')}catch{C(false);E('سجل المهام غير متصل. افتح النسخة الخاصة بحسابك ثم أعد التحديث.')}}
+ useEffect(()=>{refresh()},[])
+ const current=rows.filter((r,i)=>rows.findIndex(x=>x.task===r.task)===i)
+ const list=current.filter(r=>!project||r.project===project)
+ const match=(v:string)=>v.toLowerCase().includes(q.trim().toLowerCase())
+ function go(t:number){T(t);Q('');F('');M(null)}
+ async function save(data:any){B(true);try{let res=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();P('');go(2);await refresh()}catch{E('تعذر الحفظ. حدّث السجل وتحقق من آخر تعديل.')}finally{B(false)}}
+ function task(r:Row){return <button className="line" key={r.task} onClick={()=>M({r})}><div><b>{r.title}</b><small>{r.project} · {role(r.expert)}</small></div><span className={r.state}>{states[r.state]}</span><ChevronLeft size={16}/></button>}
+ function history(data:Row[]){return data.map(r=><div className="log" key={r.task+r.seq}><b>{r.title} · {states[r.state]}</b><small>{role(r.expert)} · {new Date(r.stamp).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh'})}</small>{r.note}</div>)}
+ function person(i:number){M({i})}
+ function add(i=0,title=''){M({add:true,i,title})}
+ const visible=list.filter(r=>(!filter||filter===r.state||(filter==='active'&&r.state!=='done'))&&match(r.title+r.project+role(r.expert)))
+ const selected=modal?.i===undefined?null:roles[modal.i]
+ const r=modal?.r
+ const badge=(s:string)=><span className={s}>{states[s]}</span>
+ function roadmap(short=false){return plan.map(([id,name,status,owner,test],i)=>{if(short?![8,9,10,12].includes(i):((filter&&filter!==status)||!match(titles[i]+name+id+owner)))return null
+ return <button className="line" key={id} onClick={()=>M({test,title:titles[i],id,owner,status})}><em>{id}</em><div><b>{titles[i]}</b><small>{role(owner)}</small></div>{badge(status)}<ChevronLeft size={15}/></button>})}
+ return <div className="shell" onKeyDown={e=>{if(e.key==='Escape')M(null)}}>
+ <aside><div className="brand"><strong>NX</strong><div>المكتب الهندسي<small>ENGINEERING CORE</small></div></div>
+ <nav>{tabs.map((v,i)=>{const Icon=icons[i];return <button key={v} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{v}</button>})}</nav>
+ <a className="source" href={repo} target="_blank" rel="noreferrer"><GitBranch size={18}/>المستودع المركزي<ArrowUpLeft size={17}/></a></aside>
+ <main><header><div><small>NX SOLUTIONS　 /　 مركز المتابعة</small><h1>{tabs[tab]}</h1></div><div className="tools"><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
+ <select aria-label="المشروع" value={project} onChange={e=>P(e.target.value)}><option value="">كل المشاريع</option>{[...new Set(current.map(r=>r.project))].map(v=><option key={v}>{v}</option>)}</select>
+ <button className="primary" onClick={()=>add()}><Plus size={18}/>مهمة جديدة</button></div></header>
+ {error&&<p role="alert">{error}</p>}
+ {tab===0?<><div className="hero"><div><small>خطة الإطلاق　 /　 NX CORE</small><h2>جاهزية المنظومة</h2><p>المراجعة مستمرة · لم يُعتمد الإطلاق الإنتاجي</p>
+ <div className="bar">{['Ready','Partial','Planned'].flatMap(s=>plan.filter(a=>a[2]===s).map(x=><i key={x[0]} className={s}/>))}</div>
+ <div className="legend">{['Ready','Partial','Planned'].map(s=><b key={s}>{plan.filter(x=>x[2]===s).length} {states[s]}</b>)}</div></div>
+ <button onClick={()=>go(4)}>تفاصيل الخطة <ArrowUpLeft size={18}/></button></div>
+ <div className="stats">{[['الخبراء',roles.length,3,''],['مهام مفتوحة',connected?list.filter(r=>r.state!=='done').length:'—',2,'active'],['بانتظار المراجعة',connected?list.filter(r=>r.state==='review').length:'—',2,'review'],['المهام المنجزة',connected?list.filter(r=>r.state==='done').length:'—',2,'done']].map(([k,v,t,f])=><button key={k} onClick={()=>{go(+t);F(String(f))}}>{k}<strong>{v}</strong></button>)}</div>
+ <div className="split"><section><h3>أولويات الإطلاق<button onClick={()=>go(4)}>كل البنود ←</button></h3>{roadmap(true)}</section>
+ <section><h3>المكتب الافتراضي<button onClick={()=>go(1)}>دخول ←</button></h3><div className="mini">{[0,3,8].map(i=><button key={i} onClick={()=>person(i)}><Desk i={i} active={false}/>{names[i]}</button>)}</div><p>اضغط على الخبير لعرض دوره ومهامه المسندة.</p></section></div>
+ <section><h3>آخر المهام<button onClick={()=>go(2)}>عرض الكل ←</button></h3>{list.length?list.slice(0,4).map(task):<p>{connected?'ما عندك مهام مسجلة هنا بعد. ابدأ من أحد بنود خطة الإطلاق.':'بانتظار اتصال السجل…'}</p>}</section></>:<>
+ <div className="tools search"><Search size={17}/><input placeholder="بحث في هذا القسم" value={q} onChange={e=>Q(e.target.value)}/>
+ {[2,4,5].includes(tab)&&<select value={filter} onChange={e=>F(e.target.value)} aria-label="تصفية"><option value="">الكل</option>{(tab===4?['Ready','Partial','Planned']:tab===2?['active','open','review','blocked','done']:['skills','sources','flows']).map(v=><option key={v} value={v}>{states[v]||({active:'غير المنجزة',skills:'المهارات',sources:'المصادر',flows:'مسارات العمل'} as any)[v]}</option>)}</select>}</div>
+ {(tab===1||tab===3)&&<><p>يعرض الإسناد اليدوي، ولا يدل على تشغيل نموذج ذكاء اصطناعي.</p><div className="grid">{roles.map((e,i)=>{const assigned=list.filter(t=>t.expert===e.id&&t.state!=='done');return match(e.title+names[i])&&<button className={tab===1?'desk':'profile'} key={e.id} onClick={()=>person(i)}>{tab===1?<><div className="bubble">{assigned[0]?.title||'لا توجد مهمة مفتوحة'}</div><Desk i={i} active={!!assigned.length}/></>:<em>NX / {String(i+1).padStart(2,'0')}</em>}<b>{names[i]}</b><small>{e.title}</small>{assigned.length>0&&<span className="open">{assigned.length} مسندة</span>}</button>})}</div></>}
+ {tab===2&&<section>{visible.map(task)}{!visible.length&&<p>لا توجد مهام مطابقة.</p>}</section>}
+ {tab===4&&<section><p>خطة المركز المشتركة · تفاصيل وآلية قبول لكل بند</p>{roadmap()}</section>}
+ {tab===5&&<section>{[...skills.map(x=>({kind:'skills',name:x.id,info:x})),...sources.map(x=>({kind:'sources',name:x.name,info:x})),...Object.entries(flows).map(([name,info])=>({kind:'flows',name,info}))].filter(x=>(!filter||x.kind===filter)&&match(x.name)).map(x=><button className="line" key={x.kind+x.name} onClick={()=>M({item:x})}><b dir="ltr">{x.name}</b><small>{x.kind}</small><ChevronLeft size={16}/></button>)}</section>}
+ {tab===6&&<section>{history(rows.filter(t=>(!project||t.project===project)&&match(t.note+t.title)))}{!rows.length&&<p>سيظهر هنا كل تغيير تحفظه.</p>}</section>}
+ </>}
+ <footer>نسخة تجريبية خاصة · بيانات الفريق والخطة من لقطة المستودع · سجل المهام {connected?'متصل':'غير متصل'}</footer>
+ </main>
+ {modal&&<div className="shade" onClick={()=>M(null)}><article role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>M(null)} aria-label="إغلاق"><X/></button>
+ {error&&<p role="alert">{error}</p>}
+ {modal.add?<form onSubmit={e=>{e.preventDefault();save(Object.fromEntries(new FormData(e.currentTarget)))}}><h2>إسناد مهمة</h2><p>يسجل الطلب للمتابعة فقط. لا تدخل مفاتيح أو بيانات عملاء.</p><label>المشروع<input required name="project" maxLength={120} defaultValue={project||'NX Core'}/></label><label>المهمة<input required name="title" maxLength={120} defaultValue={modal.title}/></label><label>الخبير<select name="expert" defaultValue={selected?.id}>{roles.map((x,i)=><option key={x.id} value={x.id}>{names[i]}</option>)}</select></label><label>ملاحظة<textarea name="note" maxLength={300}/></label><button className="primary" disabled={busy||!connected}>حفظ المهمة</button></form>
+ :selected?<><small>{selected.title}</small><h2>{names[modal.i]}</h2><button className="primary" onClick={()=>add(modal.i)}>إسناد مهمة</button><h3>المهام</h3>{list.filter(t=>t.expert===selected.id).map(task)}<h3>التعليمات ومعايير التقييم</h3><pre>{selected.guide}</pre></>
+ :r?<><small>{role(r.expert)} / {r.project}</small><h2>{r.title}</h2>{badge(r.state)}<form onSubmit={e=>{e.preventDefault();save({...Object.fromEntries(new FormData(e.currentTarget)),task:r.task,seq:r.seq})}}><label>الانتقال إلى<select name="state">{next[r.state].map((s:string)=><option key={s} value={s}>{states[s]}</option>)}</select></label><label>سبب الانتقال أو مرجع الإثبات<input required name="note" maxLength={300}/></label><button className="primary" disabled={busy}>تسجيل القرار</button></form>
+ <button className="download" onClick={()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({task:r,role:roles.find(e=>e.id===r.expert),mode:'read-only',permissions:[],instruction:'Report observations, evidence, unknowns and retest steps. No external actions.'},null,2)]));a.download='NX-brief.json';a.click();URL.revokeObjectURL(a.href)}}><Download size={16}/>تصدير موجز للخبير</button>{history(rows.filter(t=>t.task===r.task))}</>
+ :modal.item?<><h2>{modal.item.name}</h2><pre>{JSON.stringify(modal.item.info,null,2)}</pre>{modal.item.info.url&&<a href={modal.item.info.url} target="_blank" rel="noreferrer">فتح المصدر ↗</a>}</>
+ :<><small>{modal.id}</small><h2>{modal.title}</h2>{badge(modal.status)}<p>{role(modal.owner)}</p><pre>{modal.test}</pre><button className="primary" onClick={()=>add(roles.findIndex(r=>r.id===modal.owner),modal.title)}>إنشاء مهمة متابعة</button></>}
+ </article></div>}
+ </div>
+}

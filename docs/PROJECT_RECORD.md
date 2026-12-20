@@ -63,3 +63,7 @@ Use [a private offline review queue](QUEUE.md) for the first end-to-end exercise
 ## D21 — 2026-12-20
 
 Accept structured provider feedback only for the current assignment. A scope match does not authenticate a provider. Keep evidence references private and require an independent decision. See [return protocol](QUEUE.md).
+
+## D22 — 2026-12-20
+
+Use an owner-only console pilot with a public application source mirror, private event storage and a build-time registry snapshot. [Console boundaries](../console/README.md) separate operator decisions from automated actions. [Release queue](RELEASE_QUEUE.md) records owners and acceptance steps.

@@ -1,5 +1,7 @@
 # NX Engineering Core
 
+[25-item release queue](docs/RELEASE_QUEUE.md) | [Private console source handoff](console/README.md)
+
 [Required checks and verification](docs/CHECK_INVENTORY.md) | [Session handoff log](docs/CONTINUITY.md)
 
 [Launch readiness](docs/LAUNCH.md) | [Private review queue](docs/QUEUE.md) — run `python3 scripts/nx_rehearse.py` for a synthetic exercise.
