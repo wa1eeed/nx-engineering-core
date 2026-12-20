@@ -87,6 +87,10 @@ with sync_playwright() as playwright:
     idle.click()
     expect(page.locator('.expert-page')).to_be_visible()
     expect(page.locator('.back-btn')).to_be_visible()
+    # D67: computed contrast of hero buttons + command band, no white-on-white
+    assert page.evaluate("""() => { const lum=c=>{const v=c.match(/\\d+/g).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]}; const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}; const bad=[]; document.querySelectorAll('.expert-hero button,.command-band button,.command-band b,main.page>header .primary').forEach(el=>{const s=getComputedStyle(el);let bg=s.backgroundColor; const alpha=bg.startsWith('rgba')?parseFloat(bg.split(',')[3]):1; if(alpha<0.9)bg='rgb(11, 37, 69)';if(bg==='rgba(0, 0, 0, 0)'||bg==='transparent')bg='rgb(11, 37, 69)';if(ratio(s.color,bg)<3)bad.push(el.className+' '+s.color+' on '+bg)}); return bad.length===0 }""")
+    assert page.locator('.command-band').count()==1
+    assert page.locator('[role=dialog] .command-band').count()==0
     guide=page.locator('.expert-guide')
     expect(guide).to_be_visible()
     expect(guide.locator('pre').first).to_contain_text('اقرأ')

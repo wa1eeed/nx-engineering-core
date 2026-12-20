@@ -105,6 +105,7 @@ def build_brief(row, routing, target):
 
     if row['flow']=='project-intelligence':
         check('project-inventory', 'Read-only discovery: record repo-linked, revision-bound context across architecture, workflows, data/tenancy, interfaces, design, operations, tests, local instructions, reusable assets and unknowns. Cite observed paths or mark unknown. Do not change code, deploy, expose secrets or claim independent verification.')
+    check('measurable-precision', 'D67 gate for every expert: report measured criteria, not adjectives — exact surface/selectors used; WCAG AA contrast ratios (>=4.5:1 normal, >=3:1 large/UI) for every text/button/hero/badge/table state; zero !important and no generic rule overriding component surfaces (consolidate, never stack layers); RTL at 390px and desktop with no horizontal overflow, squeezed/vertical text, or page chrome inside modals; automated fail-on-break checks green plus rendered before/after for visual work; independent reviewer or plain self-review disclosure. Failed/unmeasured criterion means blocked/disclosed, never done.')
     if role in PLANNERS:
         check('acceptance-scenarios', 'Record concrete success and failure scenarios, mapping to the actual surface, and dependencies/review owners.')
     if role in DESIGN_PLANNERS or (role in PLANNERS and design):

@@ -28,3 +28,7 @@ checks the rendered experience, evidence and decisions. A structured report
 is required for newly created managed design assignments; see the Core
 managed services guide. For direct provider work, record the same evidence in
 the target repository's design decision/handoff and submit a reviewed PR.
+
+## D67 measurable precision gate
+
+One consolidated design-system layer; zero `!important`; no generic element rule may override a component surface; every button/hero/badge/table state declares background and foreground together with WCAG AA contrast (>=4.5:1 normal text, >=3:1 large/UI); RTL at 390px and desktop without horizontal overflow or squeezed/vertical text; modals contain no page chrome; automated tests fail on these breaks and browser acceptance checks computed contrast. Applies to all experts in every project.
