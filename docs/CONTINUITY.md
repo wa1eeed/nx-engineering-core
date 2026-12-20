@@ -86,3 +86,8 @@ Follow [Coolify](COOLIFY.md). The root Dockerfile uses console/app/page.tsx and 
 
 - Implemented on branch `feat/nx18-compliance-reminders` (stacked on `feat/nx17-design-system`): private obligations validation, overdue/due reporting, idempotent reminder tasks in the office journal.
 - Remaining NX18: applicability evidence, source monitoring, console view. Next: NX21 operations rehearsals (backup/restore, rollback) and NX24 documentation validation.
+
+## 2026-12-20 — D33: operations rehearsal (NX21)
+
+- Implemented on branch `feat/nx21-operations-rehearsal` (stacked on `feat/nx18-compliance-reminders`): online backup, integrity check, isolated restore, overwrite refusal, measured rehearsal.
+- Remaining NX21: scheduled backups/retention, staging separation, write-freeze/rollback rehearsals. Next: NX24 documentation validation, NX23 improvement cycle, NX25 release readiness.

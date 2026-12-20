@@ -107,3 +107,7 @@ Design-system verification (NX17): deterministic tests (`tests/test_design_syste
 ## D32 — 2026-12-20
 
 Compliance expiry reminders (NX18): obligations live in a private JSON file outside Core; `scripts/nx_compliance.py` validates them (registered owner role, opaque evidence reference, reminder windows), reports overdue/due-now/due-soon, and records idempotent reminder tasks in the shared office journal. Expiry tracking is not regulatory acceptance, applicability or approval; those remain with the specialist, authorized representative and authority. Remaining NX18: source monitoring automation, applicability evidence per service, and console compliance view.
+
+## D33 — 2026-12-20
+
+Operations rehearsal (NX21): `scripts/nx_backup.py` performs online SQLite backup of the office journal with integrity checks and 0600 permissions, restores only to isolated paths (never overwriting a live journal or existing backup), and rehearses backup→restore with journal row/hash equality and measured duration. Production cutover, staging/production separation and rollback of deployed images remain owner operations on Coolify. Remaining NX21: scheduled backups with retention, write-freeze and callback-replay rehearsals, measured recovery objectives.

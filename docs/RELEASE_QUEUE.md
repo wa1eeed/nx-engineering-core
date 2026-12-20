@@ -24,7 +24,7 @@ Each row is an independently verifiable handoff. Status reflects evidence on 202
 | NX18 | Compliance | Partial | government-integration-specialist | Expiry reminder tool implemented (D32): private obligations, idempotent console tasks. Remaining: applicability evidence per service, source monitoring, console view |
 | NX19 | Security review | Partial | cybersecurity-engineer | Close private findings with independent retests before any affected release |
 | NX20 | MCP | Partial | mcp-architect | Operator stdio MCP implemented (D24, docs/MCP.md): read tools default, write-scope task creation with idempotency, denial tested. Remaining: delegated third-party surface, HTTP authorization, revocation and client-version matrix |
-| NX21 | Operations | Planned | devops-engineer | Separate staging and production, rehearse write freeze, callback replay, rollback and restore with measured recovery |
+| NX21 | Operations | Partial | devops-engineer | Backup/restore rehearsal implemented (D33): online backup, integrity, isolated restore, measured. Remaining: staging/production separation, scheduled backups/retention, write-freeze and rollback rehearsals |
 | NX22 | IBP pilot | Partial | qa-engineer | Complete one authorized private renewal task through staging, evidence and independent acceptance |
 | NX23 | Improvement cycle | Partial | technical-lead | Verify alerts, recurring reviews, sanitized cross-project learning and stale source handling |
 | NX24 | Documentation | Partial | documentation-engineer | Validate API contract, Postman examples, ADRs, support runbook and fresh-session handoff |
