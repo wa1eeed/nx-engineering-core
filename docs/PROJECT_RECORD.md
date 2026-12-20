@@ -195,3 +195,7 @@ Owner correction, binding: experts run through MCP providers only (Muse now; Cod
 ## D54 — 2026-12-20
 
 Owner question: do UI/UX experts have the repos given to them, and was the NX Admin Hub design registered in the system per project instructions? Design sources registry already held 45 sources assigned by expert role (registry/design-sources.json). Gap found: nx-website Admin Hub was analyzed in docs/ADMIN_HUB_ANALYSIS.md but not registered as a design source. Registered it (46th source) for ui-ux-designer, enterprise-ux, design-system-engineer, motion-designer, frontend-engineer and design-reviewer with guidance pointing to the analysis doc.
+
+## D55 — 2026-12-20
+
+Owner: instead of only analyzing Admin Hub, quote its code itself and apply it to console design/elements; future projects likewise from any NX GitHub repo experts can access; a named component from any platform may be taken as-is and worked on. Recorded in docs/CODE_REUSE.md with license, attribution, adaptation and secret-exclusion rules.
