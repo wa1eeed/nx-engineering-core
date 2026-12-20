@@ -130,3 +130,9 @@ The owner shared the ChatGPT conversation in which Core and the console were bui
 - Core PR #9 merged (4d5eed1), manifest schema 3 PR #10 merged (ef3c648). IBP branch updated with schema 3 manifest; merge IBP PR #19 when CI is green.
 - D36 interactive office implemented on feat/interactive-office: /api/experts journal-derived performance, office pulse, animated presence, per-expert record and control. UI rebuilt; office/design tests pass.
 - Next: merge D36, owner redeploys Coolify from main, verify /health revision and settings, link IBP, first supervised IBP task through the console.
+
+## 2026-12-20 — Orchestration pipeline (D37)
+
+- Owner clarified the vision: request a service, experts who know the repo are assigned automatically per task need; advanced animated office, per-agent profile/record/events/tasks; MCP control.
+- Implemented orchestrate mode in console + MCP nx_orchestrate: staged expert pipeline, briefs with repo/context/skills, automatic stage advancement, live pipeline UI with motion. Tests cover stage opening/advancement.
+- Remaining toward vision: in-console execution dispatch to providers (NX10/NX11 wiring), GitHub webhooks for PR/CI state (NX07), project checkouts on server for scan, provider keys+budgets in Coolify.

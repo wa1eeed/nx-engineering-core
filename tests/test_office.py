@@ -39,6 +39,22 @@ class OfficeTests(unittest.TestCase):
             self.assertIsNotNone(qa['avg_cycle_ms'])
             self.assertEqual(qa['projects'],['ibp'])
 
+    def test_orchestration_pipeline(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(app,'DB',folder+'/db'):
+            app.init()
+            row=app.write(dict(mode='orchestrate',project='ibp',expert='technical-lead',
+                               title='ميزة تجديد',profile='ibp',flow='office',note='طلب خدمة'))
+            rows=[r for r in app.latest_rows(app.connect()) if r.get('pipeline')==row['pipeline']]
+            self.assertGreater(len(rows),3)
+            stage0=[r for r in rows if r['stage']==0]
+            self.assertTrue(all(r['state']=='open' for r in stage0))
+            self.assertTrue(all(r['state']=='waiting' for r in rows if r['stage']>0))
+            for r in stage0:
+                app.write(dict(task=r['task'],seq=r['seq'],state='review',note='جاهز'))
+                app.write(dict(task=r['task'],seq=r['seq']+1,state='done',note='اعتمد'))
+            rows=[r for r in app.latest_rows(app.connect()) if r.get('pipeline')==row['pipeline']]
+            self.assertTrue(all(r['state']=='open' for r in rows if r['stage']==1))
+
     def test_config_links_repos_and_mcp(self):
         spec = {'demo': dict(profile='generic', repo='wa1eeed/demo', auto=False)}
         with patch.dict(app.PROJECTS, spec, clear=True):

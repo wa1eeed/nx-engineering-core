@@ -27,3 +27,19 @@
 .perfgrid>div{background:#f3f8f8;border:1px solid #e0ebec;border-radius:12px;padding:11px 13px}
 .perfgrid strong{font-size:19px}
 @media (prefers-reduced-motion:reduce){.desk.working svg,.presence.working i,.chip.working i{animation:none}.desk,.perfbar i{transition:none}}
+
+/* Orchestration pipeline (D37) */
+.pipeline{border:1px solid #e0ebec;border-radius:14px;padding:14px 16px;margin:10px 0;background:#fbfdfd}
+.stages{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-top:10px}
+.stage{position:relative;background:#fff;border:1.5px solid #dce7ea;border-radius:12px;padding:9px 13px;text-align:right;font-weight:700;transition:transform .2s,border-color .2s}
+.stage:hover{transform:translateY(-2px);border-color:#27ae94}
+.stage i{display:block;width:10px;height:10px;border-radius:50%;background:#9db8be;margin-bottom:5px}
+.stage.open{border-color:#5b7fe0}.stage.open i{background:#5b7fe0;animation:pulse 1.6s infinite}
+.stage.running{border-color:#0dbd82;background:#f0fbf6}.stage.running i{background:#0dbd82;animation:pulse 1.2s infinite}
+.stage.review{border-color:#e8a13a}.stage.review i{background:#e8a13a}
+.stage.done{opacity:.75}.stage.done i{background:#0dbd82}
+.stage.blocked{border-color:#e05244}.stage.blocked i{background:#e05244}
+.stage.waiting{opacity:.55}
+.desk.working .bubble::after{content:'';display:inline-block;width:14px;text-align:right;animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+@media (prefers-reduced-motion:reduce){.stage,.stage i,.desk.working .bubble::after{animation:none;transition:none}}

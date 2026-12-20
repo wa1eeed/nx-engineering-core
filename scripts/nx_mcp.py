@@ -54,6 +54,12 @@ TOOLS = [
              title=dict(type='string', maxLength=120), note=dict(type='string', maxLength=300),
              idempotency_key=dict(type='string', pattern=r'^[A-Za-z0-9._-]{8,80}$')),
              additionalProperties=False)),
+    dict(name='nx_orchestrate', scope='write', readOnly=False,
+         description='Turn a service request into an expert pipeline: stages from the team plan for the project profile/flow, each expert briefed with repo, project context and skills; stage 1 opens, later stages open automatically as earlier stages complete. Requires write scope. Records and controls work; code execution stays with the assigned expert provider via branch+PR.',
+         inputSchema=dict(type='object', required=['project', 'profile', 'flow', 'title'], properties=dict(
+             project=dict(type='string', maxLength=120), profile=dict(type='string'),
+             flow=dict(type='string'), title=dict(type='string', maxLength=120),
+             note=dict(type='string', maxLength=300)), additionalProperties=False)),
 ]
 
 
@@ -101,6 +107,12 @@ def call_tool(name, args):
         return office.write(dict(project=args.get('project'), expert=args.get('expert'),
                                  title=args.get('title'), note=args.get('note', ''),
                                  mode='manual', idem=args.get('idempotency_key')))
+    if name == 'nx_orchestrate':
+        office.init()
+        return office.write(dict(project=args.get('project'), expert='technical-lead',
+                                 title=args.get('title'), note=args.get('note', ''),
+                                 mode='orchestrate', profile=args.get('profile'),
+                                 flow=args.get('flow')))
     raise ValueError('unknown tool')
 
 

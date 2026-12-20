@@ -66,7 +66,7 @@ def check_login(email, password):
         SESSIONS[token] = now+28800
         return token
 TRANSITIONS = {'open':['review','blocked'], 'review':['done','blocked','open'],
-               'blocked':['open'], 'done':['open']}
+               'blocked':['open'], 'done':['open'], 'waiting':['open','blocked']}
 
 
 def valid(ok):
@@ -228,7 +228,7 @@ def create(db,data):
     project = field(data,'project')
     expert = field(data,'expert')
     title = field(data,'title')
-    valid(expert in ROLES and mode in ('manual','plan','scan','provider'))
+    valid(expert in ROLES and mode in ('manual','plan','scan','provider','orchestrate'))
     item = dict(task=str(uuid.uuid4()),expert=expert,project=project,title=title,mode=mode)
     if mode == 'plan':
         valid(data.get('profile') in PROFILES and data.get('flow') in FLOWS)
@@ -241,11 +241,56 @@ def create(db,data):
     note = data.get('note','')
     valid(isinstance(note,str) and len(note)<=300)
     item['brief']=note
+    if mode == 'orchestrate':
+        valid(data.get('profile') in PROFILES and data.get('flow') in FLOWS)
+        return orchestrate(db, project, title, note, data['profile'], data['flow'])
     if data.get('idem'):
         valid(isinstance(data['idem'],str) and re.fullmatch(r'[A-Za-z0-9._-]{8,80}',data['idem']))
         item['idem']=data['idem']
     return append(db,item,'open' if mode=='manual' else 'queued',note or 'تم تسجيل الطلب')
 
+
+def orchestrate(db, project, title, brief, profile, flow):
+    """Request in, expert pipeline out: stages from the team plan, each expert
+    briefed with the project repo/context/skills. Stage 1 opens immediately;
+    later stages wait and open automatically when the previous stage is done.
+    Execution of each stage is by the assigned expert's provider/agent via
+    branch+PR; the journal is the control record."""
+    p = plan(profile, flow)
+    pipeline = str(uuid.uuid4())
+    linked = {**PROJECTS, **stored_projects()}.get(project, {})
+    repo = linked.get('repo') or project
+    first = None
+    for stage_no, stage in enumerate(p['stages']):
+        for expert in stage:
+            item = dict(task=str(uuid.uuid4()), expert=expert, project=project,
+                        title=title, mode='orchestrate', pipeline=pipeline,
+                        stage=stage_no, stages=len(p['stages']), profile=profile,
+                        flow=flow, brief=brief, repo=repo, skills=p['skills'])
+            note = (f"مرحلة {stage_no+1}/{len(p['stages'])} · {expert} · المشروع {project} · الريبو {repo} · "
+                    f"اقرأ دستور المشروع وdocs/nx/PROJECT_CONTEXT.md قبل العمل · المهارات: {', '.join(p['skills'][:6])}"
+                    + (f" · الطلب: {brief}" if brief else ""))
+            row = append(db, item, 'open' if stage_no == 0 else 'waiting',
+                         note if stage_no == 0 else note + ' · بانتظار اكتمال المرحلة السابقة')
+            first = first or row
+    return dict(first, pipeline=pipeline, stages=len(p['stages']),
+                experts=[e for stage in p['stages'] for e in stage])
+
+
+def advance_pipeline(db, done_row):
+    """Open the next stage when every expert in the current stage is done."""
+    if not done_row.get('pipeline'):
+        return []
+    rows = latest_rows(db)
+    mine = [r for r in rows if r.get('pipeline') == done_row['pipeline']]
+    stage = done_row['stage']
+    if any(r['state'] != 'done' for r in mine if r['stage'] == stage):
+        return []
+    opened = []
+    for r in mine:
+        if r['stage'] == stage + 1 and r['state'] == 'waiting':
+            opened.append(append(db, r, 'open', 'اكتملت المرحلة السابقة — بدأت مرحلتك. اقرأ مخرجات المرحلة السابقة في سجل المهمة قبل العمل.'))
+    return opened
 
 def transition(db,task,seq,state,note,internal=False):
     old=db.execute('SELECT body FROM journal WHERE task=? ORDER BY seq DESC LIMIT 1',(task,)).fetchone()
@@ -269,6 +314,8 @@ def write(data):
                     return row
         if data.get('task'):
             row=transition(db,field(data,'task'),data['seq'],field(data,'state'),field(data,'note',300))
+            if row['state']=='done':
+                advance_pipeline(db,row)
         else:
             row=create(db,data)
     notify()
