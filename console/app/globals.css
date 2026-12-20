@@ -500,3 +500,12 @@ article[role=dialog]{border-radius:22px;box-shadow:var(--nx-shadow-lg)}
 .request-advanced input[type=checkbox]{width:auto;min-height:auto;vertical-align:middle}
 .acceptance-panel input[type=checkbox]{width:auto}
 .nx-claim-loader{--aui-blue:#157b67;--aui-muted:#244d54;--aui-surface:#eef9f6;font-family:Tajawal,sans-serif;max-width:100%}
+.expert-guide{margin-top:1.2rem;border-top:1px solid #d9e3ee;padding-top:1rem}
+.guide-head,.guide-lang{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.guide-head h3{margin:0;flex:1}.guide-lang{margin:.6rem 0}
+.guide-lang button[aria-pressed=true]{background:#173b56;color:white;border-color:#173b56}
+.expert-guide pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:#f2f6fb;border:1px solid #d6e0eb;color:#183b56;line-height:1.65;border-radius:9px;padding:.85rem}
+.guide-editor,.guide-review{border:1px solid #d6e0eb;border-radius:12px;padding:.85rem;margin:.8rem 0;background:#f8fbfd}
+.guide-editor textarea{min-height:180px;width:100%;resize:vertical;white-space:pre-wrap}.guide-editor label{display:grid;gap:.3rem;margin-bottom:.7rem}
+.guide-item{display:flex;justify-content:space-between;align-items:center;gap:.5rem;width:100%;margin:.35rem 0;text-align:start}.guide-item>span:first-child{overflow-wrap:anywhere;min-width:0}
+.guide-review label{display:block;margin:.8rem 0}.guide-review input[type=checkbox]{width:auto}

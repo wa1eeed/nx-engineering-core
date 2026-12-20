@@ -60,6 +60,33 @@ class ManagedServiceTests(unittest.TestCase):
         self.b=dict(id='b',name='Codex fixture',scopes=['read','write'])
         self.request=dict(mode='service',project='ibp',title='اقتـبس تصميم لوحة Admin Hub',note='تطوير واجهة وتجربة المستخدم',idempotency_key='fixture-request-1')
 
+    def test_reference_scope_and_instruction_snapshot(self):
+        app.save_project(dict(id='reference',profile='generic',repo='org/reference'))
+        data=dict(self.request,source_project='reference',asset_type='design',asset_locator='Settings')
+        row=app.write(data)
+        target=row['acceptance_brief']['target']
+        self.assertEqual(target['repo'],'org/ibp')
+        self.assertEqual(target['reuse_source']['repo'],'org/reference')
+        self.assertEqual(target['reuse_source']['access'],'read-only')
+        self.assertIn('asset-origin',{c['id'] for c in row['acceptance_brief']['checks']})
+        with self.assertRaises(ValueError):
+            app.write(dict(data,asset_locator='Different surface'))
+        with self.assertRaises(ValueError):
+            app.write(dict(data,idempotency_key='fixture-self-copy',source_project='ibp'))
+        packet=app.claim_work(self.a,{'project':'ibp'})
+        task=packet['task']
+        self.assertIn('NX shared operating policy',packet['instructions'])
+        self.assertEqual(task['instruction_snapshot']['version'],packet['instruction_version'])
+        raw=acceptance_report(task)['acceptance']
+        with self.assertRaises(ValueError):
+            app.acceptance.validate_report(task['acceptance_brief'],raw,'done')
+        raw['reuse_evidence']=dict(repository='org/wrong',revision='b'*40,source_paths='src/origin',receiving_paths='src/target')
+        with self.assertRaises(ValueError):
+            app.acceptance.validate_report(task['acceptance_brief'],raw,'done')
+        raw['reuse_evidence']['repository']='org/reference'
+        report,_=app.acceptance.validate_report(task['acceptance_brief'],raw,'done')
+        self.assertEqual(report['reuse_evidence']['revision'],'b'*40)
+
     def test_classification(self):
         for title,flow in [('تصميم لوحة التحكم','enterprise'),('مراجعة قاعدة البيانات','database'),
                            ('ربط MCP','mcp'),('اختبار الأمن السيبراني','security'),('رفع staging','release'),

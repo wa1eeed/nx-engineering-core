@@ -49,3 +49,13 @@ For every improvement request:
 7. Complete the control center and acceptance pilots: one genuine scoped product improvement and one approved cross-project asset reuse, both maintaining product baseline, reviewable PR/CI, separate post-deploy verification and project-local documentation. Prove provider portability and continuation without this conversation.
 
 These are approved design requirements and release gates, not a statement that the corresponding automation is already complete.
+
+### Bilingual expert instruction governance
+
+The office catalog carries each English role guide, a curated Arabic explanation/translation tied to its source SHA-256, and the bilingual shared operating policy. The English role file is the reference for execution. A changed source hash marks the Arabic text out of date; review both languages before publication. The task claim records the exact English role/common-policy snapshot and hashes; the task view exposes that snapshot, not a later role version. The acceptance brief now requires baseline preservation and role-appropriate improvement evidence.
+
+The authenticated owner can create a bilingual proposal from the expert profile, inspect both versions and reason, dismiss or accept it for preparation of a reviewed PR. Proposals persist privately in the office database and do not activate instructions. The accepted-only MCP tool `nx_expert_guide_proposals` requires write scope; an authorized executor may prepare a central PR with the role source, Arabic registry entry/source hash and expert version, and run tests. Approval does not grant merge, deployment or publication authority; review rights and prohibit private product data in public Core. Runtime uses the deployed Git revision, never draft text. No automatic translation, autonomous prompt optimization, project-specific instruction editing or automatic PR creation is implied by this first implementation.
+
+### Explicit cross-project asset references
+
+The request form and MCP request accept optional source project, asset type and locator. The source must be a separately linked repository, distinct from the receiving repo; the source binding is frozen and read-only. If the source link changes, the claim is blocked rather than silently retargeted. New explicit reuse requests require origin/adaptation checks and structured source repository, full source revision, source paths and receiving paths in the evidence. These are provider attestations, not automatic extraction or verified permission. A plain-language request may also require clarification if the source cannot be identified. The owner may supply the optional structured reference without naming experts or preparing a prompt. No credentials or product data are copied by this feature.

@@ -26,6 +26,7 @@ from nx_catalog import resolve
 from nx_service import classify, combine_stages
 from nx_design import selection_policy, validate_selection, DESIGN_REVIEW_SCHEMA
 import nx_engineering_evidence as acceptance
+import nx_expert_guides as guides
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = os.environ.get('NX_DB', '/data/office.sqlite')
@@ -151,9 +152,11 @@ def save_project(data):
                        (ident, profile, repo or None, int(auto), int(time.time() * 1000)))
         new = PROJECTS.get(ident,{}) if data.get('action')=='remove' else dict(repo=repo,profile=profile)
         for row in latest_rows(db):
-            if row.get('managed') and row['project']==ident and row['state'] in ('running','open') and (
-                    row['repo'].casefold()!=new.get('repo','').casefold() or row['profile']!=new.get('profile')):
-                append(db,row,'blocked','تغير ربط المشروع. تحقق من المستودع الأصلي قبل استئناف العمل.')
+            source=row.get('acceptance_brief',{}).get('target',{}).get('reuse_source')
+            changed_target=row['project']==ident and (row.get('repo','').casefold()!=new.get('repo','').casefold() or row.get('profile')!=new.get('profile'))
+            changed_source=source and source['project']==ident and source['repo'].casefold()!=new.get('repo','').casefold()
+            if row.get('managed') and row['state'] in ('running','open') and (changed_target or changed_source):
+                append(db,row,'blocked','تغير ربط المشروع أو المصدر. تحقق من المستودع الأصلي قبل استئناف العمل.')
     notify()
     return config()
 
@@ -260,6 +263,7 @@ def init():
         db.execute('CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, profile TEXT, repo TEXT, auto INTEGER, stamp INTEGER)')
         db.execute('CREATE TABLE IF NOT EXISTS mcp_providers (id TEXT PRIMARY KEY, name TEXT, token_hash TEXT, scopes TEXT, stamp INTEGER, last_used INTEGER)')
         db.execute('CREATE TABLE IF NOT EXISTS learning (id TEXT PRIMARY KEY, body TEXT)')
+        guides.init(db)
 
 def recover():
     with closing(connect()) as db, db:
@@ -424,14 +428,26 @@ LEARNING_SCOPES = ('global', 'sector', 'project', 'experimental')
 
 def service_request(db, data):
     project = field(data, 'project', 60)
-    spec = {**PROJECTS, **stored_projects()}.get(project)
+    linked={**PROJECTS, **stored_projects()}
+    spec = linked.get(project)
     valid(spec and spec.get('repo'))
+    data=dict(data)
+    if data.get('source_project'):
+        source=field(data,'source_project',60)
+        source_spec=linked.get(source,{})
+        valid(source_spec.get('repo') and source_spec['repo'].casefold()!=spec['repo'].casefold())
+        kind=field(data,'asset_type',40)
+        valid(kind in acceptance.ASSET_TYPES)
+        data['reuse_source']=dict(project=source,repo=source_spec['repo'],asset_type=kind,locator=field(data,'asset_locator',300),access='read-only')
+    else:
+        valid(not data.get('asset_type') and not data.get('asset_locator'))
+        data.pop('reuse_source',None)
     title = field(data, 'title')
     brief = data.get('note', '')
     valid(isinstance(brief, str) and len(brief) <= 3000)
     idem = field(data, 'idempotency_key', 80)
     valid(re.fullmatch(r'[A-Za-z0-9._-]{8,80}', idem))
-    new_context=any(data.get(k) for k in ('target_environment','target_url','surface_hint','deployment_required'))
+    new_context=any(data.get(k) for k in ('target_environment','target_url','surface_hint','deployment_required','reuse_source'))
     for r in latest_rows(db):
         if r.get('request_id') == idem and r.get('request_head'):
             valid(r['project'] == project and r['title'] == title and r['brief'] == brief and
@@ -460,7 +476,8 @@ def pipeline_brief(db, row):
     others = [x for x in latest_rows(db) if x.get('pipeline') == row.get('pipeline')]
     role = ROLES[row['expert']]
     design_policy=row.get('design_policy')
-    return dict(task=row, instructions=role['guide'], role_mode=role['mode'],
+    return dict(task=row, instructions=row.get('instruction_snapshot',{}).get('text') or role['guide']+'\n\n## NX shared operating policy\n'+role['policy_en'], role_mode=role['mode'],
+                instruction_version=row.get('instruction_snapshot',{}).get('version') or dict(role=role['version'],sha256=role['guide_hash'],policy_sha256=role['policy_hash']),
                 core_repo=os.getenv('NX_CORE_REPO','wa1eeed/nx-engineering-core'), project_context='docs/nx/PROJECT_CONTEXT.md',
                 skill_paths=['skills/'+s+'/SKILL.md' for s in row['skills']],
                 design_policy=design_policy, acceptance_brief=row.get('acceptance_brief'),
@@ -506,7 +523,9 @@ def claim_work(actor, data):
         projects = {**PROJECTS, **stored_projects()}
         def matches_link(r):
             spec = projects.get(r['project'], {})
-            return spec.get('repo','').casefold() == r['repo'].casefold() and spec.get('profile') == r['profile']
+            source=r.get('acceptance_brief',{}).get('target',{}).get('reuse_source')
+            source_matches=not source or projects.get(source['project'],{}).get('repo','').casefold()==source['repo'].casefold()
+            return spec.get('repo','').casefold() == r['repo'].casefold() and spec.get('profile') == r['profile'] and source_matches
         for r in rows:
             if r.get('managed') and r['state'] in ('running','open') and not matches_link(r):
                 append(db,r,'blocked','تغير ربط المشروع أو ملفه. تحقق من المستودع الأصلي قبل استئناف العمل.')
@@ -526,8 +545,11 @@ def claim_work(actor, data):
             result = dict(task=None, status='waiting', message='No claimable task. Poll again after the current stage completes.')
         else:
             row = min(eligible,key=lambda x:(x['stamp'],x['stage'],x['task']))
+            role=ROLES[row['expert']]
+            snapshot=dict(text=role['guide']+'\n\n## NX shared operating policy\n'+role['policy_en'],
+                          version=dict(role=role['version'],sha256=role['guide_hash'],policy_sha256=role['policy_hash']))
             row = dict(row,executor_id=actor['id'],executor_name=actor['name'],
-                       claim_id=str(uuid.uuid4()),claim_until=int(time.time()*1000)+CLAIM_MS)
+                       claim_id=str(uuid.uuid4()),claim_until=int(time.time()*1000)+CLAIM_MS,instruction_snapshot=snapshot)
             row = append(db,row,'running','استلم المنفذ '+actor['name']+' مهمة '+row['expert'])
             result = dict(pipeline_brief(db,row),resumed=False)
     notify()
@@ -883,6 +905,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,config())
         if self.path=='/api/experts':
             return self.respond(200,experts())
+        if self.path=='/api/expert-guides':
+            with closing(connect()) as db: return self.respond(200,guides.items(db))
         if self.path=='/api/learning':
             with closing(connect()) as db: return self.respond(200,learning_items(db))
         if self.path=='/api/tasks':
@@ -915,13 +939,14 @@ class Handler(BaseHTTPRequestHandler):
           dict(name='nx_task_create',description='Record a manual expert task (idempotency_key required)',inputSchema=dict(type='object',required=['project','expert','title','idempotency_key'],properties=dict(project=dict(type='string'),expert=dict(type='string'),title=dict(type='string'),note=dict(type='string'),idempotency_key=dict(type='string')))),
           dict(name='nx_project_link',description='Link a project repo to the system (id, profile, repo)',inputSchema=dict(type='object',required=['id','profile'],properties=dict(id=dict(type='string'),profile=dict(type='string'),repo=dict(type='string')))),
           dict(name='nx_task_transition',description='Move a task state with evidence note; done advances its pipeline',inputSchema=dict(type='object',required=['task','seq','state','note'],properties=dict(task=dict(type='string'),seq=dict(type='integer'),state=dict(type='string'),note=dict(type='string')))),
-          dict(name='nx_service_request',description='Request a service with automatic routing; requires a linked project. Does not launch an external model.',inputSchema=dict(type='object',required=['project','title','idempotency_key'],properties=dict(project=dict(type='string'),title=dict(type='string'),note=dict(type='string'),idempotency_key=dict(type='string'),flow=dict(type='string'),surface_hint=dict(type='string'),target_url=dict(type='string'),target_environment=dict(type='string',enum=list(acceptance.ENVIRONMENTS)),deployment_required=dict(type='boolean')))),
+          dict(name='nx_service_request',description='Request a service with automatic routing; requires a linked project. Does not launch an external model.',inputSchema=dict(type='object',required=['project','title','idempotency_key'],properties=dict(project=dict(type='string'),title=dict(type='string'),note=dict(type='string'),idempotency_key=dict(type='string'),flow=dict(type='string'),surface_hint=dict(type='string'),source_project=dict(type='string'),asset_type=dict(type='string',enum=list(acceptance.ASSET_TYPES)),asset_locator=dict(type='string'),target_url=dict(type='string'),target_environment=dict(type='string',enum=list(acceptance.ENVIRONMENTS)),deployment_required=dict(type='boolean')))),
           dict(name='nx_work_claim',description='Claim next eligible managed expert task and receive its brief, skills and prior results. One active assignment per named token.',inputSchema=dict(type='object',properties=dict(project=dict(type='string'),pipeline=dict(type='string')))),
           dict(name='nx_work_progress',description='Report a factual activity update and renew the claim lease. Explicit context_status mismatch or unclear with clarification blocks a new managed task. Use latest seq from response.',inputSchema=dict(type='object',required=['task','claim_id','seq','note'],properties=dict(task=dict(type='string'),claim_id=dict(type='string'),seq=dict(type='integer'),note=dict(type='string'),context_status=dict(type='string',enum=['matched','unclear','mismatch']),clarification=dict(type='string'),repository=dict(type='string'),surface=dict(type='string')))),
           dict(name='nx_work_finish',description='Submit evidence or block the claimed task; automatically opens next stage when all peers finish. Documentation engineer must provide learning assessment. Design work with design_policy requires design_review. New managed tasks with acceptance_brief require a structured acceptance report; no unobserved or deployed success claims.',inputSchema=dict(type='object',required=['task','claim_id','seq','evidence','state'],properties=dict(task=dict(type='string'),claim_id=dict(type='string'),seq=dict(type='integer'),evidence=dict(type='string'),state=dict(type='string',enum=['done','blocked']),design_review=DESIGN_REVIEW_SCHEMA,acceptance=acceptance.ACCEPTANCE_SCHEMA,learning=dict(type='object',properties=dict(kind=dict(type='string'),scope=dict(type='string'),title=dict(type='string'),summary=dict(type='string'),source=dict(type='string'),owner_summary=dict(type='string'),why=dict(type='string'),where=dict(type='string'),acceptance_effect=dict(type='string'),evidence=dict(type='string')))))),
+          dict(name='nx_expert_guide_proposals',description='Read owner-accepted expert instruction proposals for a reviewed central repository PR; never activates draft instructions',inputSchema=dict(type='object',properties={})),
           dict(name='nx_learning',description='Read private learning candidates and owner review state.',inputSchema=dict(type='object',properties={})),
         ]
-        writes={'nx_orchestrate','nx_task_create','nx_task_transition','nx_project_link','nx_service_request','nx_work_claim','nx_work_progress','nx_work_finish'}
+        writes={'nx_orchestrate','nx_task_create','nx_task_transition','nx_project_link','nx_service_request','nx_work_claim','nx_work_progress','nx_work_finish','nx_expert_guide_proposals'}
         if 'write' not in scopes:
             tools=[tool for tool in tools if tool['name'] not in writes]
         try:
@@ -947,6 +972,8 @@ class Handler(BaseHTTPRequestHandler):
                     result=update_work(actor,args)
                 elif name=='nx_work_finish':
                     result=update_work(actor,args,finish=True)
+                elif name=='nx_expert_guide_proposals':
+                    with closing(connect()) as db: result=dict(items=guides.items(db,accepted_only=True))
                 elif name=='nx_learning':
                     with closing(connect()) as db: result=dict(items=learning_items(db))
                 elif name=='nx_project_link':
@@ -1013,16 +1040,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect('/login','')
         if not self.allowed():
             return
-        if self.path not in ('/api/tasks','/api/projects','/api/mcp-providers','/api/learning','/api/acceptance') or self.headers.get('X-NX')!='console' or self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
+        if self.path not in ('/api/tasks','/api/projects','/api/mcp-providers','/api/learning','/api/acceptance','/api/expert-guides') or self.headers.get('X-NX')!='console' or self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
             return self.respond(403,{})
         try:
             n=int(self.headers['Content-Length'])
-            valid(0<n<=8000)
+            valid(0<n<=(100000 if self.path=='/api/expert-guides' else 8000))
             data=json.loads(self.rfile.read(n))
             valid(type(data) is dict)
+            if self.path=='/api/expert-guides':
+                with closing(connect()) as db, db:
+                    db.execute('BEGIN IMMEDIATE')
+                    result=guides.change(db,data,ROLES)
+                notify()
+                return self.respond(200,result)
             result=save_project(data) if self.path=='/api/projects' else save_mcp_provider(data) if self.path=='/api/mcp-providers' else review_learning(data) if self.path=='/api/learning' else verify_deployment(data) if self.path=='/api/acceptance' else write(data,allow_managed=True)
         except (KeyError,ValueError,TypeError,sqlite3.IntegrityError) as exc:
-            return self.respond(409,{'error':str(exc)[:200]} if self.path=='/api/acceptance' and isinstance(exc,ValueError) else {})
+            return self.respond(409,{'error':str(exc)[:200]} if self.path in ('/api/acceptance','/api/expert-guides') and isinstance(exc,ValueError) else {})
         self.respond(200,result)
 
 

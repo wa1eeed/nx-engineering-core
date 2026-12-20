@@ -99,6 +99,20 @@ service=request('/api/tasks',dict(mode='service',project='ibp',title='توثيق
 assert service['flow']=='documentation' and service['managed']
 claim=call('nx_work_claim',dict(pipeline=service['pipeline']))['result']['structuredContent']['task']
 assert claim['state']=='running' and claim['executor_name']=='Fixture Executor'
+snapshot=claim['instruction_snapshot']
+guide_proposal=dict(action='create',expert=claim['expert'],base_hash=snapshot['version']['sha256'],
+    base_policy_hash=snapshot['version']['policy_sha256'],english='Synthetic proposed instruction',
+    arabic='تعليمات تجريبية مقترحة',reason='Synthetic draft')
+request('/api/expert-guides',guide_proposal,403,'https://untrusted.invalid')
+guide=request('/api/expert-guides',guide_proposal)
+assert guide['status']=='draft' and any(x['id']==guide['id'] for x in request('/api/expert-guides'))
+assert 'error' in call('nx_expert_guide_proposals',{},ro)
+assert call('nx_expert_guide_proposals',{})['result']['structuredContent']['items']==[]
+request('/api/expert-guides',dict(action='accept',id=guide['id'],confirmed=False),409)
+assert request('/api/expert-guides',dict(action='accept',id=guide['id'],confirmed=True))['status']=='accepted-for-pr'
+assert call('nx_expert_guide_proposals',{})['result']['structuredContent']['items'][0]['id']==guide['id']
+assert call('nx_work_claim',dict(pipeline=service['pipeline']))['result']['structuredContent']['task']['instruction_snapshot']==snapshot
+
 args=dict(task=claim['task'],claim_id=claim['claim_id'],seq=claim['seq'])
 progress=call('nx_work_progress',dict(args,note='Checked a synthetic fixture'))['result']['structuredContent']
 assert progress['state']=='running'

@@ -12,6 +12,7 @@ from nx_service import normalize
 VERSION = 1
 DESIGN_FLOWS = frozenset(('journey', 'enterprise', 'mobile', 'landing', 'office'))
 ENVIRONMENTS = ('local', 'preview', 'staging', 'production')
+ASSET_TYPES = ('design','component','engine','module','workflow','architecture','feature')
 PLANNERS = frozenset(('technical-lead', 'product-manager', 'software-architect'))
 DESIGN_PLANNERS = frozenset(('creative-director', 'ui-ux-designer', 'mobile-ux',
     'enterprise-ux', 'landing-designer', 'motion-designer', 'design-system-engineer'))
@@ -41,6 +42,8 @@ def safe_url(value):
 def request_target(data, flow, title, brief):
     """Explicit targets are frozen. A release signal is a review gate, not authority."""
     target = {}
+    if data.get('reuse_source'):
+        target['reuse_source']=data['reuse_source']
     if data.get('surface_hint'):
         target['surface_hint'] = bounded(data, 'surface_hint', 300)
     if data.get('target_url'):
@@ -82,6 +85,12 @@ def build_brief(row, routing, target):
     check('target-context', 'Inspect the linked repository and project context at a real commit. Identify the exact requested page, screen, route, API, workflow, document or infrastructure surface; distinguish source/reference from target. Cite actual paths and observable behavior. If missing, ambiguous or mismatched, block and ask a specific clarification before editing.')
     check('request-fit', 'Translate the owner outcome into observable acceptance criteria; report how this role satisfies them, boundaries, and unresolved questions. Do not silently substitute a different surface, environment or task.')
     check('resource-selection', 'Select applicable registered skills, project patterns and technical resources for this role and objective. Explain the chosen approach, relevant considered alternatives, compatibility, rights/security and evidence; avoid unnecessary dependencies or unapproved reuse.')
+    check('baseline-preservation', 'Identify the actual known project baseline revision, relevant current behavior, existing design or technical contracts, and what must remain unchanged. For new projects identify absence of an existing baseline and explicit assumptions. Compare the requested outcome with this baseline; provide observed evidence of preservation or block the material regression.')
+    check('quality-improvement', 'Give concrete role-appropriate evidence of improvement against the baseline or accepted no-change outcome, including prior and candidate measurements/findings where applicable. Do not claim subjective polish or successful implementation from a green build alone; disclose unmeasured or failed criteria.')
+    if target['target'].get('reuse_source'):
+        source=target['target']['reuse_source']
+        check('asset-origin', 'Inspect the exact authorized read-only source '+source['repo']+' and named '+source['asset_type']+' at a full revision. Cite original paths and dependencies, source rights and behavior. Do not edit the source or copy secrets/data. Block if the asset or source permissions cannot be verified.')
+        check('asset-adaptation', 'Explain direct reuse, compatible adaptation, a shared versioned asset or why reuse is unsuitable. Preserve the owner-requested characteristics; for design compare visual structure and interactions while applying target branding; for logic preserve intended semantics, auth, tenancy, contracts and error paths. Cite receiving paths and observations. No unrelated rewrite.')
 
     if role in PLANNERS:
         check('acceptance-scenarios', 'Record concrete success and failure scenarios, mapping to the actual surface, and dependencies/review owners.')
@@ -192,6 +201,17 @@ def validate_report(brief, raw, state):
                 'reported target URL differs from the requested surface')
         result['target_url'] = brief['target']['url']
 
+    source=brief['target'].get('reuse_source')
+    if source and state=='done':
+        observed=raw.get('reuse_evidence')
+        require(isinstance(observed,dict),'structured reuse evidence required')
+        origin=bounded(observed,'repository',200)
+        require(origin.casefold()==source['repo'].casefold(),'reported source differs from linked reference')
+        source_revision=revision(observed)
+        paths=bounded(observed,'source_paths',600)
+        receiving=bounded(observed,'receiving_paths',600)
+        result['reuse_evidence']=dict(repository=origin,revision=source_revision,source_paths=paths,receiving_paths=receiving)
+
     rules = {item['id']:item for item in brief['checks']}
     reported = raw.get('checks', [])
     require(isinstance(reported, list) and len(reported) <= len(rules), 'invalid checks list')
@@ -235,6 +255,7 @@ ACCEPTANCE_SCHEMA = dict(type='object', required=['context_status'],
     properties=dict(context_status=dict(type='string',enum=['matched','unclear','mismatch']),
         repository=dict(type='string'),revision=dict(type='string'),surface=dict(type='string'),
         target_url=dict(type='string'),clarification=dict(type='string'),
+        reuse_evidence=dict(type='object',required=['repository','revision','source_paths','receiving_paths'],properties=dict(repository=dict(type='string'),revision=dict(type='string'),source_paths=dict(type='string'),receiving_paths=dict(type='string'))),
         checks=dict(type='array',items=dict(type='object',required=['id','status','evidence'],
             properties=dict(id=dict(type='string'),status=dict(type='string',enum=['pass','fail','not-applicable']),
                 evidence=dict(type='string')))),
