@@ -524,3 +524,31 @@ article[role=dialog]{border-radius:22px;box-shadow:var(--nx-shadow-lg)}
 @keyframes toastIn{from{transform:translateY(12px);opacity:0}}
 @keyframes pageIn{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){.expert-page,.toast,.expert-task{animation:none;transition:none}}
+
+/* D65 contrast/elegance/motion gate (owner complaints) */
+.primary,.tools .primary,.cardactions .primary,.hero button.primary,button.primary{background:var(--nx-brand)!important;color:#fff!important}
+.primary:hover,.tools .primary:hover{background:#0F3459!important;color:#fff!important}
+.hero,.expert-hero,main.page>header{color:#fff}
+.hero h1,.hero h2,.hero h3,.hero p,.hero small,.expert-hero h1,.expert-hero h2,.expert-hero h3,.expert-hero p,.expert-hero small,.expert-hero em,main.page>header h1,main.page>header p,main.page>header small{color:#fff!important}
+.expert-hero .presence,.expert-hero .badge{background:rgba(255,255,255,.16);color:#fff}
+nav button,aside button{color:#E6EEF7}
+.table{border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:14px}
+.table th{background:linear-gradient(135deg,#0B2545,#205295);color:#fff;padding:.85rem 1rem;font-weight:800}
+.table td{padding:.8rem 1rem;border-bottom:1px solid var(--nx-line);color:var(--nx-ink)}
+.table tbody tr{transition:background .18s,transform .18s}
+.table tbody tr:hover{background:#EEF4FB}
+section,.nx-card,.kpi,.profile,.desk{border-radius:18px;box-shadow:0 10px 28px rgba(11,37,69,.07);transition:transform .2s,box-shadow .2s}
+.nx-card:hover,.profile:hover{box-shadow:0 16px 36px rgba(11,37,69,.11)}
+.stages{display:flex;gap:.6rem;flex-wrap:wrap}
+.stage{position:relative;padding:.7rem 1rem;border-radius:14px;border:1px solid var(--nx-line);background:#fff;color:var(--nx-ink);transition:transform .25s,box-shadow .25s,background .25s}
+.stage:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 12px 26px rgba(11,37,69,.14)}
+.stage.open,.stage.review{border-color:var(--nx-hi)}
+.stage.done{background:#E7F6EF;color:#0B5138}
+.stage.blocked{background:#FDECEA;color:#8A2418}
+.stage i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--nx-hi);margin-inline-end:.45rem}
+.stage.open i,.stage.review i{animation:dotPulse 1.2s ease-in-out 3}
+@keyframes stagePulse{50%{box-shadow:0 0 0 6px rgba(44,116,179,.16)}}
+@keyframes dotPulse{50%{transform:scale(1.7);opacity:.55}}
+@media(prefers-reduced-motion:reduce){.stage,.stage i,section,.nx-card,.profile{animation:none!important;transition:none!important;transform:none!important}}
+html,body{overflow-x:hidden}
+.tablewrap{overflow-x:auto;max-width:100%}
