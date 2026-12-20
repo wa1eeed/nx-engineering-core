@@ -38,3 +38,10 @@ For CI see .github/workflows/core-checks.yml and tests/office_smoke.py. For a lo
 ## MCP control endpoint
 
 Set `NX_MCP_TOKEN` (≥32 random chars, secret) to enable `POST /mcp` JSON-RPC control (nx_status, nx_tasks, nx_orchestrate, nx_task_create, nx_task_transition) with `Authorization: Bearer <token>`. Without it the endpoint rejects every call.
+
+## GitHub webhooks (NX07)
+Set `NX_GITHUB_WEBHOOK_SECRET` (16+ chars) in Coolify, then in each linked
+repo add a webhook to `https://nxcore.nx.sa/webhooks/github`, content type
+`application/json`, same secret, events: Pull requests, Check runs,
+Workflow runs. PR/CI state lands in the journal and office feed; replay is
+idempotent per event id + updated_at. Without the secret the endpoint is 503.

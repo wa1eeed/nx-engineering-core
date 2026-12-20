@@ -621,7 +621,39 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,dict(jsonrpc='2.0',id=req.get('id'),error=dict(code=-32000,message=str(exc)[:200])))
         return self.respond(200,dict(jsonrpc='2.0',id=req.get('id'),result=result))
 
+    def github_webhook(self):
+        secret=os.environ.get('NX_GITHUB_WEBHOOK_SECRET','')
+        if len(secret)<16:
+            return self.respond(503,{})
+        try:
+            n=int(self.headers['Content-Length']); valid(0<n<=65536)
+            raw=self.rfile.read(n)
+            sig=self.headers.get('X-Hub-Signature-256','')
+            expected='sha256='+hmac.new(secret.encode(),raw,hashlib.sha256).hexdigest()
+            valid(hmac.compare_digest(sig,expected))
+            event=json.loads(raw); valid(type(event) is dict)
+        except Exception:
+            return self.respond(401,{})
+        kind=self.headers.get('X-GitHub-Event','')
+        repo=(event.get('repository') or {}).get('full_name','unknown')
+        if kind=='pull_request':
+            pr=event.get('pull_request') or {}
+            title=f"PR #{pr.get('number')} {event.get('action','')} · {pr.get('title','')}"[:120]
+            state='done' if pr.get('merged') else 'review' if event.get('action') in ('opened','reopened','ready_for_review') else 'open'
+        elif kind in ('check_run','workflow_run'):
+            run=event.get(kind) or {}
+            title=f"CI {run.get('name','')} · {run.get('conclusion') or run.get('status','')}"[:120]
+            state='done' if run.get('conclusion')=='success' else 'blocked' if run.get('conclusion') in ('failure','cancelled') else 'running'
+        else:
+            return self.respond(202,{})
+        write(dict(project=repo.split('/')[-1][:60],expert='devops-engineer',title=title,
+                   note=f'GitHub {kind} · {repo}',mode='manual',
+                   idem=f"gh-{kind}-{event.get('action','')}-{(event.get('pull_request') or event.get(kind) or {}).get('id','')}-{(event.get('pull_request') or event.get(kind) or {}).get('updated_at','')}"))
+        return self.respond(202,{})
+
     def do_POST(self):
+        if self.path=='/webhooks/github':
+            return self.github_webhook()
         if self.path=='/mcp':
             return self.mcp()
         if self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
