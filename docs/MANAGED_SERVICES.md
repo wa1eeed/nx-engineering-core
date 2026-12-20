@@ -31,7 +31,7 @@ The central view shows all roles across departments, selected service, next clai
 
 ## Source ownership and current limitations
 
-Selected Admin Hub KPI implementation is reused from the NX-owned source, not merely approximated. Read the [code reuse policy](CODE_REUSE.md) and [design analysis](ADMIN_HUB_ANALYSIS.md). Native Arabic/Latin Tajawal WOFF2 and license are served locally. The new office visualization is a dedicated application-specific view, aligned with those components. No unrelated project repository was edited. Browser visual comparison, provider client polling and successful private IBP pilot remain explicit acceptance steps if not yet evidenced.
+Admin Hub elements are banned from console/platform design by owner direction (D68) and its registry source is held; design uses registered team sources (AffectUI, Claude-Office, agents-office patterns only). Historical analysis: [design analysis](ADMIN_HUB_ANALYSIS.md); reuse rules: [code reuse policy](CODE_REUSE.md). Native Arabic/Latin Tajawal WOFF2 and license are served locally. The new office visualization is a dedicated application-specific view, aligned with those components. No unrelated project repository was edited. Browser visual comparison, provider client polling and successful private IBP pilot remain explicit acceptance steps if not yet evidenced.
 
 ## Optional unattended MCP runner
 

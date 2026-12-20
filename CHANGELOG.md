@@ -9,6 +9,7 @@
 - Await final-head CI, review, owner deployment and real MCP product pilots.
 
 ## Unreleased — design records
+- Registered-sources redesign (D68): Admin Hub elements removed from console and its registry source held by owner direction; all pages redesigned per AffectUI/Claude-Office/agents-office patterns, NX identity, D67 gates retained.
 - Radical design-system consolidation (D67): zero !important, explicit button/dark-surface contrast, modal without page chrome, automated contrast/RTL/modal gates in tests and browser acceptance, measurable precision gate for all 21 experts.
 - Root quality solution (D66): auto-carried acceptance standards, visual acceptance gate, independent-review separation, structural all-pages redesign with live activity throughout execution.
 - Owner correction (D53): experts run through MCP providers only; never request AI provider API keys/budgets; decisions only per project instructions, exactly.

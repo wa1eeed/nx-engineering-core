@@ -588,10 +588,10 @@
       "frontend-engineer",
       "design-reviewer"
     ],
-    "status": "adapted",
+    "status": "hold",
     "scope": "office",
     "licenseHint": "owner repository; Tabler MIT, Tajawal OFL",
-    "guidance": "Primary design reference for NX consoles: Tabler RTL + NX brand tokens, grouped workflow sidebar, hash routing with scroll restore, settings sections incl. MCP tokens, KPI cards, tables, badges, filter toolbars, toasts. Analysis and expert map: docs/ADMIN_HUB_ANALYSIS.md."
+    "guidance": "HELD by owner direction 2026-12-20 (D68): do not use Admin Hub elements/styles for console or platform design; owner judged they ruined the standards. Use registered design-team sources instead (flohoeller/affectui priority, W17ant/Claude-Office, ajsahni/agents-office patterns only). Historical analysis remains in docs/ADMIN_HUB_ANALYSIS.md for reference only."
   },
   {
     "name": "W17ant/Claude-Office",
