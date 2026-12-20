@@ -183,3 +183,7 @@ All pages rebuilt to NX Admin Hub composition by expert role (UI/UX: page struct
 ## D51 — 2026-12-20
 
 Owner: analyze NX Admin Hub and have design/platform experts apply it in detail; automation per project instructions and original build conversation; virtual employees visible in an interactive dashboard. docs/ADMIN_HUB_ANALYSIS.md records the analysis and expert application map. Interactive office floor: employee cards with animated desks, presence states, speech bubbles from journal current task, performance bars, profile modal; KPI accent bars, filter toolbar card, badge pills. Persistence lesson recorded: Coolify anonymous volumes do not survive redeploy; named volume on /data required (owner added it 2026-12-20).
+
+## D52 — 2026-12-20
+
+Owner sequencing: project linking last; complete all remaining gaps, then one deploy. GitHub webhook intake (NX07): POST /webhooks/github, HMAC-SHA256 verified with NX_GITHUB_WEBHOOK_SECRET (503 unset, 401 bad signature), PR and CI events recorded into the journal with idempotent replay keys, visible in office feed and events page. Remaining owner-gated items stay explicit: provider keys + budgets before any provider dispatch, project checkouts on server for scan mode, NX09 clean provider sessions, remaining repo access for onboarding.
