@@ -145,3 +145,25 @@ Owner: work with absolute professionalism; never repeat a corrected mistake; all
 3. Empty, stale, denied and failure states show the next action, not a dead end.
 4. Verify the deployed artifact (health + asset hash) after owner redeploy; do not claim visibility from code alone.
 5. Apply registered design-source guidance explicitly and name what was applied vs intentionally not adopted.
+
+## 2026-12-20 — D38–D52 catch-up and D53 owner correction (resume point)
+
+This section closes a continuity gap: decisions D38–D52 were recorded in PROJECT_RECORD and merged (PRs #13–#29, CI green), but this file and CHANGELOG had not been updated past D37/D35. Summary for a provider resuming from Git alone:
+
+- D38 design pass from registered design sources (command palette, toasts, KPI/card polish, semantic tokens, reduced-motion equivalents); competing component systems intentionally not adopted.
+- D39 HTTP MCP endpoint `POST /mcp` (bearer, constant-time, journal-backed tools), rich expert profile, content-hash asset versioning.
+- D40 named MCP provider registry in settings: per-provider token, read or read+write scope, hash-only storage, last-used, immediate revocation, server-side scope enforcement.
+- D41 projects are a primary page («مشاريعنا»), not a settings section; settings holds system/MCP concerns only.
+- D42 HTTP/1.1 handler fix for MCP through the Coolify proxy; grouped sidebar + pretitle breadcrumbs following nx-website admin.
+- D43 NX Admin Hub design tokens applied (navy sidebar, canvas/line/ink scale, brand blues, radius/elevation, Tajawal).
+- D44–D45 hash-routed pages with scroll restore; page composition rebuilt to Admin Hub structure (page-head card, KPI cards, section cards).
+- D46 MCP GET fallback transport with identical auth/scope/handlers as POST.
+- D47 persistence root cause: provider tokens vanished on redeploy; Dockerfile `VOLUME /data` plus `/health` reporting `mcp_providers` and `journal` counts. Lesson completed in D51: Coolify anonymous volumes do not survive redeploy — a named volume on `/data` is required; the owner added it 2026-12-20 and the Muse NX token now survives deploys (verified live: `mcp_providers: 1, journal: 12`). Do not ask for a new MCP token after a deploy unless the owner revoked it.
+- D48 MCP `nx_project_link` tool; Muse NX connected live read+write; projects linked: ibp, nx-core, nx-website; first office orchestration pipeline launched (12 experts, 7 stages).
+- D49 settings is a full page (#/settings): connectors table, add-provider form, token shown once with client config, linking instructions.
+- D50 all pages rebuilt to Admin Hub composition by expert role; one owner deploy after the batch, no intermediate deploys.
+- D51 docs/ADMIN_HUB_ANALYSIS.md (analysis + expert application map); interactive office floor (animated desks, presence, speech bubbles from journal, performance bars, profile modal).
+- D52 owner sequencing: project linking last, complete remaining gaps, then one deploy. GitHub webhook intake (NX07): `POST /webhooks/github`, HMAC-SHA256 via `NX_GITHUB_WEBHOOK_SECRET` (503 unset, 401 bad signature), PR/CI events into the journal with idempotent replay keys; setup in docs/COOLIFY.md.
+- D53 owner correction (binding): experts run through MCP providers only — never ask for AI provider API keys or budgets. No decision except by returning to the project instructions and adhering to them exactly; surface conflicts instead of inventing.
+
+Resume point: main includes D52 (merge of PR #29). Live console checked 2026-12-20: `/health` ok, `mcp_providers: 1`, `journal: 12`, revision `unknown` (NX_REVISION build arg unset). Next: owner performs the single deploy from main; then verify `/health` and asset content, confirm provider/journal counts survive, set `NX_GITHUB_WEBHOOK_SECRET` and add repo webhooks if live PR/CI state is wanted, complete orchestration pipeline stages through MCP, then link remaining projects last, one by one (repo access per project). Project checkouts on the server (`/projects/<id>`) are still needed for scan mode; NX09 clean provider sessions remain open.
