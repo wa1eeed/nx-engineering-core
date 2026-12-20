@@ -1,0 +1,79 @@
+# NX Engineering Core
+
+**Private internal engineering standard for NX Solutions | نكس سوليوشنز.**
+Provider-neutral project knowledge for Claude Code, OpenAI Codex and Meta Muse Code. No external AI API, credentials, deployment service or production access is required to install this starter.
+
+## Quick start for Waleed
+
+1. Keep this core in its own private Git repository. Review and tag a release before distributing it.
+2. Clone the target project and create an isolated feature branch. Back up any uncommitted work first.
+3. Run a read-only preview from the core checkout:
+
+   ```sh
+   python3 scripts/nx_sync.py --target /path/to/IBP --profile ibp
+   ```
+
+4. Read the complete plan. Only after approval, apply it:
+
+   ```sh
+   python3 scripts/nx_sync.py --target /path/to/IBP --profile ibp --apply
+   python3 scripts/nx_sync.py --target /path/to/IBP --profile ibp --check
+   ```
+
+5. Inspect git diff and newly added files. Fill out `docs/nx/PROJECT_CONTEXT.md` using actual repo evidence; it is intentionally not populated with guessed facts.
+6. Run existing project tests. Open a PR, independently review changes and merge only with owner approval. No automatic commits, pushes or deploys.
+
+For a fresh project initialize a Git repository first (`git init`) and select `generic` or the appropriate product profile. Core installation preserves existing root instructions, refuses unmanaged file collisions, symlinks and drift of its managed files. No network or third-party packages needed for the installer.
+
+## Daily usage
+
+Open the project in the coding agent of your choice. Start a session in the project root. Ask for a bounded task; the project instructions direct the agent to relevant standards, skills and role guidance. Verify the tool actually loaded the instructions and skills; installation doesn't grant tool privileges or ensure every model follows them.
+
+Example: “Read AGENTS.md and docs/nx/PROJECT_CONTEXT.md. Plan and implement the requested feature using NX standards. Work in a feature branch, test and give me the diff, evidence and handoff. Do not deploy.”
+
+See [daily operations in Arabic](docs/OWNER_GUIDE_AR.md), [pilot plan](docs/IBP_PILOT.md), and [compatibility](docs/COMPATIBILITY.md).
+
+## How sync works
+
+- The source of truth is the core's standards, skills, role descriptions, project profiles and templates.
+- The CLI generates provider-specific adapters and installs them into the target working tree along with a versioned manifest under `.nx/`.
+- Existing user content outside marked root instruction blocks is preserved. Unknown destination files and locally changed managed content cause a complete preflight refusal; resolve them through review instead of force-overwriting.
+- Upgrade by checking out a reviewed core release and running preview, apply, check on a separate target branch. Out-of-scope unchanged managed skill files are removed only after preview and explicit --prune-managed. Other retired managed paths are not deleted.
+- Manifest hashes detect accidental drift; they are not cryptographic signatures or a security boundary.
+- Do not run two sync processes at the same time. An OS/disk failure during file writes may require recovery from Git; use a clean branch.
+- Keep distinct product business logic, environments and tenant data in their own repositories and services.
+
+## Verification
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+Status: starter v0.2.0. Local automated tests cover installer safety and output, not real coding-agent conformance or regulatory certification. Run the compatibility pilot before company-wide adoption.
+
+NX-authored content is for internal use. Selected modified upstream skill/role guidance includes its original applicable license and provenance; no upstream executable scripts bundled. Do not publish internal material without owner permission.
+
+## Upstream resources
+See [upstream adoption](docs/UPSTREAM_ADOPTION.md). v0.2.0 adapts three Anthropic skills and selected VoltAgent role guidance with pinned sources, licenses and review notes. No claim of client conformance until the pilot.
+
+## Scope-aware distribution (v0.2)
+
+The catalog describes four scopes: global, sector, project and experimental. Active global skills are installed for all projects; sector and project skills are selected only by the approved profile/identity. Experimental skills are never installed without explicit per-project opt-in. Draft/retired items are excluded.
+
+```sh
+python3 scripts/nx_catalog.py --profile ibp
+python3 scripts/nx_catalog.py --profile nx-connect
+python3 scripts/nx_sync.py --target /path/to/new-product --profile generic --project-id new-product
+```
+
+Use an explicit experimental opt-in only after review:
+```sh
+python3 scripts/nx_sync.py --target /path/to/test-product --enable-experimental nx-webapp-testing-lab
+python3 scripts/nx_sync.py --target /path/to/test-product --enable-experimental nx-webapp-testing-lab --apply
+python3 scripts/nx_sync.py --target /path/to/test-product --revoke-experimental nx-webapp-testing-lab
+python3 scripts/nx_sync.py --target /path/to/test-product --revoke-experimental nx-webapp-testing-lab --prune-managed --apply
+```
+
+The manifest stores opt-ins across releases. Explicit pruning is required for removing previously managed, unchanged and now ineligible skill text; the entire plan refuses modified or unknown collisions. Scope selection is distribution policy, not a security sandbox. Project profiles and data classifications must be independently verified.
+
+See [the control-plane contract](docs/CONTROL_PLANE.md) for the future NX Admin Hub integration.
