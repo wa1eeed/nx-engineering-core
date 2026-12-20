@@ -114,3 +114,7 @@ and ajsahni/agents-office are registered design sources for the design team;
 adapt their monitoring patterns (rooms, desks, presence, live activity) and
 improve them, verifying license before copying code. Presence and activity
 remain journal-derived only; no simulated work.
+
+## Intelligent acceptance and owner-first requests
+
+The [intelligent engineering contract](INTELLIGENT_ENGINEERING.md) governs all roles and new managed work. The request composer preserves the owner's full goal and generates a short title. Acceptance evidence must describe the correct surface, revision and relevant checks; a missing target must be clarified, not substituted. Pre-deployment work and post-deployment observations remain distinct. Learning proposals must explain what, why, where, approval effect, source and evidence to the owner before approval. Registered connectors and active claims are separate states.

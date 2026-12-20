@@ -12,3 +12,5 @@ For each completed service, the documentation engineer reviews the other experts
 - Global, sector, project and experimental scopes are explicit. Product secrets, data and proprietary private assets never enter public Core. Shared proprietary artifacts use authorized private repositories.
 - The office stores proposals, not approved executable instructions. An owner-reviewed proposal becomes a branch/PR with tests and versioned changes to the relevant registry, component or documentation. Apply a pinned release to only the appropriate projects via reviewed update PRs. Never silently promote a proposal or change production.
 - Acknowledge untested evidence and avoid claiming an independent review if one provider performed multiple roles.
+
+For every non-empty proposal, write the owner-facing explanation in the owner's language: what is changing, why it matters, where it applies, what acceptance authorizes, and concrete supporting evidence. Include the source. Unexplained proposals must be clarified before approval; a prior proposal without these fields is not evidence of approval or adoption.

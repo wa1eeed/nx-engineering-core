@@ -71,7 +71,7 @@ def execute(client, brief, argv, timeout=1200, heartbeat=30):
             output=json.loads(out.read(65537))
             if not isinstance(output,dict) or output.get('state') not in ('done','blocked') or not isinstance(output.get('evidence'),str) or not output['evidence'].strip():
                 raise RuntimeError('Adapter returned no valid evidence.')
-            result={k:output[k] for k in ('state','evidence','learning','design_review') if k in output}
+            result={k:output[k] for k in ('state','evidence','learning','design_review','acceptance','project_context') if k in output}
         except BaseException:
             if proc.poll() is None:
                 try: os.killpg(proc.pid,signal.SIGTERM)

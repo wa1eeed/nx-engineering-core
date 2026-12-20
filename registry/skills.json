@@ -196,6 +196,15 @@
       "projects": [],
       "origin": "nx",
       "version": "0.3.0"
+    },
+    {
+      "id": "nx-intelligent-engineering",
+      "scope": "global",
+      "status": "active",
+      "sectors": [],
+      "projects": [],
+      "origin": "nx",
+      "version": "0.1.0"
     }
   ]
 }

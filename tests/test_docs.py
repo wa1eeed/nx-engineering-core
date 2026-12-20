@@ -27,5 +27,8 @@ class DocsTests(unittest.TestCase):
 
     def test_routes(self):
         root=Path(__file__).resolve().parents[1]
-        for stages in json.loads((root/'registry/workflows.json').read_text()).values():
+        for flow,stages in json.loads((root/'registry/workflows.json').read_text()).items():
+            if flow=='project-intelligence':
+                self.assertEqual(stages,[['technical-lead']]) # read-only, private context; no product changes
+                continue
             self.assertLess(stages.index(['documentation-engineer']),next(i for i,x in enumerate(stages) if 'code-reviewer' in x))

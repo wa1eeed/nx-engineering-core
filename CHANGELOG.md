@@ -1,5 +1,13 @@
 # Changelog
 
+## Pending PR #42 — intelligent acceptance and expert governance
+
+- Bilingual profiles for 21 experts, source-hash calibration, private owner proposals and claim-bound instruction versions.
+- Explicit read-only cross-project asset references and baseline/improvement evidence gates.
+- Read-only project intelligence intake with private revision-bound ten-section context maps and subsequent claim context.
+- Accurate offline/stale office display and browser acceptance coverage.
+- Await final-head CI, review, owner deployment and real MCP product pilots.
+
 ## Unreleased — design records
 - Owner correction (D53): experts run through MCP providers only; never request AI provider API keys/budgets; decisions only per project instructions, exactly.
 - GitHub webhook intake (D52/NX07): HMAC-verified PR/CI events into the journal with idempotent replay; project linking last, then one deploy.
