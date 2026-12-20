@@ -85,8 +85,8 @@ with sync_playwright() as playwright:
     expect(page.locator('details.quick-request')).not_to_have_attribute('open','')
     idle = page.locator(STATION+'.nxo-idle').first
     idle.click()
-    expect(page.locator('[role=dialog]')).to_have_count(1)
-    assert page.evaluate("document.querySelector('[role=dialog]').contains(document.activeElement)")
+    expect(page.locator('.expert-page')).to_be_visible()
+    expect(page.locator('.back-btn')).to_be_visible()
     guide=page.locator('.expert-guide')
     expect(guide).to_be_visible()
     expect(guide.locator('pre').first).to_contain_text('اقرأ')
@@ -106,8 +106,8 @@ with sync_playwright() as playwright:
     guide.get_by_role('button',name='اعتماد لإعداد PR').click()
     expect(guide.locator('.guide-item')).to_contain_text('معتمد لإعداد PR')
     assert len(mcp('nx_expert_guide_proposals',{})['items'])==1
-    page.keyboard.press('Escape')
-    expect(page.locator('[role=dialog]')).to_have_count(0)
+    page.locator('.back-btn').click()
+    expect(page.locator('.workflow-card')).to_be_visible()
     expect(page.locator('.workflow-card')).to_contain_text('اختيار تلقائي')
     # A second tab watches the same journal, but hidden tabs need not animate.
     other = ctx.new_page()
