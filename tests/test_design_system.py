@@ -176,5 +176,28 @@ class DesignSystemTests(unittest.TestCase):
         self.assertIn('.command-band{background:#FFFFFF', CSS)
         self.assertIn('aside{background:#FFFFFF', CSS)
 
+    def test_d73_office_pilot_source_evidence_and_enforcement(self):
+        # Pilot is مراقبة الوكلاء only; source application must be in code.
+        self.assertIn('data-pilot="office-d73"', PAGE)
+        self.assertIn('affectui:e38ca818', PAGE)
+        office = PAGE[PAGE.index('function officeSurface'):PAGE.index('function roadmap') if 'function roadmap' in PAGE[PAGE.index('function officeSurface'):] else len(PAGE)]
+        for comp in ('<Card','<Badge','<Button','<NumberTicker','<ProgressTracker','<EmptyState'):
+            self.assertIn(comp, office, comp)
+        for marker in ('.pilot-office .office-head{background:#FFFFFF',
+                       'min-height:44px','prefers-reduced-motion'):
+            self.assertIn(marker, CSS)
+        # No navy-dominant pilot surface.
+        pilot = CSS[CSS.index('/* D73 pilot'):]
+        for banned in ('#0b2545','#0B2545','#081A33','linear-gradient(115deg,#0b2545'):
+            self.assertNotIn(banned, pilot)
+        # Measurable AA contrast for pilot text pairs on white.
+        def lum(hexv):
+            rgb=[int(hexv[i:i+2],16)/255 for i in (1,3,5)]
+            rgb=[x/12.92 if x<=0.03928 else ((x+0.055)/1.055)**2.4 for x in rgb]
+            return 0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2]
+        for fg in ('#14213D','#475569','#205295'):
+            ratio=(lum('#FFFFFF')+0.05)/(lum(fg)+0.05)
+            self.assertGreaterEqual(ratio,4.5,(fg,ratio))
+
 if __name__ == '__main__':
     unittest.main()
