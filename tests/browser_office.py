@@ -197,7 +197,7 @@ with sync_playwright() as playwright:
     expect(entry).to_contain_text('Fixture documentation')
     expect(entry).to_contain_text('Test scope only')
     expect(entry).to_contain_text('Synthetic review fixture')
-    entry.get_by_role('button',name='اعتماد لإعداد PR').click()
+    page.get_by_role('button',name='اعتماد لإعداد PR').first.click()
     expect(page.locator('.decision-card').filter(has_text='Synthetic learning candidate')).to_have_count(0)
     history = page.locator('.learning-history')
     history.locator('summary').click()
