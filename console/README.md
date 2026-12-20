@@ -1,4 +1,6 @@
 # Private console handoff
+**Current target is the [self-hosted Coolify build](../docs/COOLIFY.md). The notes below describe the previous hosted prototype. The current page uses the VPS API. Restore the historical revision for the legacy server.**
+
 
 The owner-only NX Engineering Office deploy uses a separate managed Vinext project, source revision c097db3229bfb395e29f1afb7432d753faee25d9. This folder mirrors the custom application layer for portability. It excludes deployment identity, credentials, account details, private data and managed starter code. The public repository does not grant access to the private deployment.
 

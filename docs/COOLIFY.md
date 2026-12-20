@@ -1,0 +1,32 @@
+# NX Office on a private VPS
+
+Deploy the root Dockerfile from a reviewed Core commit. This is a single-owner pilot. It needs no ChatGPT identity, hosted D1, external model subscription or MCP connection. The VPS is the new target. The earlier hosted demo is independent. Do not copy its credentials or use it for operational data.
+
+## Coolify settings
+
+- Application from Git, branch main, base directory /, build pack Dockerfile, Dockerfile location /Dockerfile. Expose internal port 8080. Assign an HTTPS domain and terminate TLS at the trusted proxy. Do not publish port 8080 directly. Configure health check GET /health (200). Preserve Origin, cookies and unbuffered text/event-stream responses. Run one replica.
+- Create **persistent volume** mounted at /data before first deployment. SQLite initializes /data/office.sqlite automatically. The image runs as UID 10001. For an existing bind directory give that UID write access only to its data folder. No database service or published database port is required.
+- Add runtime variables NX_EMAIL, NX_PASSWORD and NX_ORIGIN. Set the last to the exact browser origin such as https://office.example.org without a path or trailing slash. Use a unique randomly generated password. In the single-value UI paste the literal value, without shell quotes. If using a dotenv editor quote values containing # using the editor's supported syntax and verify the parsed value privately. Never commit secrets or expose them as build arguments. The app fails closed if settings are absent. Changing the email or password requires a restart/redeploy. All sessions expire after eight hours or on restart. Use HTTPS and restrict access at the proxy with MFA/VPN before sensitive use.
+- Test invalid login, successful login, task creation, team planning, history, logout and persistence after redeploy with synthetic data. Check event streaming in two windows. Review storage policy and backups before operational use. Do not enter regulated data.
+
+## Operating modes
+
+Manual records assignments only. Plan runs nx_team locally using a profile and workflow. It does not provision a repository or call a model. Scan reads the current committed HEAD on a trusted read-only checkout, applies lexical assessment and creates verification tasks for unknown controls once per last seen revision. It does not write to the product. Reads do not pull changes. Keep checkouts updated through a separate trusted deployment process. Project names entered in manual tasks do not grant file access.
+
+Optional NX_PROJECTS runtime JSON example:
+
+    {"demo":{"profile":"generic","auto":false}}
+
+Mount the full trusted Git checkout read-only at /projects/demo, including its .git directory. Ensure the Git working copy is owned by UID 10001 and readable. Do not disable Git ownership protections. Do not mount Docker sockets or production secrets. With auto true the first local check can start immediately and the scheduler checks every five minutes for scans due after 24 hours. No automated external calls, patches, commits, migrations or deployments.
+
+Optional NX_PROVIDERS runtime JSON example:
+
+    {"advisor":{"url":"https://gateway.example.org/v1/chat/completions","model":"approved-model","secret":"NX_KEY_ADVISOR"}}
+
+Configure NX_KEY_ADVISOR separately as a runtime secret. Use only a trusted HTTPS endpoint implementing the chat completions format. Provider mode requires explicit operator consent per request. It sends the selected role guide, title and note. It sends no checkout, previous events or credentials other than the configured provider authorization header. Results are untrusted text for review. Set provider-side quotas. No native Claude, Muse, MCP or code-writing execution is claimed. Provider subscriptions do not automatically supply API access.
+
+## Recovery and verification
+
+The event journal records actions and decisions. Queued or running requests interrupted by restart are blocked for review, never retried blindly. The UI reads full history, so limit this pilot to small workloads. Use a protected SQLite online backup or stop writes before a volume snapshot. Test restoring to an isolated volume. Roll back to the previous reviewed image and compatible data snapshot. The journal is separate from nx_queue. Browser briefs are not signed worker packets. A manual completion is not release approval.
+
+For CI see .github/workflows/core-checks.yml and tests/office_smoke.py. For a local synthetic run use Node 24, Python 3.12 and Git. From console/vps run npm ci and sh build.sh. From root set NX_DB to a private file outside Git, supply the login settings and use NX_ORIGIN=http://localhost:8080 only for loopback testing. Start python3 scripts/nx_office.py behind an isolated network. Use the smoke test only on a disposable database.

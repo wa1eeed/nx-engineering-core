@@ -67,3 +67,7 @@ Accept structured provider feedback only for the current assignment. A scope mat
 ## D22 — 2026-12-20
 
 Use an owner-only console pilot with a public application source mirror, private event storage and a build-time registry snapshot. [Console boundaries](../console/README.md) separate operator decisions from automated actions. [Release queue](RELEASE_QUEUE.md) records owners and acceptance steps.
+
+## D23 — 2026-12-20
+
+Owner selected a self-hosted VPS via Coolify. [Deployment guide](COOLIFY.md) supersedes the hosting assumptions of D22. Keep all operator credentials and product data off Git. Separate recording, local execution and explicitly authorized external review. No automatic code changes or production release.
