@@ -27,7 +27,7 @@ small{color:var(--nx-muted)}strong{display:block}select{max-width:100%}article{b
 <script src="events.js"></script>
 <script>
 const el=id=>document.getElementById(id)
-const labels={running:'كان قيد التنفيذ عند التصدير',blocked:'متوقف',accepted:'مسجل كمقبول',failed:'تعثر',unknown:'غير محسوم',candidate:'يتطلب تحقق'}
+const labels={passed:'نجحت خطوة الفحص',running:'كان قيد التنفيذ عند التصدير',blocked:'متوقف',accepted:'مسجل كمقبول',failed:'تعثر',unknown:'غير محسوم',candidate:'يتطلب تحقق'}
 const demo=[
  {id:'1',task:'G-01',project:'NX Demo',expert:'الربط الحكومي',at:'2026-01-01T08:00:00Z',state:'running',summary:'مراجعة أهلية مقدم الطلب'},
  {id:'2',task:'G-01',project:'NX Demo',expert:'الربط الحكومي',at:'2026-01-01T08:05:00Z',state:'blocked',summary:'بانتظار إثبات التفويض'},
@@ -68,7 +68,7 @@ function display(data,demoMode=false){
  el('project').replaceChildren(new Option('كل المشاريع',''))
  try{
   rows=normalize(data)
-  el('notice').textContent=demoMode?'بيانات افتراضية':Array.isArray(data)?'سجل مستورد دون تحقق مستقل من المصدر':'مطابقة أسماء الملفات فقط · '+data.revision
+  el('notice').textContent=demoMode?'بيانات افتراضية':Array.isArray(data)?'سجل مستورد دون تحقق مستقل من المصدر':data.evidence==='content-signals'?'مؤشرات محتوى فقط · الأدوار للمراجعة · ملفات مقروءة '+data.files_read+' · مستبعدة '+data.skipped+' · '+data.revision:'مطابقة أسماء الملفات فقط · '+data.revision
   for(const p of new Set(rows.map(r=>r.project)))el('project').add(new Option(p,p))
  }catch{el('notice').textContent='تعذر التحقق من بنية الملف. لم يتم عرضه.'}
  render()

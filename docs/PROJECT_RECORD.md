@@ -43,3 +43,7 @@ Use a [role-based review queue](DESIGN_INTAKE.md). Separate design guidance, pro
 ## D16 — 2026-12-20
 
 Six design specialists, four planning routes, scoped web foundation, path discovery and local snapshot viewer enter review. See [pilot procedure](DESIGN_PILOT.md). Preserve existing product typography. No fleet-wide writes or autonomous grants.
+
+## D17 — 2026-12-20
+
+[Evidence review](EVIDENCE_REVIEW.md) separates file matches, observed job results and human acceptance. Preserve provenance, avoid attributing checks to agents and keep private findings outside Core. Verify operational readiness independently.

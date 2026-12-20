@@ -97,3 +97,5 @@ Use `python3 scripts/nx_team.py ibp government-integration` to plan service onbo
 See [design intake](docs/DESIGN_INTAKE.md) and run `python3 scripts/nx_design.py office frontend-engineer` to filter candidates offline.
 
 See [pilot instructions](docs/DESIGN_PILOT.md) for the 21-role roster, design routes, offline discovery and [snapshot viewer](design/office.html).
+
+Review [content signals and workflow outcomes](docs/EVIDENCE_REVIEW.md) without executing product code.
