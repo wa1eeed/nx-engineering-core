@@ -1,5 +1,7 @@
 # NX Engineering Core
 
+[Required checks and verification](docs/CHECK_INVENTORY.md) | [Session handoff log](docs/CONTINUITY.md)
+
 [Launch readiness](docs/LAUNCH.md) | [Private review queue](docs/QUEUE.md) — run `python3 scripts/nx_rehearse.py` for a synthetic exercise.
 
 [Continue development from a new session](docs/START_HERE.md) | [دليل الاستخدام](docs/OWNER_GUIDE_AR.md)

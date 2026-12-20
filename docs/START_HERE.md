@@ -38,7 +38,7 @@ The last command should emit a plan-only result. It does not access a product. I
 
 [PR 1](https://github.com/wa1eeed/nx-engineering-core/pull/1) merged the registry, guidance, planning and local viewer. [PR 2](https://github.com/wa1eeed/nx-engineering-core/pull/2) added evidence triage and job imports. Reconcile subsequent PRs and actual files before relying on this dated summary.
 
-Current pilot: [private review queue](QUEUE.md). Run python3 scripts/nx_rehearse.py. Follow the [launch matrix](LAUNCH.md) for outstanding gates. Next build verified workflow inventory and stable run identities, then authenticated work packets and a read-only execution pilot. Keep private security follow-up in the affected product. Do not authorize release from local signals.
+Current pilot: [private review queue](QUEUE.md). Run python3 scripts/nx_rehearse.py. Follow the [launch matrix](LAUNCH.md) for outstanding gates. See [required checks and worker](CHECK_INVENTORY.md) and [continuity log](CONTINUITY.md). Next verify main push inventory runs, then implement private authenticated assignments and scoped provider return verification. Keep private security follow-up in the affected product. Do not authorize release from local signals.
 
 ## Portable opening request
 

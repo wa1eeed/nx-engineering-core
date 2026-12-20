@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Require explicit live workflow inventory for queue review. Add Core main checks, read-only verification, deterministic packet reproduction and handoff log.
 - Add private SQLite review history, evidence-based reopening, advisory gate, viewer filters, launch matrix and synthetic CI rehearsal.
 - Add maintainer handoff, root Claude entry and cross-provider continuity checks. Correct public repository guidance.
 - Add bounded content assessment, line evidence and redacted workflow job import. Distinguish check success from approval.

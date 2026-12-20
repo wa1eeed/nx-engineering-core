@@ -43,6 +43,11 @@ def rehearse():
         packet = queue('packet',name,str(assigned['seq']))
         if packet['permissions'] or packet['mode'] != 'read-only' or packet['revision'] != rev:
             raise RuntimeError('Unexpected packet scope')
+        result = json.loads(run(sys.executable, 'scripts/nx_verify_packet.py',
+                                str(folder/'queue.sqlite'), 'demo', 'api', name,
+                                str(assigned['seq']), d))
+        if not result['reproduced'] or result['approval_granted']:
+            raise RuntimeError('Unexpected verification result')
         queue('accept',name,str(assigned['seq']),'reviewer','drill-1')
         rev = commit('# New runbook awaiting review')
         queue('import',rev,path)
@@ -56,7 +61,7 @@ if(task[0].state!=='open'||!task.some(r=>r.state==='accepted')) process.exit(1)
 """,str(folder/'events.json'))
         if first['changes'] != 9 or repeat['changes'] or name not in gate['review_blockers']:
             raise RuntimeError('Unexpected review lifecycle')
-        return dict(first=first, repeat=repeat, reopened=name, events=len(events), gate=gate)
+        return dict(verification=result["reproduced"], first=first, repeat=repeat, reopened=name, events=len(events), gate=gate)
 
 
 if __name__ == '__main__':

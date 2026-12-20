@@ -78,7 +78,7 @@ class QueueTests(unittest.TestCase):
         def add():
             return ingest(self.db,*self.scope,dict(total_count=1,jobs=[job]),REV,True)
         add()
-        self.assertEqual(gate(snapshot(self.db,*self.scope),REV),[])
+        self.assertIn("required-inventory-missing",gate(snapshot(self.db,*self.scope),REV))
         job.update(id=2,name='gitleaks',conclusion='failure')
         add()
         self.assertEqual(add(),0)
@@ -100,3 +100,15 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(work['owner'],'devops-engineer')
         self.act('accept')
         self.assertRaises(ValueError,packet,self.db,self.key,seq)
+
+    def test_worker_rejects_wrong_revision_and_stale_assignment(self):
+        from unittest.mock import patch
+        from scripts.nx_verify_packet import verify
+        self.act('assign')
+        seq = latest(self.db,self.key)['seq']
+        with patch('scripts.nx_verify_packet.scan', return_value=assess({},'b'*40)):
+            self.assertRaises(ValueError,verify,self.db,self.key,seq,'fixture')
+        with patch('scripts.nx_verify_packet.scan', return_value=assess({},REV)):
+            self.assertFalse(verify(self.db,self.key,seq,'fixture')['reproduced'])
+        self.act('accept')
+        self.assertRaises(ValueError,verify,self.db,self.key,seq,'fixture')
