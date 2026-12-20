@@ -494,12 +494,62 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/api/tasks':
             with closing(connect()) as db:
                 return self.respond(200,[json.loads(x[0]) for x in db.execute('SELECT body FROM journal ORDER BY id DESC')])
-        types={'/':'text/html; charset=utf-8','/app.js':'text/javascript; charset=utf-8','/app.css':'text/css; charset=utf-8'}
+        if self.path.startswith('/app.js') or self.path.startswith('/app.css'):
+            kind='text/javascript; charset=utf-8' if self.path.startswith('/app.js') else 'text/css; charset=utf-8'
+            return self.respond(200,(STATIC/self.path[1:].split('?')[0]).read_bytes(),kind)
+        types={'/':'text/html; charset=utf-8'}
         if self.path in types:
             return self.respond(200,(STATIC/(self.path[1:] or 'index.html')).read_bytes(),types[self.path])
         self.respond(404,{})
 
+    def mcp(self):
+        token=os.environ.get('NX_MCP_TOKEN','')
+        if len(token)<32 or not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+token):
+            return self.respond(401,{})
+        try:
+            n=int(self.headers['Content-Length']); valid(0<n<=16000)
+            req=json.loads(self.rfile.read(n)); valid(type(req) is dict)
+        except Exception:
+            return self.respond(400,{})
+        method=req.get('method'); params=req.get('params') or {}
+        tools=[
+          dict(name='nx_status',description='Console status: projects, providers, budgets, experts performance',inputSchema=dict(type='object',properties={})),
+          dict(name='nx_tasks',description='Latest journal tasks',inputSchema=dict(type='object',properties=dict(limit=dict(type='integer')))),
+          dict(name='nx_orchestrate',description='Request a service: staged expert pipeline by profile/flow',inputSchema=dict(type='object',required=['project','profile','flow','title'],properties=dict(project=dict(type='string'),profile=dict(type='string'),flow=dict(type='string'),title=dict(type='string'),note=dict(type='string')))),
+          dict(name='nx_task_create',description='Record a manual expert task (idempotency_key required)',inputSchema=dict(type='object',required=['project','expert','title','idempotency_key'],properties=dict(project=dict(type='string'),expert=dict(type='string'),title=dict(type='string'),note=dict(type='string'),idempotency_key=dict(type='string')))),
+          dict(name='nx_task_transition',description='Move a task state with evidence note; done advances its pipeline',inputSchema=dict(type='object',required=['task','seq','state','note'],properties=dict(task=dict(type='string'),seq=dict(type='integer'),state=dict(type='string'),note=dict(type='string')))),
+        ]
+        try:
+            if method=='initialize':
+                result=dict(protocolVersion=params.get('protocolVersion','2025-03-26'),capabilities=dict(tools={}),serverInfo=dict(name='nx-engineering-core',version=health()['version']))
+            elif method=='tools/list':
+                result=dict(tools=tools)
+            elif method=='tools/call':
+                name=params.get('name'); args=params.get('arguments') or {}
+                if name=='nx_status':
+                    result=dict(config=config(),experts=experts())
+                elif name=='nx_tasks':
+                    with closing(connect()) as db: result=dict(tasks=latest_rows(db)[:min(100,max(1,int(args.get('limit',50))))])
+                elif name=='nx_orchestrate':
+                    result=write(dict(project=args.get('project'),expert='technical-lead',title=args.get('title'),note=args.get('note',''),mode='orchestrate',profile=args.get('profile'),flow=args.get('flow')))
+                elif name=='nx_task_create':
+                    result=write(dict(project=args.get('project'),expert=args.get('expert'),title=args.get('title'),note=args.get('note',''),mode='manual',idem=args.get('idempotency_key')))
+                elif name=='nx_task_transition':
+                    result=write(dict(task=args.get('task'),seq=args.get('seq'),state=args.get('state'),note=args.get('note')))
+                else:
+                    raise ValueError('unknown tool')
+                result=dict(content=[dict(type='text',text=json.dumps(result,ensure_ascii=False))],structuredContent=result)
+            elif method=='ping':
+                result={}
+            else:
+                return self.respond(200,dict(jsonrpc='2.0',id=req.get('id'),error=dict(code=-32601,message='method not found')))
+        except Exception as exc:
+            return self.respond(200,dict(jsonrpc='2.0',id=req.get('id'),error=dict(code=-32000,message=str(exc)[:200])))
+        return self.respond(200,dict(jsonrpc='2.0',id=req.get('id'),result=result))
+
     def do_POST(self):
+        if self.path=='/mcp':
+            return self.mcp()
         if self.headers.get('Origin')!=os.environ['NX_ORIGIN']:
             return self.respond(403,{})
         if self.path=='/login':

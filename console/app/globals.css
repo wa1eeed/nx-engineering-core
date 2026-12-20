@@ -64,3 +64,11 @@ section,.desk,.profile,.pipeline{box-shadow:var(--shadow)}
 article[role=dialog]{animation:rise2 .22s ease}
 @keyframes rise2{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.toast,article[role=dialog]{animation:none}.stats button,.actions button{transition:none}}
+
+/* Expert profile (D39) */
+.profilehead{display:flex;gap:18px;align-items:center;margin-bottom:8px}
+.profilehead .avatar{width:170px;flex:none}
+.profilehead h2{margin:2px 0 8px}
+details{margin-top:16px;border:1px solid var(--line);border-radius:13px;padding:12px 15px}
+details summary{cursor:pointer;font-weight:800}
+@media (max-width:640px){.profilehead{flex-direction:column;align-items:flex-start}.profilehead .avatar{width:140px}}

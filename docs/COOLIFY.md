@@ -33,3 +33,8 @@ Configure NX_KEY_ADVISOR separately as a runtime secret. Use only a trusted HTTP
 The event journal records actions and decisions. Queued or running requests interrupted by restart are blocked for review, never retried blindly. The UI reads full history, so limit this pilot to small workloads. Use a protected SQLite online backup or stop writes before a volume snapshot. Test restoring to an isolated volume with `python3 scripts/nx_backup.py rehearse <journal> <private-workdir>` (D33); it refuses to overwrite live journals or existing backups. Roll back to the previous reviewed image and compatible data snapshot. The journal is separate from nx_queue. Browser briefs are not signed worker packets. A manual completion is not release approval.
 
 For CI see .github/workflows/core-checks.yml and tests/office_smoke.py. For a local synthetic run use Node 24, Python 3.12 and Git. From console/vps run npm ci and sh build.sh. From root set NX_DB to a private file outside Git, supply the login settings and use NX_ORIGIN=http://localhost:8080 only for loopback testing. Start python3 scripts/nx_office.py behind an isolated network. Use the smoke test only on a disposable database.
+
+
+## MCP control endpoint
+
+Set `NX_MCP_TOKEN` (≥32 random chars, secret) to enable `POST /mcp` JSON-RPC control (nx_status, nx_tasks, nx_orchestrate, nx_task_create, nx_task_transition) with `Authorization: Bearer <token>`. Without it the endpoint rejects every call.
