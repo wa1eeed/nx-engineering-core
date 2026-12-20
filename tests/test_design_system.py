@@ -71,6 +71,20 @@ class DesignSystemTests(unittest.TestCase):
         self.assertIn('.shade>article[role=dialog]{width:min(760px,100%)', CSS)
         self.assertIn('word-break:normal', CSS)
 
+    def test_d68_no_admin_hub_elements_registered_sources_only(self):
+        # Owner 2026-12-20: Admin Hub elements banned; registered sources only.
+        self.assertNotIn('Admin Hub', CSS)
+        self.assertNotIn('--tblr', CSS)
+        self.assertIn('D68 bold redesign, ALL pages, registered sources only', CSS)
+        for marker in ('AffectUI', 'Claude-Office', 'agents-office'):
+            self.assertIn(marker, CSS)
+        import json
+        sources = json.loads((ROOT / 'registry/design-sources.json').read_text())
+        hub = [x for x in sources if 'Admin Hub' in x['name']]
+        self.assertEqual(len(hub), 1)
+        self.assertEqual(hub[0]['status'], 'hold')  # excluded from candidates
+        self.assertIn('HELD by owner', hub[0]['guidance'])
+
     def test_d67_all_experts_measurable_gate(self):
         import json
         roles = list((ROOT / 'roles').glob('*.md'))
