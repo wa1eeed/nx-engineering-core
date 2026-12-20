@@ -33,15 +33,15 @@ function Desk({i,active}:{i:number,active:boolean}){
 }
 export default function Page(){
  const [tab,T]=useState(0),[rows,R]=useState<Row[]>([]),[modal,M]=useState<any>(null),[q,Q]=useState(''),[filter,F]=useState(''),[project,P]=useState(''),[error,E]=useState(''),[busy,B]=useState(false),[connected,C]=useState(false)
- const [cfg,K]=useState<any>({projects:{},providers:[],profiles:[]}),[mode,A]=useState('manual'),[live,L]=useState(false)
+ const [cfg,K]=useState<any>({projects:{},providers:[],profiles:[]}),[mode,A]=useState('manual'),[live,L]=useState(false),[seen,S]=useState(0),[now,N]=useState(Date.now())
  async function refresh(){try{const r=await fetch('/api/tasks',{cache:'no-store'});if(r.status===401){location.assign('/login');return}if(!r.ok)throw Error();R(await r.json());C(true);E('')}catch{C(false);E('تعذر الاتصال بسجل الخادم. حدّث الصفحة.')}}
  useEffect(()=>{
  const feed=new EventSource('/api/events')
- feed.onmessage=()=>{L(true);refresh()}
+ feed.onmessage=()=>{L(true);S(Date.now());refresh()}
  feed.onerror=()=>L(false)
  fetch('/api/config').then(r=>r.json()).then(K).catch(()=>E("تعذر تحميل الإعدادات"))
- refresh()
- return ()=>feed.close()
+ refresh();const tick=setInterval(()=>N(Date.now()),15000)
+ return ()=>{feed.close();clearInterval(tick)}
  },[])
  const current=rows.filter((r,i)=>rows.findIndex(x=>x.task===r.task)===i)
  const list=current.filter(r=>!project||r.project===project)
@@ -56,13 +56,15 @@ export default function Page(){
  const selected=modal?.i===undefined?null:roles[modal.i]
  const r=modal?.r&&current.find(v=>v.task===modal.r.task)
  const badge=(s:string)=><span className={s}>{states[s]}</span>
+ const stale=!live||(seen>0&&now-seen>45000)
+ const staleTask=(r:Row)=>r.state!=='done'&&now-r.stamp>86400000
  function roadmap(short=false){return plan.map(([id,name,status,owner,test],i)=>{if(short?![8,9,10,12].includes(i):((filter&&filter!==status)||!match(titles[i]+name+id+owner)))return null
  return <button className="line" key={id} onClick={()=>M({test,title:titles[i],id,owner,status})}><em>{id}</em><div><b>{titles[i]}</b><small>{role(owner)}</small></div>{badge(status)}<ChevronLeft size={15}/></button>})}
  return <div className="shell" onKeyDown={e=>{if(e.key==='Escape')M(null)}}>
  <aside><div className="brand"><strong>NX</strong><div>المكتب الهندسي<small>ENGINEERING CORE</small></div></div>
  <nav>{tabs.map((v,i)=>{const Icon=icons[i];return <button key={v} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{v}</button>})}</nav>
  <form method="post" action="/logout"><button>تسجيل الخروج</button></form><a className="source" href={cfg.core_url||repo} target="_blank" rel="noreferrer"><GitBranch size={18}/>المستودع المركزي<ArrowUpLeft size={17}/></a></aside>
- <main><header><div><small>NX SOLUTIONS　 /　 {live?"● بث الأحداث متصل":"البث غير متصل"}</small><h1>{tabs[tab]}</h1></div><div className="tools"><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
+ <main><header><div><small>NX SOLUTIONS　 /　 {live?(stale?"● البث متصل لكنه صامت منذ فترة — البيانات قد تكون قديمة":"● بث الأحداث متصل"):"○ البث غير متصل — البيانات قد تكون قديمة"}</small><h1>{tabs[tab]}</h1></div><div className="tools"><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
  <select aria-label="المشروع" value={project} onChange={e=>P(e.target.value)}><option value="">كل المشاريع</option>{[...new Set([...Object.keys(cfg.projects),...current.map(r=>r.project)])].map(v=><option key={v}>{v}</option>)}</select>
  <button className="primary" onClick={()=>add()}><Plus size={18}/>إنشاء طلب</button></div></header>
  {error&&<p role="alert">{error}</p>}
@@ -81,7 +83,8 @@ export default function Page(){
  <section><h3>آخر المهام<button onClick={()=>go(2)}>عرض الكل ←</button></h3>{list.length?list.slice(0,4).map(task):<p>{connected?'ما عندك مهام مسجلة هنا بعد. ابدأ من أحد بنود خطة الإطلاق.':'بانتظار اتصال السجل…'}</p>}</section></>:<>
  <div className="tools search"><Search size={17}/><input placeholder="بحث في هذا القسم" value={q} onChange={e=>Q(e.target.value)}/>
  {[2,4,5].includes(tab)&&<select value={filter} onChange={e=>F(e.target.value)} aria-label="تصفية"><option value="">الكل</option>{(tab===4?['Ready','Partial','Planned']:tab===2?['active','open','review','blocked','done']:['skills','sources','flows']).map(v=><option key={v} value={v}>{states[v]||({active:'غير المنجزة',skills:'المهارات',sources:'المصادر',flows:'مسارات العمل'} as any)[v]}</option>)}</select>}</div>
- {(tab===1||tab===3)&&<><p>الحالة من سجل الخادم. التشغيل يخص المهمة المعروضة فقط.</p><div className="grid">{roles.map((e,i)=>{const assigned=list.filter(t=>t.expert===e.id&&t.state!=='done');return match(e.title+names[i])&&<button className={tab===1?'desk':'profile'} key={e.id} onClick={()=>person(i)}>{tab===1?<><div className="bubble">{assigned.length?states[assigned[0].state]+' · '+assigned[0].title:'لا توجد مهمة مفتوحة'}</div><Desk i={i} active={assigned.some(a=>a.state==='running')}/></>:<em>NX / {String(i+1).padStart(2,'0')}</em>}<b>{names[i]}</b><small>{e.title}</small>{assigned.length>0&&<span className="open">{assigned.length} مسندة</span>}</button>})}</div></>}
+ {tab===1&&<section aria-label="أحدث أحداث المكتب"><h3>أحدث الأحداث{stale?' — قد تكون قديمة':''}</h3><div role="log" aria-live="polite">{rows.slice(0,8).map(r=><div className="log" key={r.task+r.seq}><b>{r.title} · {states[r.state]}</b><small>{role(r.expert)} · {r.project} · {new Date(r.stamp).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh'})}</small></div>)}{!rows.length&&<p>لا أحداث مسجلة بعد.</p>}</div></section>}
+{(tab===1||tab===3)&&<><p>الحالة من سجل الخادم. التشغيل يخص المهمة المعروضة فقط.</p><div className="grid">{roles.map((e,i)=>{const assigned=list.filter(t=>t.expert===e.id&&t.state!=='done');return match(e.title+names[i])&&<button className={tab===1?'desk':'profile'} key={e.id} onClick={()=>person(i)}>{tab===1?<><div className="bubble">{assigned.length?states[assigned[0].state]+' · '+assigned[0].title:'لا توجد مهمة مفتوحة'}</div><Desk i={i} active={assigned.some(a=>a.state==='running')}/></>:<em>NX / {String(i+1).padStart(2,'0')}</em>}<b>{names[i]}</b><small>{e.title}</small>{assigned.length>0&&<span className="open">{assigned.length} مسندة</span>}{assigned.some(staleTask)&&<span className="blocked">متأخرة أكثر من يوم</span>}</button>})}</div></>}
  {tab===2&&<section>{visible.map(task)}{!visible.length&&<p>لا توجد مهام مطابقة.</p>}</section>}
  {tab===4&&<section><p>خطة المركز المشتركة · تفاصيل وآلية قبول لكل بند</p>{roadmap()}</section>}
  {tab===5&&<section>{[...skills.map(x=>({kind:'skills',name:x.id,info:x})),...sources.map(x=>({kind:'sources',name:x.name,info:x})),...Object.entries(flows).map(([name,info])=>({kind:'flows',name,info}))].filter(x=>(!filter||x.kind===filter)&&match(x.name)).map(x=><button className="line" key={x.kind+x.name} onClick={()=>M({item:x})}><b dir="ltr">{x.name}</b><small>{x.kind}</small><ChevronLeft size={16}/></button>)}</section>}

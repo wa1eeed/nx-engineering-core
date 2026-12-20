@@ -91,3 +91,7 @@ Provider budgets first slice (NX12): `NX_BUDGETS` sets per-provider daily and pe
 ## D28 — 2026-12-20
 
 Administration via reviewed proposals (NX14): expert/skill registry changes are proposals (`scripts/nx_admin.py`), never direct dashboard/MCP edits. A proposal is validated against registry rules (registered skill references, semver bump on change, no-op rejection, secret-pattern rejection, active skill requires its SKILL.md, experimental promotion requires an owner approval reference), fingerprinted against a pinned base revision for idempotency, previewed as a diff, and applied only on a clean feature branch for reviewed PR merge with owner approval. No direct main write and no arbitrary file paths. Remaining NX14: console proposal UI, GitHub App PR creation, scoped rollout and rollback automation.
+
+## D29 — 2026-12-20
+
+Virtual office liveness (NX15): the office view now shows an accessible recent-events log (aria-live) fed by the authenticated SSE stream, a stale indicator when the stream is disconnected or silent beyond 45 seconds, per-expert overdue badges for tasks open over a day, and full reduced-motion handling (transitions, animations and hover transforms disabled). Presence remains derived from journal records only; no invented activity or percentages. Remaining NX15: richer scene/animation under the design system and per-event deep links.

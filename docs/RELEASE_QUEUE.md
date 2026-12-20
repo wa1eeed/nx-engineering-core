@@ -18,7 +18,7 @@ Each row is an independently verifiable handoff. Status reflects evidence on 202
 | NX12 | Provider budgets | Partial | technical-lead | Daily/per-request caps, reserve/settle ledger and spend reporting implemented (D27), deny-by-default without budget. Remaining: model routing, per-project caps, invoice reconciliation |
 | NX13 | VPS console | Partial | frontend-engineer | Dashboard reachable, login-gated, and owner signed in successfully 2026-12-20 (console root reached). Remaining: redeploy with NX_REVISION build arg and verify /health commit, synthetic task + event stream in two windows, redeploy persistence, isolated restore (see CONTINUITY) |
 | NX14 | Administration | Partial | product-manager | Validated admin proposals with diff preview and feature-branch-only apply implemented (D28). Remaining: console proposal UI, GitHub App PR creation, scoped rollout and rollback |
-| NX15 | Virtual office | Partial | motion-designer | Connect live authenticated events, stale indicators, reduced motion and accessible event list |
+| NX15 | Virtual office | Partial | motion-designer | Live SSE events, accessible event log, stale/overdue indicators and reduced motion implemented (D29). Remaining: richer scene under design system, per-event deep links |
 | NX16 | Expert evaluations | Planned | design-reviewer | Benchmark blind tasks, first-pass acceptance, regressions, rework and evidence coverage |
 | NX17 | Design system | Partial | design-system-engineer | Test Arabic and English stories, keyboard, native mobile, assets and license boundaries |
 | NX18 | Compliance | Partial | government-integration-specialist | Verify service-specific applicability, private evidence, external decisions and expiry reminders |

@@ -65,3 +65,9 @@ Follow [Coolify](COOLIFY.md). The root Dockerfile uses console/app/page.tsx and 
 - Implemented on branch `feat/nx14-admin-proposals` (stacked on `feat/nx12-provider-budgets`): validated expert/skill proposals with fingerprint, diff preview, secret/no-op/version-bump rejection, experimental-promotion owner-approval gate, feature-branch-only apply.
 - Verification: 90 Python tests passed (admin proposal preview, no-op/version-bump/secret rejection, experimental promotion gate), Node and rehearsal passed.
 - Remaining NX14: console proposal UI, GitHub App PR creation, scoped rollout/rollback. Next in plan: NX15 virtual office live events and stale indicators.
+
+## 2026-12-20 — D29: virtual office liveness (NX15)
+
+- Implemented on branch `feat/nx15-virtual-office` (stacked on `feat/nx14-admin-proposals`): aria-live recent-events log in the office tab, stale-stream indicator (disconnected or >45s silence), overdue-task badges, complete reduced-motion CSS. Presence stays journal-derived; nothing invented.
+- Verification: UI rebuilt successfully with the new office view; 90 Python tests passed.
+- Remaining NX15: richer scene, per-event deep links. Next in plan: NX16 expert evaluations, NX17 design system tests.
