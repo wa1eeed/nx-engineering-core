@@ -39,6 +39,30 @@ class OfficeTests(unittest.TestCase):
             self.assertIsNotNone(qa['avg_cycle_ms'])
             self.assertEqual(qa['projects'],['ibp'])
 
+    def test_learning_review_all_and_legacy_backfill(self):
+        # D69: legacy incomplete proposals are approvable; approve-all decides
+        # every proposed item exactly once and leaves decided items decided.
+        import json as _json
+        with tempfile.TemporaryDirectory() as folder, patch.object(app,'DB',folder+'/db'):
+            app.init()
+            db=app.connect()
+            for i in range(3):
+                item=dict(id=f'legacy-{i}',task='t',pipeline='p',project='nx-core',
+                          expert='qa-engineer',kind='standard',scope='global',
+                          title=f'معيار {i}',summary=f'ملخص واضح {i}',source='دليل فعلي',
+                          status='proposed',stamp=i)
+                db.execute('INSERT INTO learning VALUES(?,?)',(item['id'],_json.dumps(item)))
+            db.commit(); db.close()
+            items=app.learning_items(app.connect())
+            for item in items:
+                for key in ('owner_summary','why','where','acceptance_effect','evidence'):
+                    self.assertTrue(item[key].strip(), key)
+            out=app.review_learning(dict(all=True,status='accepted-for-pr'))
+            self.assertEqual(out['count'],3)
+            self.assertTrue(all(x['status']=='accepted-for-pr'
+                                for x in app.learning_items(app.connect())))
+            self.assertEqual(app.review_learning(dict(all=True,status='accepted-for-pr'))['count'],0)
+
     def test_orchestration_pipeline(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(app,'DB',folder+'/db'):
             app.init()

@@ -96,6 +96,45 @@ class DesignSystemTests(unittest.TestCase):
         evidence = (ROOT / 'scripts/nx_engineering_evidence.py').read_text()
         self.assertIn('measurable-precision', evidence)
 
+    def test_d69_decision_inbox_and_affectui(self):
+        # Pending queue shows only proposed; decided cards leave it for history.
+        self.assertIn("learning.filter(x=>x.status==='proposed')", PAGE)
+        self.assertIn('learning-history', PAGE)
+        self.assertIn('decision-card', PAGE)
+        self.assertIn('اعتماد لإعداد PR', PAGE)
+        self.assertIn('استبعاد', PAGE)
+        self.assertIn('reviewAllLearning', PAGE)
+        # Optimistic removal: status flips locally before the server round-trip.
+        self.assertIn("Learn(learning.map(x=>x.id===id?{...x,status}:x))", PAGE)
+        # AffectUI surfaces present, no Admin Hub revival, no !important rules.
+        for marker in ('.decision-card','.toolcall-card','.session-pill','decisionIn'):
+            self.assertIn(marker, CSS)
+        self.assertNotIn('--tblr', CSS)
+        import re as _re
+        rules = _re.findall(r'[^/*]\s*!important', _re.sub(r'/\*.*?\*/', '', CSS, flags=_re.S))
+        self.assertEqual(rules, [])
+        # Decision action contrast pairs meet WCAG AA.
+        for fg,bg in (('#ffffff','#144272'),('#ffffff','#0B2545'),
+                      ('#B42318','#ffffff'),('#8A2418','#FDECEA')):
+            self.assertGreaterEqual(contrast(fg,bg), 4.5, f'{fg} on {bg}')
+
+    def test_d69_all_experts_professionalism_gate(self):
+        import hashlib, json
+        roles = sorted((ROOT / 'roles').glob('*.md'))
+        self.assertEqual(len(roles), 21)
+        guides = json.loads((ROOT / 'registry/expert-guides-ar.json').read_text())['guides']
+        for role in roles:
+            text = role.read_text()
+            self.assertIn('D69 professionalism gate', text, role.name)
+            self.assertIn('affectui', text.lower(), role.name)
+            entry = guides[role.stem]
+            self.assertIn('بوابة احترافية D69', entry['arabic'], role.name)
+            self.assertEqual(entry['source_sha256'],
+                             hashlib.sha256(text.encode()).hexdigest(), role.name)
+        policy = json.loads((ROOT / 'registry/expert-operating-policy.json').read_text())
+        self.assertIn('D69 professionalism', policy['english'])
+        self.assertIn('D69', policy['arabic'])
+
 
 if __name__ == '__main__':
     unittest.main()

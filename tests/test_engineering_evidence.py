@@ -180,5 +180,8 @@ class JournalAcceptanceTests(unittest.TestCase):
         with app.connect() as db,db:
             old_proposal=dict(id='old-proposal',status='proposed',title='Legacy incomplete')
             db.execute('INSERT INTO learning VALUES(?,?)',(old_proposal['id'],json.dumps(old_proposal)))
-        self.assertRaisesRegex(ValueError,'owner_summary',app.review_learning,dict(id='old-proposal',status='accepted-for-pr'))
-        self.assertEqual(app.review_learning(dict(id='old-proposal',status='dismissed'))['status'],'dismissed')
+        # D69: legacy incomplete proposals are backfilled from their own record
+        # and are approvable; no owner decision may lack an approve path.
+        approved=app.review_learning(dict(id='old-proposal',status='accepted-for-pr'))
+        self.assertEqual(approved['status'],'accepted-for-pr')
+        self.assertTrue(approved['owner_summary'].strip())
