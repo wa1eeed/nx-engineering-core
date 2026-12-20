@@ -1,8 +1,15 @@
 # AffectUI component provenance
 
 - Source: https://github.com/flohoeller/affectui
-- Revision: `8e46c90d65284c57d4b476fb3ac65b1a3ac61a05`
-- File: `components/thinking-loader-clean.tsx`
-- License: MIT; copyright notice included in source and distributed bundle. See the adjacent LICENSE (upstream text).
-- Local change: added license/provenance comment only. The NX wrapper uses a fixed, controlled Arabic phase exclusively on a current MCP execution claim and a fresh feed. It unmounts on a stale feed, claim expiry or hidden page. CSS variables adapt colors to NX. No default simulated thinking phases, no Pro components and no additional runtime dependencies.
-- Other AffectUI free components remain candidates. Decision Inbox's optimistic dismissal is unsuitable for a server-authoritative approval flow without adaptation and tests; it is not installed here. Tool-call cards should be introduced when authoritative tool-call telemetry is available, not used to invent events.
+- Revision: `e38ca818aefe5defe8aa6a464e2e84dd7884f3a8` (D70 vendoring; ThinkingLoader originally `8e46c90d65284c57d4b476fb3ac65b1a3ac61a05`)
+- License: MIT; see adjacent LICENSE (upstream text). Free components only; no Pro assets.
+- Vendored actual components (one file each, styles inside, React only):
+  button-clean, card-clean, badge-clean, avatar-clean, decision-inbox-clean,
+  tool-call-card-clean, text-field-clean, empty-state-clean,
+  progress-tracker-clean, segmented-control-clean, separator-clean,
+  spinner-clean, thinking-loader-clean, motion/number-ticker.
+- Local changes: none to component source. NX wrappers pass Arabic labels,
+  journal-derived state only (no simulated activity), NX identity colors via
+  surrounding shell. DecisionInbox decisions are server-authoritative:
+  onDecide posts to /api/learning and the card leaves pending only from
+  server-confirmed state (optimistic hide with rollback on failure).

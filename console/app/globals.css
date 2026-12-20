@@ -428,29 +428,29 @@ body{background:var(--nx-canvas)}
    agents-office (PolyForm Noncommercial) department pods + LIVE strip PATTERNS ONLY.
    Original NX implementation, NX identity dominant, journal-derived activity only. */
 :root{--nx-glow:rgba(44,116,179,.28);--nx-grad:linear-gradient(120deg,#0B2545,#144272 55%,#205295);--nx-grad-soft:linear-gradient(135deg,#EEF3F9,#FFFFFF 60%);--nx-radius:18px;--nx-shadow-lg:0 18px 44px -18px rgba(11,37,69,.35);--nx-shadow-md:0 10px 28px -14px rgba(11,37,69,.28)}
-body{background:radial-gradient(900px 480px at 85% -10%,rgba(44,116,179,.16),transparent 60%),radial-gradient(700px 420px at 0% 110%,rgba(20,66,114,.12),transparent 60%),var(--nx-canvas)}
+body{background:#F7F7F8}
 aside{background:linear-gradient(180deg,#081C36,#0B2545 45%,#0E2B50);box-shadow:12px 0 34px -18px rgba(11,37,69,.55)}
 .brand strong{font-size:2.1rem;background:linear-gradient(90deg,#fff,#9CC3E8);-webkit-background-clip:text;background-clip:text;color:transparent}
 nav button{border-radius:12px;transition:transform .18s,background .18s,color .18s}
 nav button:hover{transform:translateX(-3px)}
 nav button.sel{background:linear-gradient(90deg,rgba(44,116,179,.45),rgba(44,116,179,.12));box-shadow:inset 0 0 0 1px rgba(156,195,232,.35),0 8px 20px -10px var(--nx-glow)}
 main.page{animation:pagein .3s cubic-bezier(.2,.85,.3,1)}
-main.page>header{position:relative;overflow:hidden;border:0;border-radius:22px;padding:1.5rem 1.7rem;color:#DCE8F5;background:var(--nx-grad);box-shadow:var(--nx-shadow-lg)}
-main.page>header::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 220px at 12% -40%,rgba(156,195,232,.45),transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 44px);pointer-events:none}
+main.page>header{position:relative;overflow:hidden;border:1px solid #E7E7EA;border-radius:20px;padding:1.5rem 1.7rem;color:#17171C;background:#FFFFFF;box-shadow:0 1px 2px rgba(16,24,40,.05),0 12px 32px -24px rgba(16,24,40,.25)}
+main.page>header::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 220px at 12% -40%,rgba(44,116,179,.10),transparent 60%);pointer-events:none}
 main.page>header>*{position:relative;z-index:1}
-main.page>header h1{color:#fff;font-size:2rem;font-weight:800;letter-spacing:-.01em}
-main.page>header .pretitle{color:#9CC3E8;text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}
-main.page>header .pageintro,main.page>header small{color:#C9D6E6}
+main.page>header h1{color:#0B2545;font-size:2rem;font-weight:800;letter-spacing:-.01em}
+main.page>header .pretitle{color:#205295;text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}
+main.page>header .pageintro,main.page>header small{color:#4B5563}
 main.page.is-live>header small::after{content:" LIVE";color:#52E09B;font-weight:800;letter-spacing:.12em}
-main.page>header .cmdk,main.page>header .tools>button,main.page>header select{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;backdrop-filter:blur(6px)}
-main.page>header .cmdk kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);color:#fff}
+main.page>header .cmdk,main.page>header select{background:#FFFFFF;border:1px solid #E7E7EA;color:#17171C}
+main.page>header .cmdk kbd{background:#F3F4F6;border-color:#E7E7EA;color:#4B5563}
 main.page>header select option{color:var(--nx-ink)}
-main.page>header .primary{background:#fff;color:var(--nx-brand);box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
+main.page>header .primary{background:#0B2545;color:#FFFFFF}
 section,.nx-card,.whiteboard,.toolcalls,.request-card,.floor-panel,.workflow-card,.executor-card,.event-card{border-radius:var(--nx-radius);box-shadow:var(--nx-shadow-md)}
 section>h3{font-weight:800;font-size:1.05rem}
-.stats button,.kpi,.actions button{border-radius:var(--nx-radius);background:var(--nx-grad-soft);transition:transform .2s,box-shadow .2s}
+.stats button,.kpi,.actions button{border-radius:16px;background:#FFFFFF;border:1px solid #E7E7EA;transition:transform .2s,box-shadow .2s}
 .stats button:hover,.kpi:hover,.actions button:hover{transform:translateY(-4px);box-shadow:var(--nx-shadow-lg)}
-.stats strong,.kpi-v{background:var(--nx-grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.stats strong,.kpi-v{color:#0B2545;font-weight:800}
 .actions button{position:relative;overflow:hidden}
 .actions button::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(90deg,var(--nx-brand),var(--nx-hi),#9CC3E8)}
 .hero{border-radius:22px;box-shadow:var(--nx-shadow-lg)}
@@ -459,7 +459,7 @@ section>h3{font-weight:800;font-size:1.05rem}
 .toolcall-card,.office-event,.line{border-radius:14px;transition:transform .18s,box-shadow .18s,border-color .18s}
 .toolcall-card:hover,.office-event:hover{transform:translateX(-3px);box-shadow:var(--nx-shadow-md);border-color:#B9CBDE}
 .tablewrap{border-radius:14px}
-.table th{background:var(--nx-grad);color:#fff}
+.table th{background:#F9FAFB;color:#374151;border-bottom:1px solid #E7E7EA}
 .table tbody tr{transition:background .15s}
 .table tbody tr:hover{background:#EEF3F9}
 .profile,.desk,.projectcard{border-radius:var(--nx-radius);transition:transform .2s,box-shadow .2s}
@@ -561,7 +561,7 @@ input:hover,textarea:hover,select:hover{border-color:#9DBBDC}
    contains page chrome, RTL-safe min widths prevent vertical text. */
 :root{--nx-navy:#0B2545;--nx-navy-2:#0E2B50;--nx-brand:#144272;--nx-brand-2:#205295;--nx-hi:#2C74B3;--nx-ink:#0A1A2F;--nx-ink-2:#3A4A60;--nx-muted:#52657A;--nx-line:#D8E1EC;--nx-canvas:#F4F6FA;--nx-on-dark:#FFFFFF;--nx-on-dark-2:#DCE9FA;--nx-radius:18px;--nx-shadow:0 10px 28px -14px rgba(11,37,69,.25)}
 html,body{overflow-x:hidden}
-body{background:var(--nx-canvas);color:var(--nx-ink)}
+body{background:#F7F7F8;color:#17171C}
 /* Buttons: every variant declares bg+fg together (measurable contrast) */
 button.primary,.primary,.tools .primary,.cardactions .primary{background:var(--nx-brand);color:#fff;border:1px solid var(--nx-brand)}
 button.primary:hover,.primary:hover,.tools .primary:hover,.cardactions .primary:hover{background:var(--nx-navy);color:#fff}
@@ -569,15 +569,19 @@ button.primary:hover,.primary:hover,.tools .primary:hover,.cardactions .primary:
 .cardactions button:hover,.tools button:hover,.actions button:hover{background:#E8EEF6;color:var(--nx-navy)}
 button:disabled{opacity:.55}
 /* Dark surfaces: explicit light text, never inherited into light buttons */
-.hero,.expert-hero,main.page>header,.command-band{background:linear-gradient(120deg,var(--nx-navy),var(--nx-brand) 55%,var(--nx-brand-2));color:var(--nx-on-dark)}
-.hero h1,.hero h2,.hero h3,.hero p,.hero small,.expert-hero h1,.expert-hero h2,.expert-hero h3,.expert-hero p,.expert-hero small,.expert-hero em,main.page>header h1,main.page>header p,main.page>header small,.command-band b,.command-band strong{color:var(--nx-on-dark)}
-.hero .pretitle,.expert-hero .pretitle,main.page>header .pretitle,.command-band span,.command-band small{color:var(--nx-on-dark-2)}
-.hero button,.expert-hero .cardactions button,main.page>header .tools>button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45)}
-.hero button:hover,.expert-hero .cardactions button:hover,main.page>header .tools>button:hover{background:rgba(255,255,255,.28);color:#fff}
-.hero button.primary,.expert-hero .cardactions button.primary,main.page>header .primary{background:#fff;color:var(--nx-brand);border-color:#fff}
-.hero button.primary:hover,.expert-hero .cardactions button.primary:hover,main.page>header .primary:hover{background:#DCE9FA;color:var(--nx-navy)}
+.hero,.expert-hero{background:linear-gradient(120deg,var(--nx-navy),var(--nx-brand) 55%,var(--nx-brand-2));color:var(--nx-on-dark)}
+main.page>header,.command-band{background:#FFFFFF;color:#17171C;border:1px solid #E7E7EA}
+.hero h1,.hero h2,.hero h3,.hero p,.hero small,.expert-hero h1,.expert-hero h2,.expert-hero h3,.expert-hero p,.expert-hero small,.expert-hero em{color:var(--nx-on-dark)}
+main.page>header h1,.command-band b,.command-band strong{color:#0B2545}
+main.page>header p,main.page>header small,.command-band span{color:#4B5563}
+.hero .pretitle,.expert-hero .pretitle{color:var(--nx-on-dark-2)}
+main.page>header .pretitle,.command-band small{color:#205295}
+.hero button,.expert-hero .cardactions button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45)}
+.hero button:hover,.expert-hero .cardactions button:hover{background:rgba(255,255,255,.28);color:#fff}
+.hero button.primary,.expert-hero .cardactions button.primary{background:#fff;color:var(--nx-brand);border-color:#fff}
+.hero button.primary:hover,.expert-hero .cardactions button.primary:hover{background:#DCE9FA;color:var(--nx-navy)}
 .expert-hero .presence,.expert-hero .badge{background:rgba(255,255,255,.18);color:#fff}
-main.page>header .cmdk,main.page>header select{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4)}
+main.page>header .cmdk,main.page>header select{background:#FFFFFF;color:#17171C;border:1px solid #E7E7EA}
 main.page>header select option{color:var(--nx-ink)}
 /* Command band (structural, all pages; never inside modal) */
 .command-band{display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(0,2fr);gap:1rem;border-radius:22px;padding:1.1rem 1.25rem;margin:0 0 1.1rem;box-shadow:var(--nx-shadow)}
@@ -587,9 +591,9 @@ main.page>header select option{color:var(--nx-ink)}
 .command-live i{width:12px;height:12px;border-radius:50%;background:#4ce9ad;box-shadow:0 0 0 6px rgba(76,233,173,.18)}
 .command-live i.signal-off{background:#ffb020;box-shadow:0 0 0 6px rgba(255,176,32,.18)}
 .command-metrics{display:grid;grid-template-columns:repeat(5,minmax(96px,1fr));gap:.7rem;min-width:0}
-.command-metrics button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);border-radius:16px;color:#fff;padding:.8rem .6rem;display:flex;flex-direction:column;gap:.2rem;min-width:0;white-space:normal}
-.command-metrics button:hover{background:rgba(255,255,255,.28);color:#fff}
-.command-metrics small{color:var(--nx-on-dark-2);font-weight:700;white-space:normal}
+.command-metrics button{background:#F9FAFB;border:1px solid #E7E7EA;border-radius:16px;color:#17171C;padding:.8rem .6rem;display:flex;flex-direction:column;gap:.2rem;min-width:0;white-space:normal}
+.command-metrics button:hover{background:#EEF3F9;color:#0B2545}
+.command-metrics small{color:#4B5563;font-weight:700;white-space:normal}
 .command-metrics strong{font-size:1.9rem;font-weight:900;font-variant-numeric:tabular-nums}
 .live-ticker{width:100%;text-align:right;background:var(--nx-navy);border:1px solid var(--nx-brand-2);color:#fff;border-radius:14px;padding:.75rem .85rem;margin:.8rem 0;display:flex;flex-direction:column;gap:.25rem;font-weight:800}
 .live-ticker small{color:var(--nx-on-dark-2);font-weight:600;line-height:1.6}
@@ -600,7 +604,7 @@ main.page>section:not(.command-band):not(.expert-hero):not(.hero),main.page .spl
 section>h3,main.page h3{color:var(--nx-navy);font-weight:900}
 .tablewrap{overflow-x:auto;max-width:100%;border-radius:14px}
 .table{border-collapse:separate;border-spacing:0;width:100%}
-.table th{background:linear-gradient(90deg,var(--nx-navy),var(--nx-brand-2));color:#fff;padding:.85rem 1rem;font-weight:800;text-align:right;white-space:nowrap}
+.table th{background:#F9FAFB;color:#374151;border-bottom:1px solid #E7E7EA;padding:.85rem 1rem;font-weight:800;text-align:right;white-space:nowrap}
 .table td{padding:.8rem 1rem;border-bottom:1px solid var(--nx-line);color:var(--nx-ink)}
 .table tbody tr:hover{background:#EEF4FB}
 /* Pipeline motion */
