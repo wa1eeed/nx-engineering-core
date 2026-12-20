@@ -12,3 +12,10 @@ import './globals.css'
 createRoot(document.getElementById('root')!).render(<Page/>)
 JS
 ./node_modules/.bin/esbuild main.tsx --bundle --jsx=automatic --minify --outfile=public/app.js
+STAMP=$(python3 -c "import hashlib;print(hashlib.sha256(open('public/app.js','rb').read()).hexdigest()[:12])")
+python3 - "$STAMP" <<'PYEOF'
+import pathlib,sys
+p=pathlib.Path('public/index.html');t=p.read_text()
+t=t.replace('/app.css','/app.css?v='+sys.argv[1]).replace('/app.js','/app.js?v='+sys.argv[1])
+p.write_text(t)
+PYEOF
