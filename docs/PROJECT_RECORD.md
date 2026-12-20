@@ -103,3 +103,7 @@ Blind expert evaluations (NX16): `scripts/nx_eval.py` issues calibration assignm
 ## D31 — 2026-12-20
 
 Design-system verification (NX17): deterministic tests (`tests/test_design_system.py`) now guard the console against the design standard — Arabic RTL shells with responsive viewport, Tajawal-first stack, visible focus, reduced motion including hover transforms, narrow-width layout, WCAG AA contrast (≥4.5) for the core text/background pairs in use, accessible live regions/labels/alerts, keyboard dialog dismissal, and no emoji as icons. Remaining NX17: browser-based keyboard/screen-reader/zoom passes, English LTR story, native mobile checks and asset/license inventory.
+
+## D32 — 2026-12-20
+
+Compliance expiry reminders (NX18): obligations live in a private JSON file outside Core; `scripts/nx_compliance.py` validates them (registered owner role, opaque evidence reference, reminder windows), reports overdue/due-now/due-soon, and records idempotent reminder tasks in the shared office journal. Expiry tracking is not regulatory acceptance, applicability or approval; those remain with the specialist, authorized representative and authority. Remaining NX18: source monitoring automation, applicability evidence per service, and console compliance view.

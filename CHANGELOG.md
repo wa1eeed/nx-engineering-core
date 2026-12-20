@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Add compliance expiry reminders (D32) with private obligations and idempotent journal tasks.
 - Add design-system verification tests (D31): RTL shells, contrast, focus, reduced motion, accessible live regions.
 - Add blind expert evaluation harness (D30) with hashed outputs and reviewer/provider separation.
 - Virtual office liveness (D29): accessible live event log, stale/overdue indicators, full reduced-motion handling.

@@ -81,3 +81,8 @@ Follow [Coolify](COOLIFY.md). The root Dockerfile uses console/app/page.tsx and 
 
 - Implemented on branch `feat/nx17-design-system` (stacked on `feat/nx16-expert-evaluations`): deterministic design tests for RTL, typography, focus, motion, narrow layout, contrast and accessible regions; all passing against the current console without visual changes.
 - Remaining NX17: browser accessibility passes, English LTR, native mobile, asset/license inventory. Next in plan: NX18 compliance expiry reminders, NX19 security review support, NX21 operations rehearsals.
+
+## 2026-12-20 — D32: compliance expiry reminders (NX18)
+
+- Implemented on branch `feat/nx18-compliance-reminders` (stacked on `feat/nx17-design-system`): private obligations validation, overdue/due reporting, idempotent reminder tasks in the office journal.
+- Remaining NX18: applicability evidence, source monitoring, console view. Next: NX21 operations rehearsals (backup/restore, rollback) and NX24 documentation validation.
