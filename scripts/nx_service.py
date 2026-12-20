@@ -46,10 +46,58 @@ def classify(title, brief=''):
             'needs_triage': not bool(matches) or ambiguous}
 
 
-def combine_stages(primary, matches, flows):
-    """Retain primary workflow and add specialist planning for secondary domains.
-    Added experts review boundary requirements before implementation; they do not
-    get blanket code-change authority.
+REQUIRED_BY_FLOW = {
+    'government-integration': ['government-integration-specialist','cybersecurity-engineer'],
+    'mcp': ['mcp-architect','cybersecurity-engineer'],
+    'security': ['cybersecurity-engineer'],
+    'release': ['devops-engineer'],
+    'database': ['database-engineer'],
+    'mobile': ['mobile-ux','enterprise-ux','frontend-engineer','motion-designer'],
+    'landing': ['landing-designer','enterprise-ux','frontend-engineer','motion-designer','ui-ux-designer','design-system-engineer'],
+    'office': ['enterprise-ux','frontend-engineer','motion-designer','ui-ux-designer','design-system-engineer'],
+    'enterprise': ['enterprise-ux','frontend-engineer','motion-designer','ui-ux-designer','design-system-engineer'],
+    'journey': ['enterprise-ux','frontend-engineer','motion-designer','ui-ux-designer'],
+    'transaction': ['software-architect','database-engineer'],
+    'documentation': ['documentation-engineer'],
+    'engineering': ['software-architect'],
+}
+# Signal -> required experts, regardless of primary flow (D72: no silent omission).
+SIGNAL_EXPERTS = [
+    (('motion','animation','حركه','حركة','انيميشن','تفاعلي'), ['motion-designer']),
+    (('frontend','front-end','واجه','مكون','مكوّن'), ['frontend-engineer','enterprise-ux','ui-ux-designer']),
+    (('dashboard','لوحه','لوحة','تصميم','design','ui/ux'), ['enterprise-ux','frontend-engineer','motion-designer','ui-ux-designer','design-system-engineer']),
+    (('security','ثغر','صلاحيات','سيبراني'), ['cybersecurity-engineer']),
+    (('database','قاعده البيانات','قاعدة البيانات'), ['database-engineer']),
+    (('deploy','نشر','release'), ['devops-engineer']),
+    (('mcp','ربط الوكلاء'), ['mcp-architect']),
+    (('mobile','جوال','موبايل'), ['mobile-ux']),
+    (('landing','صفحة هبوط','صفحه هبوط'), ['landing-designer']),
+]
+
+def required_experts(primary, matches, text=''):
+    """Every expert the task signals require, in deterministic order."""
+    required = []
+    flows = [primary] + [m['flow'] for m in matches]
+    for flow in flows:
+        for expert in REQUIRED_BY_FLOW.get(flow, []):
+            if expert not in required:
+                required.append(expert)
+    raw = normalize(text)
+    for terms, experts in SIGNAL_EXPERTS:
+        if any(normalize(t) in raw for t in terms):
+            for expert in experts:
+                if expert not in required:
+                    required.append(expert)
+    return required
+
+def combine_stages(primary, matches, flows, text=''):
+    """Retain primary workflow and add every required specialist (D72).
+
+    Required experts are derived from the primary flow, every secondary
+    matched flow, and explicit task signals; none may be silently omitted.
+    Added experts review boundary requirements before implementation; they do
+    not get blanket code-change authority. The full roster is visible in the
+    pipeline tasks from creation, so the owner sees who works on what.
     """
     stages = [list(s) for s in flows[primary]]
     additions = {
@@ -67,12 +115,7 @@ def combine_stages(primary, matches, flows):
         'engineering': ['software-architect'],
     }
     known = {expert for stage in stages for expert in stage}
-    expanded = []
-    for match in matches:
-        for expert in additions.get(match['flow'], []):
-            if expert not in known:
-                known.add(expert)
-                expanded.append(expert)
+    expanded = [e for e in required_experts(primary, matches, text) if e not in known]
     if expanded:
         stages.insert(1, expanded)
     return stages

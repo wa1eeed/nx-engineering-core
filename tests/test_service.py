@@ -273,3 +273,22 @@ class ManagedServiceTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+class D72RoutingCompleteness(unittest.TestCase):
+    def test_no_silent_omission_any_signal(self):
+        import sys, json
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+        from nx_service import classify, combine_stages, required_experts
+        flows = json.loads((Path(__file__).resolve().parents[1] / 'registry/workflows.json').read_text())
+        cases = [
+            ('deploy dashboard motion', {'enterprise-ux','frontend-engineer','motion-designer','ui-ux-designer','design-system-engineer','devops-engineer'}),
+            ('إصلاح خلل في الواجهة والحركة', {'frontend-engineer','enterprise-ux','motion-designer'}),
+            ('security database mcp', {'cybersecurity-engineer','database-engineer','mcp-architect'}),
+            ('mobile landing design', {'mobile-ux','landing-designer','enterprise-ux','motion-designer'}),
+        ]
+        for text, expected in cases:
+            r = classify(text, text)
+            stages = combine_stages(r['flow'], r['matches'], flows, text)
+            assigned = {e for s in stages for e in s}
+            self.assertTrue(expected <= assigned, (text, expected - assigned, stages))
+            self.assertTrue(set(required_experts(r['flow'], r['matches'], text)) <= assigned)

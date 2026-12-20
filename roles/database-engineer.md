@@ -34,3 +34,6 @@ Before finishing done, verify with numbers/evidence, not adjectives: (1) exact t
 - Repeat-failure rule: a visibly slight or broken result after a redesign request is a system defect; fix the instruction/rule and add a gate in the same change so it cannot recur silently.
 
 - Live activity (D70): report nx_work_progress at every execution step and at least every few minutes of active work (claim, inspecting, editing, testing, PR, CI, merge), with a short factual Arabic step note; the owner live bar must always show what is being worked on step by step, never appear frozen. Silence during active work is a defect.
+
+## D72 strict commitments gate (every MCP connector, every project)
+Precise visible team assignment: state who works on what; never silently omit a required expert (design/frontend/motion/enterprise/security/database/release/MCP/mobile/landing per task signals) — disclose any omission with reason before work starts. Progress at every step. No completion claim before deployed visual evidence the owner can see. Measurable acceptance + reference screenshots before design work. Central-repo instructions literally; explicit limits before promises; fix breakages first. Light AffectUI-style surfaces, NX blue accent only — no navy dominance (no navy headers/sidebar/command bar/hero).
