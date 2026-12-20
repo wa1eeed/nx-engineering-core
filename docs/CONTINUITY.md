@@ -96,3 +96,13 @@ Follow [Coolify](COOLIFY.md). The root Dockerfile uses console/app/page.tsx and 
 
 - Implemented on branch `feat/nx24-documentation-validation` (stacked on `feat/nx21-operations-rehearsal`): nx_docs checker + test + CI step; repository passes with 33 decisions and 25 queue items.
 - Owner shared the original ChatGPT build conversation for reconciliation; findings will be recorded here and in the decision register when read. Next: NX23 improvement cycle, NX25 release readiness.
+
+## 2026-12-20 — Reconciliation with the original build conversation
+
+The owner shared the ChatGPT conversation in which Core and the console were built. The shared copy is partial (most owner turns and the final answer body are not rendered), so it supplements Git rather than replacing it. Reconciled findings:
+
+- Confirmed already in docs: provider independence, centralized standards with distributed execution, skill scoping, deterministic money logic, IBP as first onboarding target, NX09 real-client compatibility still untested, and the owner's final dashboard complaints (simulated feel, unclear repo/MCP linking, real-time monitoring) which D24/D29 now address in part; GitHub API/webhooks, the agent activity protocol and management UIs remain future work.
+- Deployment facts confirmed: Coolify Dockerfile build, port 8080, /data volume, NX_EMAIL/NX_PASSWORD/NX_ORIGIN set; no NX_PROJECTS, NX_PROVIDERS or provider keys were documented as configured, so project linking and provider advice are likely still unconfigured on the VPS until the owner sets them.
+- Visibility: the build chat debated public vs private and uploaded while public; D18 settled this as public with sanitized content only. Private product/security material stays out.
+- Access note: a third-party connector was granted broad repository access during the build; least-privilege scoping to selected repositories remains the standing recommendation.
+- Commercial sequence from the build chat (IBP readiness, iSales, NX Connect integration skills) is owner strategy context, not Core scope; Core serves it through onboarding and distribution.
