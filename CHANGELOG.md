@@ -9,6 +9,7 @@
 - Await final-head CI, review, owner deployment and real MCP product pilots.
 
 ## Unreleased — design records
+- shadcn/ui redevelopment (D76): actual MIT component APIs/variants vendored with provenance, integrated across all pages/elements, light surfaces, no navy dominance, enforcement test.
 - Agent-UI sources (D74): agents-kit held (non-commercial, reference only), codesweep-ai/ui (Apache-2.0) AgentStatus/PulseBadge and AgenticGenUI (MIT) Timeline/ChecklistWithProgress applied to مراقبة الوكلاء pilot with source evidence; registry 88.
 - Monitoring pilot (D73): one-page radical pilot with actual AffectUI components and source-evidence enforcement; generalization only after owner acceptance.
 - Strict commitments + no navy dominance (D72): routing assigns every signal-required expert (no silent omission, visible roster, completeness test); promises recorded in AUTO_STANDARDS/roles/policy for any MCP connector; light AffectUI surfaces, NX blue accent only, navy shell removed.

@@ -224,5 +224,19 @@ class DesignSystemTests(unittest.TestCase):
             self.assertIn(marker,CSS,marker)
         self.assertIn("tab===8?'النظام'",PAGE)
 
+    def test_d76_shadcn_redevelopment_evidence(self):
+        ui=open('console/app/vendor/shadcn/ui.tsx').read()
+        prov=open('console/app/vendor/shadcn/PROVENANCE.md').read()
+        for marker in ('buttonVariants','data-slot="button"','data-slot="card"','data-slot="table"','data-slot="input"','data-slot="badge"','Skeleton','Alert'):
+            self.assertIn(marker,ui,marker)
+        self.assertIn('shadcn-ui/ui',prov); self.assertIn('MIT',prov)
+        for marker in ('vendor/shadcn/ui','data-applied-source="shadcn-ui/ui"','UiButton variant="outline"','ui-table'):
+            self.assertIn(marker,PAGE,marker)
+        for marker in ('--primary:#205295','--radius:.625rem','.ui-button-default{background:var(--primary);color:var(--primary-foreground)}','.ui-table tbody tr:hover','min-height:44px'):
+            self.assertIn(marker,CSS,marker)
+        self.assertNotIn('!important',CSS[CSS.index('D76 shadcn'):])
+        build=open('console/vps/build.sh').read()
+        self.assertIn('vendor/shadcn',build)
+
 if __name__ == '__main__':
     unittest.main()
