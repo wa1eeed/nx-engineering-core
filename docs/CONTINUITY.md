@@ -136,3 +136,12 @@ The owner shared the ChatGPT conversation in which Core and the console were bui
 - Owner clarified the vision: request a service, experts who know the repo are assigned automatically per task need; advanced animated office, per-agent profile/record/events/tasks; MCP control.
 - Implemented orchestrate mode in console + MCP nx_orchestrate: staged expert pipeline, briefs with repo/context/skills, automatic stage advancement, live pipeline UI with motion. Tests cover stage opening/advancement.
 - Remaining toward vision: in-console execution dispatch to providers (NX10/NX11 wiring), GitHub webhooks for PR/CI state (NX07), project checkouts on server for scan, provider keys+budgets in Coolify.
+
+## 2026-12-20 — Owner quality instruction (binding)
+
+Owner: work with absolute professionalism; never repeat a corrected mistake; all instructions are available. Binding quality gate before any console merge:
+1. Every primary capability is discoverable from persistent navigation or a visible primary action — never buried in a modal-only path (settings/MCP lesson).
+2. Walk the owner flow end to end as the owner: login → find feature → act → see result → recover from error.
+3. Empty, stale, denied and failure states show the next action, not a dead end.
+4. Verify the deployed artifact (health + asset hash) after owner redeploy; do not claim visibility from code alone.
+5. Apply registered design-source guidance explicitly and name what was applied vs intentionally not adopted.
