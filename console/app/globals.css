@@ -85,3 +85,45 @@ details summary{cursor:pointer;font-weight:800}
 .navgroup{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
 .navgroup>span{font-size:11px;font-weight:800;letter-spacing:.06em;color:#8a94a6;padding:0 12px 4px}
 .pretitle{display:block;font-size:12px;font-weight:700;color:var(--accent-2);margin-bottom:2px}
+
+/* NX Admin Hub design system (D43, from nx-website backend/src/admin):
+   brand tokens, navy gradient sidebar, canvas, card elevation, Tajawal stack. */
+:root{--nx-navy:#0B2545;--nx-navy-2:#13315C;--nx-brand:#144272;--nx-brand-2:#205295;--nx-hi:#2C74B3;
+--nx-ink:#0A1A2F;--nx-ink-2:#3A4A60;--nx-muted:#6B7888;--nx-line:#E6EAF0;--nx-canvas:#F4F6FA;
+--nx-ok:#1F7A4D;--nx-warn:#A15C00;--nx-bad:#B42318;--accent:#144272;--accent-2:#205295;--line:#E6EAF0}
+body{background:var(--nx-canvas);color:var(--nx-ink);font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;font-size:.95rem;line-height:1.6}
+aside{background:linear-gradient(180deg,var(--nx-navy) 0%,#0E2B50 100%);color:#C9D6E6;width:264px;padding:1rem .75rem;scrollbar-width:thin}
+main{margin-right:264px}
+.brand{border-bottom:1px solid rgba(255,255,255,.08);padding:.35rem .6rem 1.1rem;margin:0 0 .6rem}
+.brand strong{color:#fff;font-style:normal;letter-spacing:0}
+.brand small{color:#7F96B4}
+.navgroup>span{color:#7F96B4;font-size:.72rem;padding:1rem .75rem .35rem}
+nav button{color:#C9D6E6;border-radius:9px;padding:.55rem .75rem;font-size:.92rem;font-weight:500;margin:1px 0;position:relative}
+nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+nav button.sel{background:rgba(255,255,255,.1);color:#fff;font-weight:700}
+nav button.sel::before{content:"";position:absolute;inset-inline-start:-.75rem;top:.45rem;bottom:.45rem;width:3px;border-radius:3px;background:var(--nx-hi)}
+.source{color:#7F96B4}
+h1,h2,h3{color:var(--nx-ink);font-weight:700}
+p,small{color:var(--nx-muted)}
+.pretitle{color:var(--nx-brand-2)}
+.stats button,.desk,.profile,section,.pipeline{background:#fff;border:1px solid var(--nx-line);border-radius:14px;box-shadow:0 1px 2px rgba(11,37,69,.04)}
+.desk:hover,.profile:hover,.stats button:hover{border-color:#C8D6E8;box-shadow:0 6px 20px rgba(11,37,69,.07)}
+.tools button,select,.download,.cardactions button{border:1px solid var(--nx-line);border-radius:10px;background:#fff}
+.tools .primary,.primary,.cardactions .primary{background:var(--nx-brand);color:#fff;border:0}
+.tools button:hover,.primary:hover{background:#0F3459;color:#fff}
+.actions button{color:var(--nx-brand);border:1px solid var(--nx-line);border-radius:14px;background:#fff}
+.actions button:hover{background:#E8EEF6}
+.hero{background:radial-gradient(ellipse at 0 120%,#205295,transparent 65%),var(--nx-navy);border-radius:14px}
+.hero button{color:var(--nx-brand);border-radius:10px}
+a{color:var(--nx-brand-2)}button:hover,a:hover{color:var(--nx-brand)}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(44,116,179,.45)}
+input,textarea,.search input{border:1px solid var(--nx-line);border-radius:10px}
+.line{border-top:1px solid var(--nx-line)}
+.line .done,article .done{background:#E6F4EC;color:var(--nx-ok)}
+.line .review,article .review{background:#FFF4E0;color:var(--nx-warn)}
+.line .blocked,article .blocked,p[role=alert]{background:#FDECEA;color:var(--nx-bad)}
+.perfbar{background:#E8EEF6}.perfbar i{background:linear-gradient(90deg,var(--nx-brand-2),var(--nx-hi))}
+.chip{border:1px solid var(--nx-line)}.chip:hover{border-color:#C8D6E8}
+.login{background:radial-gradient(ellipse at 15% 90%,#205295,transparent 60%),var(--nx-navy)}
+.login article b{color:var(--nx-brand)}
+@media(max-width:1050px){aside{width:100%}main{margin:0}nav button.sel::before{display:none}}

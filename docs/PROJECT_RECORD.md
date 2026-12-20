@@ -147,3 +147,7 @@ Information architecture correction (owner): projects are a primary surface, not
 ## D42 — 2026-12-20
 
 Owner direction: audit the code itself for the MCP connection failure, redeploy if needed, and adopt proven patterns from the nx-website repo admin (grouped workflow sidebar, settings with grouped sections incl. MCP/API tokens, pretitle breadcrumbs, KPI overview). Findings: MCP handler verified locally (tools/list 200, unauthenticated 401); live GET intermittent and POST consistently dropped from the agent egress while the dashboard works for the owner — consistent with HTTP/1.0 close semantics through the Coolify proxy. Fix: Handler protocol_version HTTP/1.1 with explicit Connection: close. UI: sidebar grouped المنظومة/العمليات/المعرفة والإطلاق with pretitle breadcrumb per page, following nx-website admin architecture. Owner redeploy required, then retest MCP live.
+
+## D43 — 2026-12-20
+
+Owner direction: reuse the NX Admin Hub design system from nx-website (backend/src/admin) to save time and effort. Applied its brand layer verbatim in tokens and behavior: navy gradient sidebar (#0B2545→#0E2B50, 264px), grouped nav headings, active item indicator bar, canvas #F4F6FA, line #E6EAF0, ink/muted scale, brand blues (#144272/#205295/#2C74B3), card radius 14px with Admin Hub elevation/hover, 10px controls, Tajawal stack, status colors (ok/warn/bad). Tabler itself not vendored: the console already has its component layer; tokens and patterns are the shared system. Redeploy required to see D41–D43 and retest MCP after the HTTP/1.1 fix.
