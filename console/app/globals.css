@@ -685,3 +685,29 @@ input,textarea,select{box-shadow:inset 0 1px 3px rgba(11,37,69,.07)}
 input:hover,textarea:hover,select:hover{border-color:#9DBBDC}
 @media(max-width:700px){main.page>header{padding:1.2rem}main.page>header h1{font-size:1.6rem}.decision-actions button{flex:1}.decision-card .learning-brief{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){main.page>header,.command-band,main.page>section,.decision-card{animation:none}.command-metrics button:hover,.stats button:hover,.kpi:hover,.actions button:hover,.profile:hover,.projectcard:hover,.toolcall-card:hover{transform:none}}
+
+/* D73 pilot: مراقبة الوكلاء only. Source evidence: AffectUI MIT e38ca818
+   Button/Card/Badge/NumberTicker/ProgressTracker rendered in officeSurface.
+   Measurable: light surfaces, NX blue accent only, 44px targets, AA text. */
+.pilot-office{--pilot-ink:#14213D;--pilot-muted:#475569;--pilot-accent:#205295;--pilot-line:#D9E2EC;display:grid;gap:1rem;min-width:0}
+.pilot-office .office-head{background:#FFFFFF;color:var(--pilot-ink);border:1px solid var(--pilot-line);box-shadow:0 1px 3px rgba(20,33,61,.06)}
+.pilot-office .office-signal{color:var(--pilot-muted)}
+.pilot-office button,.pilot-office select,.pilot-office summary{min-height:44px}
+.pilot-office .pilot-kpi{background:#FFFFFF;border:1px solid var(--pilot-line);border-top:3px solid var(--pilot-accent)}
+.pilot-office .kpi-v{color:var(--pilot-ink)}
+.pilot-office .kpi-t,.pilot-office .kpi-foot{color:var(--pilot-muted)}
+.pilot-office .floor-panel,.pilot-office .workflow-card,.pilot-office .executor-card,.pilot-office .request-card{background:#FFFFFF;border:1px solid var(--pilot-line)}
+.pilot-office .office-floor{background:#F8FAFC}
+@media(max-width:700px){.pilot-office .office-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.pilot-office *{animation:none;transition:none}}
+
+.pilot-office .pilot-head{padding:1.6rem 1.8rem;border-radius:20px;align-items:center}
+.pilot-office .pilot-eyebrow{color:var(--pilot-accent);font-weight:800;letter-spacing:.08em;font-size:.72rem}
+.pilot-office .pilot-head h2{color:var(--pilot-ink);font-size:2rem;line-height:1.2;margin:.3rem 0}
+.pilot-office .pilot-head p{color:var(--pilot-muted);margin:0 0 .7rem}
+.pilot-office .office-kpis{gap:1rem}
+.pilot-office .pilot-kpi{border-radius:18px;padding:1.2rem;box-shadow:0 8px 24px rgba(20,33,61,.06)}
+.pilot-office .kpi-v{font-size:2.4rem}
+.pilot-office .floor-panel,.pilot-office .workflow-card,.pilot-office .executor-card{border-radius:18px;box-shadow:0 8px 24px rgba(20,33,61,.05)}
+.pilot-office .office-seat{border-radius:14px;min-height:44px}
+.pilot-office .floor-live-strip{border-radius:999px;margin:.8rem;padding:.6rem 1rem;background:#EFF6FF;color:var(--pilot-ink)}
