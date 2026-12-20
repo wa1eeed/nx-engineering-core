@@ -71,3 +71,8 @@ Follow [Coolify](COOLIFY.md). The root Dockerfile uses console/app/page.tsx and 
 - Implemented on branch `feat/nx15-virtual-office` (stacked on `feat/nx14-admin-proposals`): aria-live recent-events log in the office tab, stale-stream indicator (disconnected or >45s silence), overdue-task badges, complete reduced-motion CSS. Presence stays journal-derived; nothing invented.
 - Verification: UI rebuilt successfully with the new office view; 90 Python tests passed.
 - Remaining NX15: richer scene, per-event deep links. Next in plan: NX16 expert evaluations, NX17 design system tests.
+
+## 2026-12-20 — D30: blind expert evaluations (NX16)
+
+- Implemented on branch `feat/nx16-expert-evaluations` (stacked on `feat/nx15-virtual-office`): blind calibration assignments, hashed outputs, self-review denial, first-pass/rework/evidence aggregates in a private ledger.
+- Remaining NX16: scheduled provider rounds (with NX09), regression comparison, console reporting. Next: NX17 design-system verification.

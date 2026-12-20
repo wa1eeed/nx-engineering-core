@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — design records
+- Add blind expert evaluation harness (D30) with hashed outputs and reviewer/provider separation.
 - Virtual office liveness (D29): accessible live event log, stale/overdue indicators, full reduced-motion handling.
 - Add administration proposals (D28): validated expert/skill changes with fingerprint, diff preview and feature-branch-only apply for reviewed PRs.
 - Add provider budget caps and spend ledger (D27): deny-by-default, reserve-before-call, settle with reported usage or at reservation.

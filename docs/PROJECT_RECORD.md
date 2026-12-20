@@ -95,3 +95,7 @@ Administration via reviewed proposals (NX14): expert/skill registry changes are 
 ## D29 — 2026-12-20
 
 Virtual office liveness (NX15): the office view now shows an accessible recent-events log (aria-live) fed by the authenticated SSE stream, a stale indicator when the stream is disconnected or silent beyond 45 seconds, per-expert overdue badges for tasks open over a day, and full reduced-motion handling (transitions, animations and hover transforms disabled). Presence remains derived from journal records only; no invented activity or percentages. Remaining NX15: richer scene/animation under the design system and per-event deep links.
+
+## D30 — 2026-12-20
+
+Blind expert evaluations (NX16): `scripts/nx_eval.py` issues calibration assignments from each expert's registered scenario/criterion without provider identity in the brief, hashes outputs instead of storing them, enforces reviewer/provider separation, and aggregates first-pass rate, rework and evidence coverage per expert/provider in a private ledger outside Core. Small samples are calibration evidence, not provider rankings. Remaining NX16: scheduled blind rounds across providers (NX09), regression comparison between registry versions, and console reporting.
