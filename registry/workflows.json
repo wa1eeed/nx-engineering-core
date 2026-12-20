@@ -58,5 +58,29 @@
     [
       "devops-engineer"
     ]
+  ],
+  "mcp": [
+    [
+      "technical-lead",
+      "product-manager"
+    ],
+    [
+      "mcp-architect",
+      "software-architect",
+      "cybersecurity-engineer"
+    ],
+    [
+      "backend-engineer"
+    ],
+    [
+      "documentation-engineer"
+    ],
+    [
+      "qa-engineer",
+      "code-reviewer"
+    ],
+    [
+      "devops-engineer"
+    ]
   ]
 }

@@ -20,3 +20,5 @@ Document registration, sandbox approval, production activation, scopes, key rota
 For each plan record currency, tax treatment, effective date, period and reset time zone, allowed operations, included units, burst and sustained limits, hard cap or overage price, cancellation and access after expiry. Define billable event, treatment of no-match, duplicates, cache hits, timeouts, reversals and partial results. Show where to retrieve metered usage, dispute charges and reconcile invoices by request ID.
 
 Synthetic example only. With 100 included units, 108 confirmed unique billable results and 2 duplicate deliveries excluded from the count, overage is 8 units. Multiply by the approved unit rate and add the plan fee and applicable tax per contract. Verify against ledger fixtures before publishing. Commercial and technical owners must confirm actual terms.
+
+See the [agent integration worksheet](agent-access.md) for customer delegation and internal operations.

@@ -210,6 +210,21 @@
         "scenario": "An API becomes asynchronous",
         "criterion": "Update consumer contract, recovery, examples, billing and migration evidence"
       }
+    },
+    {
+      "id": "mcp-architect",
+      "title": "MCP & AI Integration Architect",
+      "instructions": "roles/mcp-architect.md",
+      "version": "0.3.0",
+      "skills": [
+        "nx-api-mcp-integration"
+      ],
+      "resources": [],
+      "mode": "advisory",
+      "evaluation": {
+        "scenario": "Delegate renewal preparation",
+        "criterion": "Separate draft authority from sending, issuance and administration"
+      }
     }
   ]
 }

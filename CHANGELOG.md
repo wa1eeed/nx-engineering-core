@@ -18,4 +18,4 @@
 
 ## 0.3.0 review build
 Added English documentation templates, a documentation role, a change-impact helper and synthetic API examples.
-Thirteen role guides, linked resources, three workflow plans, calibration examples, upstream monitoring and IBP renewal routing tests. Native provider performance remains unmeasured.
+Fourteen role guides, linked resources, four workflow plans, calibration examples, upstream monitoring and IBP renewal routing tests. Native provider performance remains unmeasured.
