@@ -106,7 +106,7 @@ with sync_playwright() as playwright:
     guide.get_by_role('button',name='اعتماد لإعداد PR').click()
     expect(guide.locator('.guide-item')).to_contain_text('معتمد لإعداد PR')
     assert len(mcp('nx_expert_guide_proposals',{})['items'])==1
-    page.locator('.back-btn').click()
+    page.locator('.expert-hero').get_by_role('button',name='مراقبة الوكلاء').click()
     expect(page.locator('.workflow-card')).to_be_visible()
     expect(page.locator('.workflow-card')).to_contain_text('اختيار تلقائي')
     # A second tab watches the same journal, but hidden tabs need not animate.
