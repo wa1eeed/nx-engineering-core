@@ -33,22 +33,23 @@ function Desk({i,active}:{i:number,active:boolean}){
 }
 export default function Page(){
  const [tab,T]=useState(0),[rows,R]=useState<Row[]>([]),[modal,M]=useState<any>(null),[q,Q]=useState(''),[filter,F]=useState(''),[project,P]=useState(''),[error,E]=useState(''),[busy,B]=useState(false),[connected,C]=useState(false)
- const [cfg,K]=useState<any>({projects:{},providers:[],profiles:[]}),[mode,A]=useState('manual'),[live,L]=useState(false),[seen,S]=useState(0),[now,N]=useState(Date.now()),[perf,PF]=useState<any[]>([])
+ const [cfg,K]=useState<any>({projects:{},providers:[],profiles:[]}),[mode,A]=useState('manual'),[live,L]=useState(false),[seen,S]=useState(0),[now,N]=useState(Date.now()),[perf,PF]=useState<any[]>([]),[toast,TO]=useState(''),[palette,PA]=useState(false),[pq,PQ]=useState('')
  async function refresh(){try{const r=await fetch('/api/tasks',{cache:'no-store'});if(r.status===401){location.assign('/login');return}if(!r.ok)throw Error();R(await r.json());C(true);E('');fetch('/api/experts',{cache:'no-store'}).then(x=>x.ok?x.json():[]).then(PF).catch(()=>{})}catch{C(false);E('تعذر الاتصال بسجل الخادم. حدّث الصفحة.')}}
  useEffect(()=>{
  const feed=new EventSource('/api/events')
  feed.onmessage=()=>{L(true);S(Date.now());refresh()}
  feed.onerror=()=>L(false)
  fetch('/api/config').then(r=>r.json()).then(K).catch(()=>E("تعذر تحميل الإعدادات"))
- refresh();const tick=setInterval(()=>N(Date.now()),15000)
- return ()=>{feed.close();clearInterval(tick)}
+ refresh();const tick=setInterval(()=>N(Date.now()),15000);const key=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();PA(v=>!v)}};addEventListener('keydown',key)
+ return ()=>{feed.close();clearInterval(tick);removeEventListener('keydown',key)}
  },[])
  const current=rows.filter((r,i)=>rows.findIndex(x=>x.task===r.task)===i)
  const list=current.filter(r=>!project||r.project===project)
  const match=(v:string)=>v.toLowerCase().includes(q.trim().toLowerCase())
  function go(t:number){T(t);Q('');F('');M(null)}
- async function save(data:any){B(true);try{let res=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();P('');go(2);await refresh()}catch{E('تعذر الحفظ. حدّث السجل وتحقق من آخر تعديل.')}finally{B(false)}}
- async function saveProject(data:any){B(true);try{let res=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();K(await res.json());E('')}catch{E('تعذر حفظ المشروع. تحقق من المعرف وملف المشروع ورابط الريبو.')}finally{B(false)}}
+ function notify(msg:string){TO(msg);setTimeout(()=>TO(''),3600)}
+ async function save(data:any){B(true);try{let res=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();P('');go(2);await refresh();notify('تم الحفظ في سجل المنظومة')}catch{E('تعذر الحفظ. حدّث السجل وتحقق من آخر تعديل.')}finally{B(false)}}
+ async function saveProject(data:any){B(true);try{let res=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json','X-NX':'console'},body:JSON.stringify(data)});if(!res.ok)throw Error();K(await res.json());E('');notify('تم حفظ ربط المشروع')}catch{E('تعذر حفظ المشروع. تحقق من المعرف وملف المشروع ورابط الريبو.')}finally{B(false)}}
  function task(r:Row){return <button className="line" key={r.task} onClick={()=>M({r})}><div><b>{r.title}</b><small>{r.project} · {role(r.expert)}</small></div><span className={r.state}>{states[r.state]}</span><ChevronLeft size={16}/></button>}
  function history(data:Row[]){return data.map(r=><div className="log" key={r.task+r.seq}><b>{r.title} · {states[r.state]}</b><small>{role(r.expert)} · {new Date(r.stamp).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh'})}</small>{r.note}</div>)}
  function person(i:number){M({i})}
@@ -69,7 +70,7 @@ export default function Page(){
  <aside><div className="brand"><strong>NX</strong><div>المكتب الهندسي<small>ENGINEERING CORE</small></div></div>
  <nav>{tabs.map((v,i)=>{const Icon=icons[i];return <button key={v} className={tab===i?'sel':''} onClick={()=>go(i)}><Icon size={19}/>{v}</button>})}</nav>
  <form method="post" action="/logout"><button>تسجيل الخروج</button></form><a className="source" href={cfg.core_url||repo} target="_blank" rel="noreferrer"><GitBranch size={18}/>المستودع المركزي<ArrowUpLeft size={17}/></a></aside>
- <main><header><div><small>NX SOLUTIONS　 /　 {live?(stale?"● البث متصل لكنه صامت منذ فترة — البيانات قد تكون قديمة":"● بث الأحداث متصل"):"○ البث غير متصل — البيانات قد تكون قديمة"}</small><h1>{tabs[tab]}</h1></div><div className="tools"><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
+ <main><header><div><small>NX SOLUTIONS　 /　 {live?(stale?"● البث متصل لكنه صامت منذ فترة — البيانات قد تكون قديمة":"● بث الأحداث متصل"):"○ البث غير متصل — البيانات قد تكون قديمة"}</small><h1>{tabs[tab]}</h1></div><div className="tools"><button className="cmdk" onClick={()=>PA(true)} aria-label="بحث سريع">بحث سريع <kbd>Ctrl K</kbd></button><button aria-label="تحديث المهام" onClick={refresh}><RefreshCw size={17}/></button>
  <select aria-label="المشروع" value={project} onChange={e=>P(e.target.value)}><option value="">كل المشاريع</option>{[...new Set([...Object.keys(cfg.projects),...current.map(r=>r.project)])].map(v=><option key={v}>{v}</option>)}</select>
  <button className="primary" onClick={()=>add()}><Plus size={18}/>إنشاء طلب</button></div></header>
  {error&&<p role="alert">{error}</p>}
@@ -98,6 +99,16 @@ export default function Page(){
  {tab===5&&<section>{[...skills.map(x=>({kind:'skills',name:x.id,info:x})),...sources.map(x=>({kind:'sources',name:x.name,info:x})),...Object.entries(flows).map(([name,info])=>({kind:'flows',name,info}))].filter(x=>(!filter||x.kind===filter)&&match(x.name)).map(x=><button className="line" key={x.kind+x.name} onClick={()=>M({item:x})}><b dir="ltr">{x.name}</b><small>{x.kind}</small><ChevronLeft size={16}/></button>)}</section>}
  {tab===6&&<section>{history(rows.filter(t=>(!project||t.project===project)&&match(t.note+t.title)))}{!rows.length&&<p>سيظهر هنا كل تغيير تحفظه.</p>}</section>}
  </>}
+ {palette&&<div className="shade top" onClick={()=>PA(false)}><article role="dialog" aria-modal="true" aria-label="بحث سريع" className="palette" onClick={e=>e.stopPropagation()}>
+<input autoFocus placeholder="ابحث عن خبير أو مهمة أو مشروع أو قسم…" value={pq} onChange={e=>PQ(e.target.value)} onKeyDown={e=>{if(e.key==='Escape')PA(false)}}/>
+<div className="palist">
+{tabs.map((v,i)=>(!pq||v.includes(pq))&&<button key={v} onClick={()=>{PA(false);go(i)}}>قسم · {v}</button>)}
+{roles.map((e,i)=>(!pq||names[i].includes(pq)||e.title.toLowerCase().includes(pq.toLowerCase()))&&<button key={e.id} onClick={()=>{PA(false);person(i)}}>خبير · {names[i]}<small>{e.title}</small></button>)}
+{current.filter((r:any)=>pq&&r.title.includes(pq)).slice(0,8).map((r:any)=><button key={r.task} onClick={()=>{PA(false);M({r})}}>مهمة · {r.title}<small>{r.project} · {states[r.state]}</small></button>)}
+{Object.keys(cfg.projects).filter(k=>!pq||k.includes(pq)).map(k=><button key={k} onClick={()=>{PA(false);P(k);go(2)}}>مشروع · {k}</button>)}
+<button onClick={()=>{PA(false);add(0,'','orchestrate')}}>طلب خدمة جديد من فريق الخبراء</button>
+</div></article></div>}
+{toast&&<div className="toast" role="status">{toast}</div>}
  <footer>نسخة تجريبية خاصة · بيانات الفريق والخطة من لقطة المستودع · سجل المهام {connected?'متصل':'غير متصل'}</footer>
  </main>
  {modal&&<div className="shade" onClick={()=>M(null)}><article role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>M(null)} aria-label="إغلاق"><X/></button>
