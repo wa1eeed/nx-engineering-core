@@ -48,7 +48,15 @@ def rehearse():
                                 str(assigned['seq']), d))
         if not result['reproduced'] or result['approval_granted']:
             raise RuntimeError('Unexpected verification result')
-        queue('accept',name,str(assigned['seq']),'reviewer','drill-1')
+        form = queue('form',name,str(assigned['seq']))
+        form.update(disposition="supported", evidence_ids=["fixture-1"], recommendation="Review drill",
+                    retest="Reproduce with synthetic data")
+        returned = folder/'response.json'
+        returned.write_text(json.dumps(form))
+        receipt = queue('submit',name,str(assigned['seq']),str(returned))
+        if not receipt['review_required']:
+            raise RuntimeError('Review bypassed')
+        queue('accept',name,str(receipt['sequence']),'reviewer','drill-1')
         rev = commit('# New runbook awaiting review')
         queue('import',rev,path)
         gate = queue('gate',rev,expected=2)

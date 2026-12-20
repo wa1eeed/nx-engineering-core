@@ -59,3 +59,7 @@ Use [a private offline review queue](QUEUE.md) for the first end-to-end exercise
 ## D20 — 2026-12-20
 
 [Required workflow inventory](CHECK_INVENTORY.md) supersedes single-job presence for queue review. Prefer explicit policy and attempt-specific evidence over release inference from an unrelated success. Keep legacy imports readable. A deterministic reproduction worker can confirm observations but never grant approval. Follow the [handoff log](CONTINUITY.md) for rollout checks.
+
+## D21 — 2026-12-20
+
+Accept structured provider feedback only for the current assignment. A scope match does not authenticate a provider. Keep evidence references private and require an independent decision. See [return protocol](QUEUE.md).

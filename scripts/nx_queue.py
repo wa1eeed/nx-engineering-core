@@ -123,6 +123,8 @@ def transition(db, key, seq, action, reviewer, proof, due=None):
             old["state"] = "open"
         else:
             raise ValueError("Unknown action")
+        if action == "reopen":
+            old.pop("response", None)
         old.update(reason=action, actor=reviewer, proof=proof)
         append(db, key, old)
 
@@ -223,6 +225,44 @@ def packet(db, key, seq):
                                   "recommendation", "retest steps"])
 
 
+def response_form(work):
+    fields = ("project", "component", "control", "revision", "sequence", "owner")
+    return dict(schema=1, **{field: work[field] for field in fields},
+                disposition="inconclusive", evidence_ids=[], unknowns=[],
+                recommendation="", retest="")
+
+
+def submit(db, key, seq, response):
+    """Record untrusted structured feedback. Never interpret the response as authority."""
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        work = packet(db, key, seq)
+        form = response_form(work)
+        require(type(response) is dict and set(response) == set(form), "Unexpected return fields")
+        for field in ("schema", "project", "component", "control", "revision", "sequence", "owner"):
+            require(type(response[field]) is type(form[field]) and response[field] == form[field],
+                    "Wrong scope, schema or assignment")
+        require(response["disposition"] in ("supported", "gap", "inconclusive"), "Invalid result")
+        for field in ("evidence_ids", "unknowns"):
+            values = response[field]
+            require(type(values) is list and len(values) <= 20, "Invalid return list")
+            for value in values:
+                require(type(value) is str and 0 < len(value.strip()) <= 200, "Invalid entry")
+        for case in response["evidence_ids"]:
+            label(case)
+        for field in ("recommendation", "retest"):
+            require(type(response[field]) is str and 0 < len(response[field].strip()) <= 500,
+                    "Provide a concise recommendation and retest")
+        if response["disposition"] == "inconclusive":
+            require(response["unknowns"], "Record unresolved questions")
+        else:
+            require(response["evidence_ids"], "Evidence references required")
+        row = latest(db, key)
+        row.pop("seq")
+        row.update(reason="unverified provider response", response=response)
+        append(db, key, row)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("db", type=Path)
@@ -247,9 +287,12 @@ def main():
         cmd.add_argument("proof")
         if mode == "assign":
             cmd.add_argument("due")
-    cmd = sub.add_parser("packet")
-    cmd.add_argument("control")
-    cmd.add_argument("seq", type=int)
+    for mode in ("packet", "form", "submit"):
+        cmd = sub.add_parser(mode)
+        cmd.add_argument("control")
+        cmd.add_argument("seq", type=int)
+        if mode == "submit":
+            cmd.add_argument("file", type=Path)
     sub.add_parser("list")
     sub.add_parser("export")
     args = p.parse_args()
@@ -266,8 +309,15 @@ def main():
         require((policy["project"], policy["component"]) == scope, "Policy scope mismatch")
         checks = collect(policy, args.revision)
         result = {"changes": record_checks(db, *scope, args.revision, policy, checks)}
-    elif args.mode == "packet":
+    elif args.mode in ("packet", "form"):
         result = packet(db, (*scope, args.control), args.seq)
+        if args.mode == "form":
+            result = response_form(result)
+    elif args.mode == "submit":
+        require(args.file.stat().st_size <= 65536, "Oversized return")
+        key = (*scope, args.control)
+        submit(db, key, args.seq, json.loads(args.file.read_text()))
+        result = {"review_required": True, "sequence": latest(db, key)["seq"]}
     elif args.mode in ("assign", "accept", "reopen"):
         key = (*scope, args.control)
         transition(db, key, args.seq, args.mode, args.reviewer, args.proof, getattr(args,"due",None))
