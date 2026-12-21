@@ -124,3 +124,5 @@ client to execute a claim, and deployment requires owner authorization.
 For the strict execution runtime, migration and verification boundaries, read [Quality engine](docs/QUALITY_ENGINE.md).
 
 For owner-operated activation of persistent subscribed workers on existing projects, see [real-project activation](docs/STAGING_PILOT.md). D78 removes the separate pilot repository and evaluates actual work continuously; live execution remains unverified until actual provider sessions complete work.
+
+D79 adds an opt-in [scoped native nonvisual engineering worker](docs/STAGING_PILOT.md#d79--enable-scoped-development-without-changing-the-repository) using existing subscribed provider sessions, explicit code directories and independent authenticated CI/PR review. General visual/reuse execution and live account activation remain outstanding.

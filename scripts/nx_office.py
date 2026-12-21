@@ -29,6 +29,7 @@ import nx_engineering_evidence as acceptance
 import nx_expert_guides as guides
 import nx_project_context as context
 import nx_quality as quality
+from nx_native_scope import NATIVE_FLOWS
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = os.environ.get('NX_DB', '/data/office.sqlite')
@@ -543,6 +544,8 @@ def worker_preflight(actor, data):
     """Validate a dedicated documentation worker without acquiring a task."""
     quality.require(actor and actor.get('named') and 'write' in actor['scopes'],
                     'named write-scoped worker token required')
+    flows=data.get('flows',['documentation'])
+    quality.require(isinstance(flows,list) and flows and all(isinstance(f,str) and f in NATIVE_FLOWS for f in flows), 'unsupported native workflows')
     family=data.get('family')
     quality.require(family in ('codex','claude'), 'unsupported worker family')
     project=field(data,'project',60)
@@ -566,7 +569,7 @@ def worker_preflight(actor, data):
                                 and r.get('executor_id')==actor['id'] for r in latest_rows(db)),
                         'existing worker claim requires reconciliation')
     return dict(ready=True,revision=expected,project=project,repo=repo,family=family,flow='documentation',
-                ci_workflows=workflows,verification='configuration-only; actual model and webhook delivery not proven')
+                flows=flows,ci_workflows=workflows,verification='configuration-only; actual model and webhook delivery not proven')
 
 
 def claim_work(actor, data):
@@ -575,7 +578,10 @@ def claim_work(actor, data):
     project = data.get('project')
     valid(pipeline is None or isinstance(pipeline,str))
     valid(project is None or isinstance(project,str))
-    allowed=data.get('projects'); flow=data.get('flow')
+    allowed=data.get('projects'); flow=data.get('flow'); flows=data.get('flows')
+    review_ci=data.get('review_ci',False)
+    valid(type(review_ci) is bool)
+    valid(flows is None or (flow is None and isinstance(flows,list) and 1<=len(flows)<=len(FLOWS) and all(isinstance(f,str) and f in FLOWS for f in flows)))
     strict_only=data.get('strict_only',False)
     valid(type(strict_only) is bool)
     valid(allowed is None or (project is None and isinstance(allowed,list) and 1<=len(allowed)<=100 and all(isinstance(p,str) and re.fullmatch(r'[a-z0-9][a-z0-9-]{0,59}',p) for p in allowed)))
@@ -605,12 +611,12 @@ def claim_work(actor, data):
             return dict(pipeline_brief(db,current),resumed=True)
         eligible = [r for r in rows if r.get('managed') and r['state']=='open'
                     and (not pipeline or r['pipeline']==pipeline) and (not project or r['project']==project)
-                    and (allowed is None or r['project'] in allowed) and (flow is None or r['flow']==flow)
+                    and (allowed is None or r['project'] in allowed) and (flow is None or r['flow']==flow) and (flows is None or r['flow'] in flows)
                     and (not strict_only or r.get('quality_version')==quality.VERSION)]
         eligible = [r for r in eligible if quality.compatible(r,rows) and quality.allowed(r,rows,actor,prof)]
         waiting_for_evidence=[]
         def ready(r):
-            if r.get('quality_version') and r['expert']=='code-reviewer':
+            if r.get('quality_version') and (r['expert']=='code-reviewer' or (review_ci and r.get('quality_access')=='review')):
                 try:
                     quality.check_final(db,dict(r,executor_family=prof.get('family')),quality.prior_revision(r,rows),rows)
                 except ValueError as exc:
@@ -638,6 +644,8 @@ def claim_work(actor, data):
                        claim_id=str(uuid.uuid4()),claim_until=int(time.time()*1000)+CLAIM_MS,instruction_snapshot=snapshot)
             row = append(db,row,'running','استلم المنفذ '+actor['name']+' مهمة '+row['expert'])
             result = dict(pipeline_brief(db,row),resumed=False)
+            if row.get('quality_version') and row.get('quality_access')=='review' and (review_ci or row['expert']=='code-reviewer'):
+                result['quality_receipts']=quality.check_final(db,row,quality.prior_revision(row,rows),rows)
     notify()
     return result
 
@@ -1121,8 +1129,8 @@ class Handler(BaseHTTPRequestHandler):
           dict(name='nx_project_link',description='Link a project repo to the system (id, profile, repo)',inputSchema=dict(type='object',required=['id','profile'],properties=dict(id=dict(type='string'),profile=dict(type='string'),repo=dict(type='string')))),
           dict(name='nx_task_transition',description='Move a task state with evidence note; done advances its pipeline',inputSchema=dict(type='object',required=['task','seq','state','note'],properties=dict(task=dict(type='string'),seq=dict(type='integer'),state=dict(type='string'),note=dict(type='string')))),
           dict(name='nx_service_request',description='Request a service with automatic routing; requires a linked project. Does not launch an external model.',inputSchema=dict(type='object',required=['project','title','idempotency_key'],properties=dict(project=dict(type='string'),title=dict(type='string'),note=dict(type='string'),idempotency_key=dict(type='string'),flow=dict(type='string'),surface_hint=dict(type='string'),source_project=dict(type='string'),asset_type=dict(type='string',enum=list(acceptance.ASSET_TYPES)),asset_locator=dict(type='string'),target_url=dict(type='string'),target_environment=dict(type='string',enum=list(acceptance.ENVIRONMENTS)),deployment_required=dict(type='boolean')))),
-          dict(name='nx_worker_preflight',description='Read-only configuration check for scoped documentation worker; no task claim.',inputSchema=dict(type='object',required=['project','repo','family','revision'],properties=dict(project=dict(type='string'),repo=dict(type='string'),family=dict(type='string'),revision=dict(type='string')))),
-          dict(name='nx_work_claim',description='Claim next eligible managed expert task and receive its brief, skills and prior results. One active assignment per named token.',inputSchema=dict(type='object',properties=dict(project=dict(type='string'),pipeline=dict(type='string'),projects=dict(type='array',items=dict(type='string')),flow=dict(type='string'),strict_only=dict(type='boolean')))),
+          dict(name='nx_worker_preflight',description='Read-only configuration check for scoped native worker; no task claim.',inputSchema=dict(type='object',required=['project','repo','family','revision'],properties=dict(project=dict(type='string'),repo=dict(type='string'),family=dict(type='string'),revision=dict(type='string'),flows=dict(type='array',items=dict(type='string'))))),
+          dict(name='nx_work_claim',description='Claim next eligible managed expert task and receive its brief, skills and prior results. One active assignment per named token.',inputSchema=dict(type='object',properties=dict(project=dict(type='string'),pipeline=dict(type='string'),projects=dict(type='array',items=dict(type='string')),flow=dict(type='string'),flows=dict(type='array',items=dict(type='string')),review_ci=dict(type='boolean'),strict_only=dict(type='boolean')))),
           dict(name='nx_work_progress',description='Report a factual activity update and renew the claim lease. Explicit context_status mismatch or unclear with clarification blocks a new managed task. Use latest seq from response.',inputSchema=dict(type='object',required=['task','claim_id','seq','note'],properties=dict(task=dict(type='string'),claim_id=dict(type='string'),seq=dict(type='integer'),note=dict(type='string'),context_status=dict(type='string',enum=['matched','unclear','mismatch']),clarification=dict(type='string'),repository=dict(type='string'),surface=dict(type='string')))),
           dict(name='nx_work_finish',description='Submit evidence or block the claimed task; automatically opens next stage when all peers finish. Documentation engineer must provide learning assessment. Design work with design_policy requires design_review. New managed tasks with acceptance_brief require a structured acceptance report; no unobserved or deployed success claims.',inputSchema=dict(type='object',required=['task','claim_id','seq','evidence','state'],properties=dict(task=dict(type='string'),claim_id=dict(type='string'),seq=dict(type='integer'),evidence=dict(type='string'),state=dict(type='string',enum=['done','blocked']),design_review=DESIGN_REVIEW_SCHEMA,acceptance=acceptance.ACCEPTANCE_SCHEMA,project_context=context.SCHEMA,rework=dict(type='object',properties=dict(writer_task=dict(type='string'),reason=dict(type='string'))),visual_routes=dict(type='array',items=dict(type='string')),change_set=dict(type='object',properties=dict(base_revision=dict(type='string'),changed_paths=dict(type='array',items=dict(type='string')))),learning=dict(type='object',properties=dict(kind=dict(type='string'),scope=dict(type='string'),title=dict(type='string'),summary=dict(type='string'),source=dict(type='string'),owner_summary=dict(type='string'),why=dict(type='string'),where=dict(type='string'),acceptance_effect=dict(type='string'),evidence=dict(type='string')))))),
           dict(name='nx_expert_guide_proposals',description='Read owner-accepted expert instruction proposals for a reviewed central repository PR; never activates draft instructions',inputSchema=dict(type='object',properties={})),

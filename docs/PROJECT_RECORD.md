@@ -309,3 +309,17 @@ least privilege, project isolation, and owner deployment. One explicit project p
 native worker, even when strict enforcement spans multiple projects. [Activation
 runbook](STAGING_PILOT.md) and updated preflight tests implement this decision.
 Live provider performance is evidence to collect during normal operations.
+
+### D79 — Scoped native engineering execution (2026-12-21)
+
+Extend the existing subscription adapter, not model API billing. Owner-authorized
+source/test directory roots and an explicit nonvisual workflow allowlist are
+required; documentation remains the default. Native workers select multiple
+approved workflows without claiming unrelated tasks. Code changes are isolated
+to a managed branch and draft PR. Review claims wait for authenticated receipts
+on the exact candidate; Claude reads the actual diff and CI job/step conclusions.
+No deployment, protected configuration edits, arbitrary dependency changes,
+cross-repository reuse or visual claims. A clean matching Core checkout and
+deployed revision are required before polling; stop on revision drift.
+No live account, real product write, or empirical agent competency verified.
+See [native activation](STAGING_PILOT.md) and [runtime](EXECUTOR_RUNTIME.md).

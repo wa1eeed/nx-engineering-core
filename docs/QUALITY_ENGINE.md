@@ -56,9 +56,9 @@ Use fresh named tokens and classify each provider in settings; publish no creden
 At least one execution family and one separate review family must actually poll.
 The generic MCP runner supports approved project filters, background polling, leases,
 progress, structured acceptance and change-set handoff. The bundled native Codex
-intake adapter is read-only. A second bounded adapter supports a documentation-only
-Codex author and Claude subscription reviewer on separate private workers. A vetted
-provider adapter for general implementation/review (or external interactive MCP client) is still required;
+intake adapter is read-only. A bounded adapter supports documentation and opt-in scoped nonvisual engineering
+with a Codex author and Claude subscription reviewer on separate private workers.
+Visual and cross-project reuse work still require a capable external executor;
 automatic launch from a registered session token is not supported.
 
 Set `NX_GITHUB_WEBHOOK_SECRET` to a private secret and configure authorized GitHub
