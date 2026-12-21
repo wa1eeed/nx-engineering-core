@@ -9,6 +9,10 @@ requirements. Freeze appearance changes to Core while repairing the execution ch
 New managed service requests default to quality version 1. The project-intelligence
 workflow is read-only (technical lead only, even if the description mentions design).
 Existing task history remains unchanged and must not be interpreted as quality verified.
+The strict claim snapshot includes a binding D77 scope override: Core-office light
+AffectUI/no-navy preferences do not override a product identity; visual-only checks
+do not apply to nonvisual tasks; no self-review disclosure substitutes for strict
+independence. The older role guide text is retained for history.
 `NX_QUALITY_PROJECTS` defaults to `*`; an explicit subset selects new strict requests for
 a staged migration; an empty value is legacy-only and used by historical fixtures.
 Changing this setting never downgrades an existing strict request.

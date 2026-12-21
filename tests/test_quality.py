@@ -39,7 +39,10 @@ class StrictQualityTests(unittest.TestCase):
     def writer(self):
         self.request()
         self.assertIsNone(self.claim(self.muse))
-        self.finish(self.codex,self.claim(self.codex))
+        packet=app.claim_work(self.codex,{'project':'ibp'})
+        self.assertIn('binding task scope and conflict resolution',packet['instructions'])
+        self.assertIn('not a universal redesign instruction',packet['instructions'])
+        self.finish(self.codex,packet['task'])
         doc=self.claim(self.codex)
         self.assertEqual(doc['expert'],'documentation-engineer')
         with self.assertRaises(ValueError): self.finish(self.codex,doc,B,change_set=dict(base_revision=C,changed_paths=['README.md']))

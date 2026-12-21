@@ -589,7 +589,17 @@ def claim_work(actor, data):
         else:
             row = min(eligible,key=lambda x:(x['stamp'],x['stage'],x['task']))
             role=ROLES[row['expert']]
-            snapshot=dict(text=role['guide']+'\n\n## NX shared operating policy\n'+role['policy_en'],
+            scope_override = ('\n\n## D77 — binding task scope and conflict resolution\n'
+                              'For this strict request, respect the target project constitution and existing design identity. '
+                              'D72 light AffectUI/NX-blue/no-navy styling is specific to the NX Core office, not a universal redesign instruction. '
+                              'Apply visual contrast, responsive, selector and deployed-UI checks only to visual work and its actual supported surfaces. '
+                              'Do not fabricate visual evidence for documentation, security or backend work. '
+                              'Pre-deploy verification is not live deployment; never deploy or merge. '
+                              'The quality_access field is authoritative: read/review roles must not write; strict review must be independent. '
+                              'A conflict with mandatory safety or project constraints is blocked for clarification. '
+                              'Read only applicable skills and use the existing project stack unless a justified approved change is necessary.'
+                              if row.get('quality_version') else '')
+            snapshot=dict(text=role['guide']+'\n\n## NX shared operating policy\n'+role['policy_en']+scope_override,
                           version=dict(role=role['version'],sha256=role['guide_hash'],policy_sha256=role['policy_hash']))
             row = dict(row,executor_id=actor['id'],executor_name=actor['name'],executor_family=prof.get('family'),
                        claim_id=str(uuid.uuid4()),claim_until=int(time.time()*1000)+CLAIM_MS,instruction_snapshot=snapshot)
