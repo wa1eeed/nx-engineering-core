@@ -19,7 +19,7 @@ jobs:
           export NX_PASSWORD="$(python3 -c 'import secrets;print(secrets.token_urlsafe(30))')"
           echo "::add-mask::$NX_PASSWORD"
           printf 'NX_EMAIL=%s\nNX_ORIGIN=%s\nNX_PASSWORD=%s\n' "$NX_EMAIL" "$NX_ORIGIN" "$NX_PASSWORD" >> "$GITHUB_ENV"
-          docker run --detach --name nx-office-browser -p 127.0.0.1:8080:8080 -e NX_EMAIL -e NX_PASSWORD -e NX_ORIGIN -v nx-browser-test:/data nx-office-browser-ci
+          docker run --detach --name nx-office-browser -p 127.0.0.1:8080:8080 -e NX_EMAIL -e NX_PASSWORD -e NX_ORIGIN -e NX_QUALITY_PROJECTS= -v nx-browser-test:/data nx-office-browser-ci
           for i in $(seq 1 30); do
             if curl --fail --silent http://localhost:8080/health >/dev/null; then exit 0; fi
             sleep 1
@@ -36,6 +36,7 @@ jobs:
             playwright install --with-deps chromium
           fi
           python3 tests/browser_office.py
+          python3 tests/browser_quality.py
       - name: Stop isolated office
         if: always()
         run: docker rm -f nx-office-browser || true

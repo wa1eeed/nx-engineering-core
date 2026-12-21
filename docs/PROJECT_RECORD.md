@@ -287,3 +287,13 @@ Owner directed a deep visual audit of every page, finding errors ourselves, then
 ## D76 — 2026-12-20
 
 Owner dashboard request: redevelop the platform, its elements and pages per https://github.com/shadcn-ui/ui. Applied actual shadcn/ui component APIs/variants (MIT, owned copied code in `console/app/vendor/shadcn/ui.tsx` with LICENSE/PROVENANCE): Button variants/sizes, Badge, Card family, Input, Separator, Skeleton, Alert family, Table family with upstream `data-slot` conventions, adapted to NX plain-CSS tokens (no Tailwind runtime/CDN, CSP preserved, no new dependency). Integrated across all pages via shell header (shadcn Button/Badge), tables (`ui-table`), forms/inputs/selects, cards/sections and primary actions in the D76 globals section; `data-applied-source="shadcn-ui/ui"` on main. Light surfaces, NX blue #205295/#2C74B3 accent only, no navy dominance, 44px targets, AA pairs, reduced-motion. AffectUI agent-specific components retained. Enforcement test `test_d76_shadcn_redevelopment_evidence`. No live-success claim before owner deploy and visual acceptance.
+
+## D77 — 2026-12-21 — execution independence and quality enforcement
+
+Owner authorized a temporary appearance freeze and engineering repair following repeated
+wrong-surface changes and self-review. Implemented strict versioned execution,
+parallel advisory work, serialized writes, same-candidate independent review,
+authenticated CI/PR and visual gates, bounded rework, measured learning approval and
+private worker pilot configuration. See [Quality engine](QUALITY_ENGINE.md) for
+the operational contract, migration, scope, known gaps and release prerequisites.
+No claim of real provider execution or design competence until demonstrated.

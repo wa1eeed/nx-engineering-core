@@ -67,3 +67,9 @@ library list. Use the private task report or equivalent project decision
 record; no automatic dependency installs or project changes are implied.
 
 For new managed tasks and dashboard work, read [Intelligent engineering and owner-facing acceptance](INTELLIGENT_ENGINEERING.md) before implementation. It documents the owner-first request, cross-role selection, target verification, evidence and learning contracts, and the distinction between MCP registration and active execution.
+
+## D77 execution engine checkpoint
+
+Read [Quality engine](QUALITY_ENGINE.md) and [Executor runtime](EXECUTOR_RUNTIME.md)
+before working on the runtime. Distinguish a linked MCP connector from a polling
+worker, and a verified candidate from live deployment or measured expert competence.

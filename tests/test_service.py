@@ -46,6 +46,8 @@ def learning_report():
 
 class ManagedServiceTests(unittest.TestCase):
     def setUp(self):
+        self.legacy=patch.dict(os.environ,{"NX_QUALITY_PROJECTS":""})
+        self.legacy.start(); self.addCleanup(self.legacy.stop)
         self.work=tempfile.TemporaryDirectory()
         self.addCleanup(self.work.cleanup)
         self.db=patch.object(app,'DB',self.work.name+'/db')

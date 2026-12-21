@@ -50,7 +50,7 @@ def execute(client, brief, argv, timeout=1200, heartbeat=30):
     if brief.get('resumed'):
         raise RuntimeError('An existing claim must be reconciled manually. Adapter not restarted.')
     # Never forward the office bearer token or office owner password to child.
-    env={k:v for k,v in os.environ.items() if k not in ('NX_MCP_TOKEN','NX_PASSWORD','NX_EMAIL','NX_SESSION_SECRET')}
+    env={k:v for k,v in os.environ.items() if k not in ('NX_MCP_TOKEN','NX_PASSWORD','NX_EMAIL','NX_SESSION_SECRET','NX_GITHUB_WEBHOOK_SECRET','NX_QUALITY_COLLECTOR_SECRET')}
     with tempfile.TemporaryFile() as src, tempfile.TemporaryFile() as out:
         src.write(json.dumps(brief,ensure_ascii=False).encode())
         src.seek(0)
@@ -71,7 +71,7 @@ def execute(client, brief, argv, timeout=1200, heartbeat=30):
             output=json.loads(out.read(65537))
             if not isinstance(output,dict) or output.get('state') not in ('done','blocked') or not isinstance(output.get('evidence'),str) or not output['evidence'].strip():
                 raise RuntimeError('Adapter returned no valid evidence.')
-            result={k:output[k] for k in ('state','evidence','learning','design_review','acceptance','project_context') if k in output}
+            result={k:output[k] for k in ('state','evidence','learning','design_review','acceptance','project_context','change_set','rework','visual_routes') if k in output}
         except BaseException:
             if proc.poll() is None:
                 try: os.killpg(proc.pid,signal.SIGTERM)
@@ -93,7 +93,9 @@ def execute(client, brief, argv, timeout=1200, heartbeat=30):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--endpoint', required=True)
-    parser.add_argument('--project',required=True,help='Explicitly approved linked project ID')
+    parser.add_argument('--project',required=True,action='append',help='Explicitly approved linked project ID; repeat for additional projects')
+    parser.add_argument('--flow',help='Restrict claims to one workflow')
+    parser.add_argument('--adapter-preflight',action='store_true')
     parser.add_argument('--once',action='store_true')
     parser.add_argument('--poll',type=int,default=15)
     parser.add_argument('adapter',nargs=argparse.REMAINDER,help='Trusted adapter command after --')
@@ -102,11 +104,17 @@ def main():
     if not argv or args.poll<5:
         parser.error('An explicit trusted adapter and polling interval >=5s are required.')
     client=Client(args.endpoint,os.environ.get('NX_MCP_TOKEN'))
+    if args.adapter_preflight:
+        env={k:v for k,v in os.environ.items() if k not in ('NX_MCP_TOKEN','NX_PASSWORD','NX_EMAIL','NX_SESSION_SECRET','NX_GITHUB_WEBHOOK_SECRET','NX_QUALITY_COLLECTOR_SECRET')}
+        subprocess.run([*argv,'--check',*args.project],check=True,timeout=120,env=env)
+    def terminate(signum, frame):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM,terminate)
     try:
         while True:
-            brief=client.call('nx_work_claim',{'project':args.project})
+            brief=client.call('nx_work_claim',dict(projects=args.project,**({'flow':args.flow} if args.flow else {})))
             if brief.get('task'):
-                if brief['task']['project']!=args.project:
+                if brief['task']['project'] not in args.project or (args.flow and brief['task']['flow']!=args.flow):
                     raise RuntimeError('Existing claim is outside requested project. Reconcile it.')
                 execute(client,brief,argv)
             elif args.once:

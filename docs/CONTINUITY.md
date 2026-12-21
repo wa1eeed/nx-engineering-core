@@ -171,3 +171,12 @@ Resume point: main includes D52 (merge of PR #29). Live console checked 2026-12-
 ## Pending branch — intelligent acceptance and expert governance (2026-12-20)
 
 Active review: PR #42, `enhancement/intelligent-acceptance-live-office`. Do not assume main or Coolify already includes this work. See `docs/INTELLIGENT_ENGINEERING.md` for the implementation, pending roadmap and release gates. Bilingual catalog covers 21 experts; role/shared English snapshots are captured at claim. Owner drafts are private, bilingual and accepted for reviewed PR preparation rather than runtime mutation. Explicit cross-project assets bind a read-only source separately from the target; origin/adaptation and baseline/improvement reports are required. Project intelligence intake stores private revision-bound provider-reported maps. No new product repo was modified, no model API keys or budgets added. Confirm CI on the exact final head, review and deploy only under owner control; then verify `/health` revision, persistence, actual MCP intake and scoped product pilots. Do not confuse validated attestations with independently verified evidence or a token with an active executor. Pending: real provider calibration, independent quality checks, automatic governed update PRs and approved product pilots.
+
+## 2026-12-21 — D77 root repair candidate
+
+Start from [Quality engine](QUALITY_ENGINE.md). Preserve existing journal and provider
+records. New strict requests require classified independent families and real evidence;
+legacy rows remain legacy. Local tests exercise the rules, not real providers. Next:
+review this PR and final CI, provision two actual private subscribed workers and the
+independent preview collector, validate an end-to-end bounded pilot, then decide rollout.
+No product deployments or appearance overhaul in this change.
