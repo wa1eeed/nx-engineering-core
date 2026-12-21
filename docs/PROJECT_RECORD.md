@@ -297,3 +297,5 @@ authenticated CI/PR and visual gates, bounded rework, measured learning approval
 private worker pilot configuration. See [Quality engine](QUALITY_ENGINE.md) for
 the operational contract, migration, scope, known gaps and release prerequisites.
 No claim of real provider execution or design competence until demonstrated.
+
+D77 staging activation follow-up: added a configuration-only worker preflight, strict-only claim filter and persistent documentation pilot unit. Owner deploys an isolated staging resource and authorizes dedicated workers; no production deployment or provider login performed. See docs/STAGING_PILOT.md.

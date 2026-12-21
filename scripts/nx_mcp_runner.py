@@ -96,6 +96,7 @@ def main():
     parser.add_argument('--project',required=True,action='append',help='Explicitly approved linked project ID; repeat for additional projects')
     parser.add_argument('--flow',help='Restrict claims to one workflow')
     parser.add_argument('--adapter-preflight',action='store_true')
+    parser.add_argument('--strict-only',action='store_true',help='Only claim quality-versioned tasks')
     parser.add_argument('--once',action='store_true')
     parser.add_argument('--poll',type=int,default=15)
     parser.add_argument('adapter',nargs=argparse.REMAINDER,help='Trusted adapter command after --')
@@ -112,9 +113,9 @@ def main():
     signal.signal(signal.SIGTERM,terminate)
     try:
         while True:
-            brief=client.call('nx_work_claim',dict(projects=args.project,**({'flow':args.flow} if args.flow else {})))
+            brief=client.call('nx_work_claim',dict(projects=args.project,**({'flow':args.flow} if args.flow else {}),**({'strict_only':True} if args.strict_only else {})))
             if brief.get('task'):
-                if brief['task']['project'] not in args.project or (args.flow and brief['task']['flow']!=args.flow):
+                if brief['task']['project'] not in args.project or (args.flow and brief['task']['flow']!=args.flow) or (args.strict_only and brief['task'].get('quality_version')!=1):
                     raise RuntimeError('Existing claim is outside requested project. Reconcile it.')
                 execute(client,brief,argv)
             elif args.once:

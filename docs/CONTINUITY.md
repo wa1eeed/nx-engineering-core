@@ -182,3 +182,5 @@ independent preview collector, validate an end-to-end bounded pilot, then decide
 No product deployments or appearance overhaul in this change.
 
 D77 follow-up: bounded native documentation author/reviewer adapter added; start with a disposable linked repository and independently classified Codex/Claude sessions. Actual provider execution remains a release prerequisite.
+
+D77 staging activation: [STAGING_PILOT](STAGING_PILOT.md) documents a separate owner-deployed Coolify branch/resource and private pilot repository. The native worker now has an exact-revision, dedicated-family configuration check and strict-only documentation claim filter. Real VPS sign-ins, staging deployment, authenticated webhook delivery and actual two-provider task remain unverified. Production unchanged.

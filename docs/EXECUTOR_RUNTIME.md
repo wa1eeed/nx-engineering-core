@@ -138,3 +138,5 @@ tested in the Core fixtures. Native general implementation is not included.
 
 CLI references: https://code.claude.com/docs/en/cli-reference and
 https://developers.openai.com/cookbook/examples/codex/build_iterative_repair_loops_with_codex.
+
+For the owner-operated isolated Coolify pilot, use [STAGING_PILOT](STAGING_PILOT.md). The dedicated documentation user service checks the exact staging revision and single-project configuration before it starts polling.

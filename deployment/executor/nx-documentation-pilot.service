@@ -1,0 +1,18 @@
+[Unit]
+Description=NX isolated documentation pilot worker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/nx-engineering-core
+EnvironmentFile=%h/.config/nx-executor/documentation.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 %h/nx-engineering-core/scripts/nx_pilot_worker.py
+Restart=no
+TimeoutStopSec=45
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

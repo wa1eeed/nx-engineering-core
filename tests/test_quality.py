@@ -98,6 +98,29 @@ class StrictQualityTests(unittest.TestCase):
         with self.assertRaises(ValueError): receive(packet)
         packet['surfaces'][0]['viewports'][0]['unreadable']=0
         self.assertTrue(receive(packet)['accepted'])
+    def test_worker_preflight_requires_exact_scope_and_does_not_claim(self):
+        self.request()
+        args=dict(project='ibp',repo='org/ibp',family='codex',revision=A)
+        executor=self.actor('codex','execute')
+        with patch.dict(os.environ,{'NX_REVISION':A,'NX_QUALITY_PROJECTS':'ibp','NX_GITHUB_WEBHOOK_SECRET':'x'*32}):
+            self.assertTrue(app.worker_preflight(executor,args)['ready'])
+            for actor,params in ((self.codex,args),(self.claude,args),(executor,dict(args,revision=B)),(executor,dict(args,repo='org/other'))):
+                with self.assertRaises(ValueError): app.worker_preflight(actor,params)
+            with app.connect() as db:
+                self.assertFalse(any(r['state']=='running' for r in app.latest_rows(db)))
+            with patch.dict(os.environ,{'NX_QUALITY_PROJECTS':'*'}):
+                with self.assertRaises(ValueError): app.worker_preflight(executor,args)
+            with patch.dict(os.environ,{'NX_GITHUB_WEBHOOK_SECRET':''}):
+                with self.assertRaises(ValueError): app.worker_preflight(executor,args)
+            with patch.dict(os.environ,{'NX_QUALITY_WORKFLOWS':'{}'}):
+                with self.assertRaises(ValueError): app.worker_preflight(executor,args)
+
+    def test_strict_only_claim_skips_legacy_requests(self):
+        with patch.dict(os.environ,{'NX_QUALITY_PROJECTS':''}):
+            self.request()
+        self.assertIsNone(app.claim_work(self.codex,dict(project='ibp',flow='documentation',strict_only=True))['task'])
+        self.assertIsNotNone(self.claim(self.codex))
+
     def test_bounded_rework(self):
         doc=self.writer(); final=self.final_reviewer()
         self.finish(self.claude,final,B,state='blocked',rework=dict(writer_task=doc['task'],reason='Observed regression'))
