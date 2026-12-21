@@ -4,7 +4,7 @@
 
 - Versioned strict managed service scheduling, parallel advisory leases, serialized writers, independent provider-family reviewers, pinned Git candidates, signed CI/PR and actual browser receipt gates.
 - Bounded independent rejection/rework, quality outcome counts and learning eligibility tied to verified current attempts.
-- Configurable MCP polling and a read-only subscribed Codex intake pilot; provider implementation adapters, real workers, preview automation and holdout benchmark still require verification.
+- Configurable MCP polling, a read-only subscribed Codex intake pilot, and bounded separate Codex documentation author/Claude reviewer adapter; live workers, general implementation adapters, preview automation and holdout benchmark still require verification.
 - Appearance freeze; only functional connector settings changed. See docs/QUALITY_ENGINE.md.
 
 ## Pending PR #42 — intelligent acceptance and expert governance

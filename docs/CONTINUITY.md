@@ -180,3 +180,5 @@ legacy rows remain legacy. Local tests exercise the rules, not real providers. N
 review this PR and final CI, provision two actual private subscribed workers and the
 independent preview collector, validate an end-to-end bounded pilot, then decide rollout.
 No product deployments or appearance overhaul in this change.
+
+D77 follow-up: bounded native documentation author/reviewer adapter added; start with a disposable linked repository and independently classified Codex/Claude sessions. Actual provider execution remains a release prerequisite.

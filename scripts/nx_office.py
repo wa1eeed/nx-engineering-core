@@ -506,7 +506,7 @@ def pipeline_brief(db, row):
     others = [x for x in latest_rows(db) if x.get('pipeline') == row.get('pipeline')]
     role = ROLES[row['expert']]
     design_policy=row.get('design_policy')
-    return dict(task=row, quality_candidate=quality.prior_revision(row,others) if row.get('quality_version') else None, quality_access=row.get('quality_access'), quality_visual_routes=quality.planned_routes(row,others) if row.get('quality_version') else [], previous_project_context=context.get(db,row['project'],row['repo']), instructions=row.get('instruction_snapshot',{}).get('text') or role['guide']+'\n\n## NX shared operating policy\n'+role['policy_en'], role_mode=role['mode'],
+    return dict(task=row, quality_candidate=quality.prior_revision(row,others) if row.get('quality_version') else None, quality_access=row.get('quality_access'), quality_visual_routes=quality.planned_routes(row,others) if row.get('quality_version') else [], quality_baseline=quality.baseline(row,others) if row.get('quality_version') else None, previous_project_context=context.get(db,row['project'],row['repo']), instructions=row.get('instruction_snapshot',{}).get('text') or role['guide']+'\n\n## NX shared operating policy\n'+role['policy_en'], role_mode=role['mode'],
                 instruction_version=row.get('instruction_snapshot',{}).get('version') or dict(role=role['version'],sha256=role['guide_hash'],policy_sha256=role['policy_hash']),
                 core_repo=os.getenv('NX_CORE_REPO','wa1eeed/nx-engineering-core'), project_context='docs/nx/PROJECT_CONTEXT.md',
                 skill_paths=['skills/'+s+'/SKILL.md' for s in row['skills']],
@@ -575,8 +575,17 @@ def claim_work(actor, data):
                     and (not pipeline or r['pipeline']==pipeline) and (not project or r['project']==project)
                     and (allowed is None or r['project'] in allowed) and (flow is None or r['flow']==flow)]
         eligible = [r for r in eligible if quality.compatible(r,rows) and quality.allowed(r,rows,actor,prof)]
+        waiting_for_evidence=[]
+        def ready(r):
+            if r.get('quality_version') and r['expert']=='code-reviewer':
+                try:
+                    quality.check_final(db,dict(r,executor_family=prof.get('family')),quality.prior_revision(r,rows),rows)
+                except ValueError as exc:
+                    waiting_for_evidence.append(str(exc)); return False
+            return True
+        eligible=[r for r in eligible if ready(r)]
         if not eligible:
-            result = dict(task=None, status='waiting', message='No claimable task. Poll again after the current stage completes.')
+            result = dict(task=None, status='waiting', message=waiting_for_evidence[0] if waiting_for_evidence else 'No claimable task. Poll again after the current stage completes.')
         else:
             row = min(eligible,key=lambda x:(x['stamp'],x['stage'],x['task']))
             role=ROLES[row['expert']]

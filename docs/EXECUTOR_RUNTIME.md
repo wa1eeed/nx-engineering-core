@@ -98,3 +98,43 @@ misrepresent this pilot as automated project development. Validate the real
 provider account, network, sandbox, Git access and actual report before enabling
 a write-capable adapter. Tests use synthetic provider fixtures and do not
 log in to any real account; no VPS deployment or real model claim is asserted.
+
+## D77 bounded two-provider documentation pilot
+
+The new `nx_documentation_worker.py` is a separate opt-in adapter. It accepts only
+strict documentation workflow tasks. Register a fresh Codex execute-only token
+and a fresh Claude review-only token, on two distinct unprivileged private worker
+accounts, each with its own authenticated provider subscription. Use a disposable
+test repo (not production), explicit project allowlist, reviewed branch protection,
+required CI webhook and GitHub access. Codex wrapper needs scoped GitHub commit
+and PR permission; Claude needs read-only Git access. Do not supply model keys.
+Use current CLI builds supporting documented flags (Codex workspace-write,
+Claude restricted/plan/read-only tools, strict MCP config). Verify preflight
+before starting and verify provider usage/terms for your subscription.
+
+With private NX_MCP_TOKEN, NX_EXECUTOR_PROJECTS and NX_MCP_ENDPOINT configured,
+run one of the following on its respective host. These are examples and not
+commands run against a real repo in this PR.
+
+```sh
+python3 scripts/nx_mcp_runner.py --endpoint "$NX_MCP_ENDPOINT" \
+  --project pilot --flow documentation --adapter-preflight -- \
+  python3 scripts/nx_documentation_worker.py --family codex
+python3 scripts/nx_mcp_runner.py --endpoint "$NX_MCP_ENDPOINT" \
+  --project pilot --flow documentation --adapter-preflight -- \
+  python3 scripts/nx_documentation_worker.py --family claude
+```
+
+Wrapper checks real Git status and exact candidate; only markdown under docs/
+or root README/CHANGELOG allowed, no symlinks, no staged edits from model, no
+obvious secret patterns, bounded changes. Wrapper commits and pushes a unique
+non-force branch and creates a draft PR, not merge. Use separate sandboxed
+accounts without production mounts, no broad credential access. Secret regex
+is not a complete secret scanner; GitHub protection and CI are still necessary.
+Claude sees actual candidate diff and the applicable shared skills; the worker
+cannot certify arbitrary executable or visual tests, and blocks when unsupported.
+Actual login, external push, CI delivery, Claude review and completion are not
+tested in the Core fixtures. Native general implementation is not included.
+
+CLI references: https://code.claude.com/docs/en/cli-reference and
+https://developers.openai.com/cookbook/examples/codex/build_iterative_repair_loops_with_codex.

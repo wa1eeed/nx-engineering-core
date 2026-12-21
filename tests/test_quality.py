@@ -51,6 +51,10 @@ class StrictQualityTests(unittest.TestCase):
         self.assertEqual(qa['expert'],'qa-engineer')
         with self.assertRaises(ValueError): self.finish(self.claude,qa,C)
         self.finish(self.claude,qa,B)
+        self.assertIsNone(self.claim(self.claude))
+        self.receipts(C)
+        self.assertIsNone(self.claim(self.claude))
+        self.receipts(B)
         final=self.claim(self.claude)
         self.assertEqual(final['expert'],'code-reviewer')
         return final
@@ -60,10 +64,11 @@ class StrictQualityTests(unittest.TestCase):
             q.record_pr(db,dict(repository=dict(full_name='org/ibp'),pull_request=dict(number=7,state='open',updated_at='2026-12-21T00:00:00Z',head=dict(sha=revision,repo=dict(full_name='org/ibp')))))
     def test_independence_revision_and_authenticated_receipt_gate(self):
         self.writer(); final=self.final_reviewer()
+        with app.connect() as db:
+            db.execute("UPDATE quality_ci SET conclusion='failure' WHERE revision=?",(B,))
         with self.assertRaises(ValueError): self.finish(self.claude,final,B)
-        self.receipts(C)
-        with self.assertRaises(ValueError): self.finish(self.claude,final,B)
-        self.receipts(B)
+        with app.connect() as db:
+            db.execute("UPDATE quality_ci SET conclusion='success' WHERE revision=?",(B,))
         result=self.finish(self.claude,final,B)
         self.assertEqual(result['quality_verification']['pull_request'],7)
     def test_parallel_readers_not_writers_and_intake_scope(self):

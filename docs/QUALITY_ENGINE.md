@@ -52,8 +52,9 @@ Use fresh named tokens and classify each provider in settings; publish no creden
 At least one execution family and one separate review family must actually poll.
 The generic MCP runner supports approved project filters, background polling, leases,
 progress, structured acceptance and change-set handoff. The bundled native Codex
-adapter is read-only intake, not a general writer or reviewer. A vetted provider
-adapter for implementation/review (or external interactive MCP client) is required;
+intake adapter is read-only. A second bounded adapter supports a documentation-only
+Codex author and Claude subscription reviewer on separate private workers. A vetted
+provider adapter for general implementation/review (or external interactive MCP client) is still required;
 automatic launch from a registered session token is not supported.
 
 Set `NX_GITHUB_WEBHOOK_SECRET` to a private secret and configure authorized GitHub
@@ -62,7 +63,9 @@ Set `NX_QUALITY_WORKFLOWS` to JSON mapping lowercase owner/repo to exact owner-r
 CI workflow names, e.g. `{"owner/product":["CI","Browser acceptance"]}`. Configure
 branch protection and required checks in GitHub separately; the Core gate does not
 prevent a GitHub user from bypassing it or automatically merge or deploy anything.
-The gate is an observation at review completion, not a perpetual check of later PR state.
+The final reviewer waits for receipts before claiming; failed or missing evidence is
+not green and the office remains awaiting evidence or reconciliation. The gate is an
+observation at review completion, not a perpetual check of later PR state.
 
 ## Browser evidence
 
