@@ -195,3 +195,14 @@ explicit project. [Activation](STAGING_PILOT.md) supersedes D77 isolated staging
 requirements. Maintain independent review, signed CI, visual gates, documentation
 and owner-controlled merge. Actual subscription login and general code/design
 execution remain unverified; do not claim they are live. No VPS access requested.
+
+## D79 — Native nonvisual code extension
+
+D78 deployed office /health observed exact merge 9751e2139d7da1db9b5f2a75e4a7050b114a892d,
+two registered MCP providers, 1156 journal entries. This is not worker liveness.
+D79 adds explicit code-root checks, multi-flow native claims, independent review
+receipt handoff, actual Git branch fixture and fail-closed revision checks. Native
+code adapter does not automatically provision preview/browser or read-only
+cross-project assets. Next: owner-operated persistent worker authentication,
+GitHub rights and webhook delivery on an existing project; evaluate genuine work.
+No secrets, product repository writes, or VPS actions performed in this repair.

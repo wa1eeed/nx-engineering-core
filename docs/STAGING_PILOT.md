@@ -105,3 +105,35 @@ evidence. Do not present an idle connector as an active model or count unsupport
 work as completed. No claim of live authentication or actual model performance
 until real tasks supply the corresponding evidence. Lack of such evidence is a
 readiness status, not a requirement to create a separate repository before deploying.
+
+## D79 — Enable scoped development without changing the repository
+
+The same worker now supports selected nonvisual workflows. First keep the
+documentation default until the worker and authorization are configured. To
+enable engineering, set these additional values in **both** independent worker
+accounts' private environment files, using real approved repository directories
+(the following paths are examples for Core):
+
+```ini
+NX_WORKER_FLOWS=["documentation","engineering","transaction","mcp","security","database","triage"]
+NX_EXECUTOR_CODE_ROOTS={"core":["scripts","tests","console/app","console/vps"]}
+```
+
+Select only workflows and source/test directories explicitly authorized for that
+project; never use a root wildcard. The same project/flow restrictions apply to
+both author and reviewer. The worker requires a clean Core checkout matching
+the deployed commit before starting, and stops new claims if the Office revision
+changes. After owner deploy, update the worker checkout and its expected revision
+together, then rerun preflight. Configure read-only GitHub Actions access for the
+reviewer's GitHub CLI and scoped Git/PR authorization for the author. No model
+API keys.
+
+Code edits are checked for authorized path, regular Git entry, size, text and
+obvious secret patterns, but this is not a comprehensive security sandbox or
+secret scanner. Separate isolated worker OS accounts, least-privilege GitHub
+credentials, CI and branch protections are mandatory. CI must not deploy from
+managed branches or expose production secrets. No dependency manifest, workflow,
+deployment/credential configuration, hidden files or cross-repository assets
+are supported. Existing visual verification still requires a capable external
+executor and running candidate evidence. QA must not turn a successful job step
+into proof of a scenario it did not observe; block missing scenario evidence.

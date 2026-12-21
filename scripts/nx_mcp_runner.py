@@ -30,6 +30,13 @@ class Client:
         self.endpoint, self.token = endpoint, token
         self.opener = build_opener(NoRedirect())
 
+    def check_revision(self, expected):
+        # Public health carries no authorization token. Fail closed on changes.
+        with self.opener.open(Request(self.endpoint.removesuffix('/mcp')+'/health'),timeout=15) as res:
+            state=json.loads(res.read(16384))
+        if state.get('ok') is not True or state.get('revision')!=expected:
+            raise RuntimeError('Office revision changed; update worker checkout and restart after reconciliation.')
+
     def call(self, name, arguments):
         req = Request(self.endpoint, data=json.dumps(dict(jsonrpc='2.0',id=1,method='tools/call',
             params=dict(name=name,arguments=arguments))).encode(),
@@ -94,7 +101,9 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--endpoint', required=True)
     parser.add_argument('--project',required=True,action='append',help='Explicitly approved linked project ID; repeat for additional projects')
-    parser.add_argument('--flow',help='Restrict claims to one workflow')
+    parser.add_argument('--flow',action='append',help='Restrict claims to approved workflows; repeat for multiple')
+    parser.add_argument('--review-ci',action='store_true',help='Wait for authenticated candidate receipts before review claims')
+    parser.add_argument('--expected-office-revision',help='Fail before claiming when the deployed office revision changes')
     parser.add_argument('--adapter-preflight',action='store_true')
     parser.add_argument('--strict-only',action='store_true',help='Only claim quality-versioned tasks')
     parser.add_argument('--once',action='store_true')
@@ -113,9 +122,10 @@ def main():
     signal.signal(signal.SIGTERM,terminate)
     try:
         while True:
-            brief=client.call('nx_work_claim',dict(projects=args.project,**({'flow':args.flow} if args.flow else {}),**({'strict_only':True} if args.strict_only else {})))
+            if args.expected_office_revision: client.check_revision(args.expected_office_revision)
+            brief=client.call('nx_work_claim',dict(projects=args.project,**({'flow':args.flow[0]} if args.flow and len(args.flow)==1 else {'flows':args.flow} if args.flow else {}),**({'review_ci':True} if args.review_ci else {}),**({'strict_only':True} if args.strict_only else {})))
             if brief.get('task'):
-                if brief['task']['project'] not in args.project or (args.flow and brief['task']['flow']!=args.flow) or (args.strict_only and brief['task'].get('quality_version')!=1):
+                if brief['task']['project'] not in args.project or (args.flow and brief['task']['flow'] not in args.flow) or (args.strict_only and brief['task'].get('quality_version')!=1):
                     raise RuntimeError('Existing claim is outside requested project. Reconcile it.')
                 execute(client,brief,argv)
             elif args.once:

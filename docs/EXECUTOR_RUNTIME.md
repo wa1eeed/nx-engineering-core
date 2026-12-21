@@ -140,3 +140,17 @@ CLI references: https://code.claude.com/docs/en/cli-reference and
 https://developers.openai.com/cookbook/examples/codex/build_iterative_repair_loops_with_codex.
 
 For owner-operated activation on the existing Coolify office, use [real-project activation](STAGING_PILOT.md). The dedicated documentation user service checks the exact office revision and one authorized project per worker, without requiring a separate pilot repository.
+
+## D79 — Native nonvisual engineering
+
+The previous documentation adapter filename is retained for compatibility.
+Explicit project directory allowlists and workflow selection extend its code
+scope; see [activation](STAGING_PILOT.md#d79--enable-scoped-development-without-changing-the-repository).
+The MCP runner accepts repeated workflow filters and opts into waiting for
+authenticated CI/PR receipts for all review stages. The reviewer fetches exact
+run job/step conclusions from GitHub, not raw logs. Those conclusions are not
+a substitute for actual functional scenario evidence. The wrapper uses a real
+temporary clone, pinned revision and unique managed non-force branch; a draft
+PR is the output, never a deployment. Visual work and cross-project reuse remain
+unsupported by this bundled adapter; do not schedule them through it. No actual
+provider session or external repository mutation was tested by local fixtures.

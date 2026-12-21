@@ -124,6 +124,17 @@ class StrictQualityTests(unittest.TestCase):
         self.assertIsNone(app.claim_work(self.codex,dict(project='ibp',flow='documentation',strict_only=True))['task'])
         self.assertIsNotNone(self.claim(self.codex))
 
+    def test_native_multi_flow_and_ci_ready_review(self):
+        self.writer()
+        args=dict(project='ibp',flows=['engineering','documentation'],strict_only=True,review_ci=True)
+        self.assertIsNone(app.claim_work(self.claude,args)['task'])
+        self.receipts(B)
+        packet=app.claim_work(self.claude,args)
+        self.assertEqual(packet['task']['expert'],'qa-engineer')
+        self.assertEqual(packet['quality_receipts']['ci_runs'],{'CI':1})
+        self.assertEqual(packet['quality_candidate'],B)
+        with self.assertRaises(ValueError): app.claim_work(self.codex,dict(project='ibp',flows=['office','nonexistent']))
+
     def test_bounded_rework(self):
         doc=self.writer(); final=self.final_reviewer()
         self.finish(self.claude,final,B,state='blocked',rework=dict(writer_task=doc['task'],reason='Observed regression'))
