@@ -1,0 +1,19 @@
+[Unit]
+Description=NX Engineering Core MCP executor (read-only intake)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/nx-engineering-core
+EnvironmentFile=%h/.config/nx-executor/executor.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/nx-engineering-core/deployment/executor/start-intake.sh
+# A failure may mean an interrupted claim. Do not automatically replay.
+Restart=no
+TimeoutStopSec=45
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

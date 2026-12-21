@@ -171,3 +171,27 @@ Resume point: main includes D52 (merge of PR #29). Live console checked 2026-12-
 ## Pending branch — intelligent acceptance and expert governance (2026-12-20)
 
 Active review: PR #42, `enhancement/intelligent-acceptance-live-office`. Do not assume main or Coolify already includes this work. See `docs/INTELLIGENT_ENGINEERING.md` for the implementation, pending roadmap and release gates. Bilingual catalog covers 21 experts; role/shared English snapshots are captured at claim. Owner drafts are private, bilingual and accepted for reviewed PR preparation rather than runtime mutation. Explicit cross-project assets bind a read-only source separately from the target; origin/adaptation and baseline/improvement reports are required. Project intelligence intake stores private revision-bound provider-reported maps. No new product repo was modified, no model API keys or budgets added. Confirm CI on the exact final head, review and deploy only under owner control; then verify `/health` revision, persistence, actual MCP intake and scoped product pilots. Do not confuse validated attestations with independently verified evidence or a token with an active executor. Pending: real provider calibration, independent quality checks, automatic governed update PRs and approved product pilots.
+
+## 2026-12-21 — D77 root repair candidate
+
+Start from [Quality engine](QUALITY_ENGINE.md). Preserve existing journal and provider
+records. New strict requests require classified independent families and real evidence;
+legacy rows remain legacy. Local tests exercise the rules, not real providers. Next:
+review this PR and final CI, provision two actual private subscribed workers and the
+independent preview collector, validate an end-to-end bounded pilot, then decide rollout.
+No product deployments or appearance overhaul in this change.
+
+D77 follow-up: bounded native documentation author/reviewer adapter added; start with a disposable linked repository and independently classified Codex/Claude sessions. Actual provider execution remains a release prerequisite.
+
+D77 staging activation: [STAGING_PILOT](STAGING_PILOT.md) documents a separate owner-deployed Coolify branch/resource and private pilot repository. The native worker now has an exact-revision, dedicated-family configuration check and strict-only documentation claim filter. Real VPS sign-ins, staging deployment, authenticated webhook delivery and actual two-provider task remain unverified. Production unchanged.
+
+## D78 — 2026-12-21 — Real-project activation
+
+Owner rejected a separate pilot repo and artificial task. The existing Core office
+can be deployed after code review and CI, then scoped workers activated against
+existing authorized projects. Preflight accepts any strict selection containing
+the project (including *); worker still claims only strict documentation for its
+explicit project. [Activation](STAGING_PILOT.md) supersedes D77 isolated staging
+requirements. Maintain independent review, signed CI, visual gates, documentation
+and owner-controlled merge. Actual subscription login and general code/design
+execution remain unverified; do not claim they are live. No VPS access requested.
