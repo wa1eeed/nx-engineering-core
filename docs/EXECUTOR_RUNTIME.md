@@ -99,13 +99,13 @@ provider account, network, sandbox, Git access and actual report before enabling
 a write-capable adapter. Tests use synthetic provider fixtures and do not
 log in to any real account; no VPS deployment or real model claim is asserted.
 
-## D77 bounded two-provider documentation pilot
+## D78 bounded two-provider documentation worker
 
 The new `nx_documentation_worker.py` is a separate opt-in adapter. It accepts only
 strict documentation workflow tasks. Register a fresh Codex execute-only token
 and a fresh Claude review-only token, on two distinct unprivileged private worker
-accounts, each with its own authenticated provider subscription. Use a disposable
-test repo (not production), explicit project allowlist, reviewed branch protection,
+accounts, each with its own authenticated provider subscription. Use an existing owner-authorized
+project, explicit project allowlist, reviewed branch protection,
 required CI webhook and GitHub access. Codex wrapper needs scoped GitHub commit
 and PR permission; Claude needs read-only Git access. Do not supply model keys.
 Use current CLI builds supporting documented flags (Codex workspace-write,
@@ -118,10 +118,10 @@ commands run against a real repo in this PR.
 
 ```sh
 python3 scripts/nx_mcp_runner.py --endpoint "$NX_MCP_ENDPOINT" \
-  --project pilot --flow documentation --adapter-preflight -- \
+  --project core --flow documentation --adapter-preflight -- \
   python3 scripts/nx_documentation_worker.py --family codex
 python3 scripts/nx_mcp_runner.py --endpoint "$NX_MCP_ENDPOINT" \
-  --project pilot --flow documentation --adapter-preflight -- \
+  --project core --flow documentation --adapter-preflight -- \
   python3 scripts/nx_documentation_worker.py --family claude
 ```
 
@@ -139,4 +139,4 @@ tested in the Core fixtures. Native general implementation is not included.
 CLI references: https://code.claude.com/docs/en/cli-reference and
 https://developers.openai.com/cookbook/examples/codex/build_iterative_repair_loops_with_codex.
 
-For the owner-operated isolated Coolify pilot, use [STAGING_PILOT](STAGING_PILOT.md). The dedicated documentation user service checks the exact staging revision and single-project configuration before it starts polling.
+For owner-operated activation on the existing Coolify office, use [real-project activation](STAGING_PILOT.md). The dedicated documentation user service checks the exact office revision and one authorized project per worker, without requiring a separate pilot repository.

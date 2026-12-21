@@ -1,77 +1,50 @@
-# D77 — Owner-operated staging pilot (no production changes)
+# D78 — Activate real project execution on the existing office
 
-The production office stays on its current branch and storage until the pilot passes.
-This document describes an isolated deployment, not an assertion that workers are live.
+Owner decision (2026-12-21): no separate pilot repository, synthetic task, or
+second Coolify resource is a release prerequisite. Use existing authorized projects
+and evaluate actual work continuously. The filename and service name remain for
+compatibility. Normal automated tests, independent review, CI, appropriate staging
+verification and owner-controlled merge/deployment are still mandatory.
 
-## 1. Create a disposable private pilot repository
+## 1. Existing repository and office
 
-Use a new owner-authorized repository, e.g. `OWNER/nx-engineering-pilot`, not Core
-and not a product. Initialize its default branch with a synthetic README and
-a GitHub Actions workflow named exactly `NX Pilot Documentation CI`. Example:
+Use the existing Core repository (`wa1eeed/nx-engineering-core`) and existing
+Coolify office, `https://nxcore.nx.sa`. Link the actual authorized project ID
+in the office; the examples below assume `core`. Never add a duplicate project
+if it is already registered. No product repository is granted write access by this
+release. Author credentials must be scoped to the chosen repository and branch/PR
+creation; reviewer credentials must be read-only. Protect the default branch.
 
-```yaml
-name: NX Pilot Documentation CI
-on:
-  pull_request:
-  push:
-    branches: [main]
-permissions:
-  contents: read
-jobs:
-  docs:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - run: git diff --check HEAD^ HEAD
-        if: github.event_name == 'pull_request'
-      - run: test -s README.md
-```
-
-The CI is only a bounded documentation fixture, not a product quality benchmark.
-Use a GitHub ruleset requiring that check; restrict main writes. Author has permission
-only to create a branch and draft PR on this repository. Reviewer has read-only
-repository access. No customer data or secrets in the repo.
-
-## 2. Deploy a separate Coolify application (owner-operated)
-
-Create a new resource using the **same Core repository but the reviewed PR #57
-branch** `fix/d77-independent-execution-quality` (not main). Use its Dockerfile,
-port 8080, a fresh named persistent volume mounted at /data, a distinct HTTPS
-hostname and separate private settings. Disable automatic deployment for the
-pilot to keep its revision fixed. Never attach the production /data volume.
-Set these variables for the new resource only:
+Before owner deployment, back up the existing persistent /data volume and database.
+Keep the named volume mounted at /data; do not replace it or reset credentials.
+Use main at the reviewed merged revision, Dockerfile and existing HTTPS origin.
+Keep existing configuration and add:
 
 | Variable | Value |
 |---|---|
-| NX_EMAIL | Owner login for staging |
-| NX_PASSWORD | Unique private staging password, not reused |
-| NX_ORIGIN | Staging origin, e.g. https://staging.example |
-| NX_REVISION | Full reviewed PR head SHA as Docker build argument |
-| NX_QUALITY_PROJECTS | pilot |
-| NX_QUALITY_WORKFLOWS | JSON, e.g. {"owner/nx-engineering-pilot":["NX Pilot Documentation CI"]} |
-| NX_GITHUB_WEBHOOK_SECRET | Fresh random private shared secret, at least 32 characters |
+| NX_REVISION | Full actual deployed merge SHA, as Docker build argument |
+| NX_QUALITY_PROJECTS | Actual linked ID(s), comma-separated; e.g. core, or * for all |
+| NX_QUALITY_WORKFLOWS | JSON keyed by lower-case owner/repo; e.g. {"wa1eeed/nx-engineering-core":["NX Core checks","NX office browser acceptance"]} |
+| NX_GITHUB_WEBHOOK_SECRET | Private random shared secret, at least 32 characters |
 
-Do not copy or expose any production token. Generate separate pilot tokens
-in the staging console. Verify /health revision equals the actual deployed
-commit and journal/provider counts belong to the new storage. Check the
-build commit in Coolify as well as /health (NX_REVISION is an operator-supplied
-build argument, not a cryptographic attestation). Link only project ID
-`pilot` with the disposable repo in the project settings. Configure its GitHub
-webhook to the staging HTTPS /webhooks/github with the same private webhook
-secret; select pull_request and workflow_run events. Check real delivery status.
+Select only projects whose required CI, authorization and execution capacity are
+configured. The default is strict for all projects; an explicitly excluded project
+uses legacy handling for new requests and is not independently quality-verified.
+Existing strict tasks cannot be downgraded by changing the selection.
+Check /health and Coolify build commit match the actual deployed revision.
+Configure each selected project's GitHub webhook at the existing HTTPS
+/webhooks/github, using the same private secret and pull_request/workflow_run events.
+Check delivery status. Keep normal project staging previews for design work.
 
-## 3. Start two separate subscribed workers
+## 2. Start two separate subscribed workers
 
 Create two dedicated, unprivileged private Linux worker accounts (no production
 mounts, unrelated repository access, Docker socket or private customer data).
 Use reviewed CLI builds and privately log in once with the existing Codex and
 Claude subscriptions, respectively; do not request or use model API keys.
 Set up least-privilege Git authorization on the corresponding worker. Clone
-the Core branch at the exact reviewed revision into each account's
-~/nx-engineering-core. In staging settings create two named write-scoped MCP
+the Core main branch at the exact reviewed revision into each account's
+~/nx-engineering-core. In office settings create two named write-scoped MCP
 connectors (MCP write is necessary for claim/finish, not general Git write access):
 Codex family execute-only, Claude family review-only. Never share tokens in chat.
 
@@ -79,9 +52,9 @@ As each worker, create ~/.config/nx-executor/documentation.env with owner-only
 permissions (chmod 600), e.g. using a private terminal editor:
 
 ```ini
-NX_MCP_ENDPOINT=https://staging.example/mcp
-NX_MCP_TOKEN=FRESH-STAGING-TOKEN
-NX_EXECUTOR_PROJECTS={"pilot":"OWNER/nx-engineering-pilot"}
+NX_MCP_ENDPOINT=https://nxcore.nx.sa/mcp
+NX_MCP_TOKEN=PRIVATE-NAMED-TOKEN
+NX_EXECUTOR_PROJECTS={"core":"wa1eeed/nx-engineering-core"}
 NX_WORKER_FAMILY=codex
 NX_EXPECTED_OFFICE_REVISION=FULL-REVIEWED-40-HEX-SHA
 ```
@@ -107,24 +80,28 @@ systemctl --user status nx-documentation-pilot.service
 An administrator may need user linger enabled for the worker account. No automatic
 restart on failure: reconcile branch/PR/lease first. Stop with
 `systemctl --user disable --now nx-documentation-pilot.service` and revoke only
-the corresponding staging connector if abandoning the test.
+the corresponding connector if stopping the worker.
 
-The launcher first matches the staging build SHA, project link, explicit single-project
+The launcher first matches the office build SHA, project link, project coverage by the strict
 quality rollout, required workflow names, webhook configuration, named connector family
 and capability. It rejects existing active/blocked leases; then verifies subscription
 login and Git access. It claims only strict documentation tasks on that project.
 A successful check does NOT establish actual webhook delivery, model execution, or
 security isolation (a separate OS user and scoped provider/Git access are prerequisites).
 
-## 4. End-to-end proof before merge
+## 3. Continuous evaluation on actual work
 
-1. Observe recent polling from both independently named connectors.
-2. Create a documentation request in project pilot, e.g. clarify setup instructions in README.
-3. Inspect actual author branch/diff and draft PR, authenticated CI and exact SHA,
-   independently reported QA and final code review, and successful office acceptance.
-4. Test a rejected candidate/rework and no replay after interruption; use a synthetic
-   change only. Retain private audit evidence; do not merge the pilot PR automatically.
-5. Record exact proof in Core PR #57 before production merge. Subsequent general code
-   implementation, preview/browser and broader project pilots remain separate gates.
+A new genuine documentation request on the selected project is processed by
+Codex and independently reviewed by Claude after both workers are running.
+Track real branch/diff, draft PR, authenticated CI for the exact revision,
+independent QA/final review, rework and owner acceptance. No automatic merge or
+deployment. Record actual outcome and corrections in the project repository;
+shared learning is a proposal for owner review, not automatic policy mutation.
 
-The owner publishes production only after review, backups, and a staged rollout plan.
+The native subscribed worker is deliberately documentation-only; read-only project
+intelligence uses its separate adapter. General code and design tasks still
+require a capable active external MCP executor and, for design, actual preview
+evidence. Do not present an idle connector as an active model or count unsupported
+work as completed. No claim of live authentication or actual model performance
+until real tasks supply the corresponding evidence. Lack of such evidence is a
+readiness status, not a requirement to create a separate repository before deploying.

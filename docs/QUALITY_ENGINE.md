@@ -1,5 +1,5 @@
 # Independent execution and evidence engine — D77
-Status: implementation candidate; local automated fixtures are not a live provider pilot.
+Status: implementation candidate; local automated fixtures do not prove live provider performance.
 Owner intent: one outcome sentence, automatic expert assignment, project-local context and
 identity, improvement without regression, independent review, no model API keys or budget
 requirements. Freeze appearance changes to Core while repairing the execution chain.
@@ -44,7 +44,7 @@ Changing this setting never downgrades an existing strict request.
   shared standards/skills belong in Core via owner-approved scope. Runtime records remain
   in private office storage; no private product facts belong in this public repository.
 - Strict results and rework metrics measure observed pipeline outcomes, not model
-  intelligence or proof of improved future performance. Holdout task benchmarks and
+  intelligence or proof of improved future performance. Evidence from actual work and
   actual provider comparison remain required before calling the experts calibrated.
 
 ## Provisioning: no model API secrets
@@ -102,9 +102,9 @@ preview provisioning service.
 Run Python unit/contract tests, JS event tests, documentation validation, Core rehearsal,
 VPS bundle build, Docker smoke and real browser checks. The browser collector fixture
 must detect an intentionally invisible and overflowing element. Test real authorized
-project CI webhooks and independently signed visual evidence; then run a bounded
-IBP or Core non-production task through two actual provider families. Record branch,
-PR, exact CI IDs, verification, baseline and regression evidence in PR; no changes
-to product repositories or deployments in this Core repair. Holdout benchmark and
-real worker pilot remain release prerequisites. Do not promote old records or call
-the 21 role definitions 21 independently running agents.
+project CI webhooks and independently signed visual evidence as part of actual
+authorized work. D78 replaces a separate pilot repository and holdout release gate
+with continuous evaluation during real project tasks. Record branch, PR, exact CI
+IDs, verification, baseline and regression evidence for each request. No product
+repository changes or deployments in this Core repair. Do not promote old records
+or call the 21 role definitions 21 independently running agents. See [activation](STAGING_PILOT.md).

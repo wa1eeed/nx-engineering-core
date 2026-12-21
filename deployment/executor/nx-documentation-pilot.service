@@ -1,5 +1,5 @@
 [Unit]
-Description=NX isolated documentation pilot worker
+Description=NX scoped documentation worker
 Wants=network-online.target
 After=network-online.target
 

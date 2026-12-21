@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased — D77 execution quality engine
+## Unreleased — D77–D78 execution quality engine
 
 - Versioned strict managed service scheduling, parallel advisory leases, serialized writers, independent provider-family reviewers, pinned Git candidates, signed CI/PR and actual browser receipt gates.
 - Bounded independent rejection/rework, quality outcome counts and learning eligibility tied to verified current attempts.
 - Configurable MCP polling, a read-only subscribed Codex intake pilot, and bounded separate Codex documentation author/Claude reviewer adapter; live workers, general implementation adapters, preview automation and holdout benchmark still require verification.
+- D78: use existing authorized projects; remove separate pilot repository and synthetic release gate, retain per-worker scope and continuous real-task evidence.
 - Appearance freeze; only functional connector settings changed. See docs/QUALITY_ENGINE.md.
 
 ## Pending PR #42 — intelligent acceptance and expert governance

@@ -1,4 +1,4 @@
-"""Dedicated private documentation pilot startup; no claim until preflight passes.
+"""Dedicated private documentation worker startup; no claim until preflight passes.
 
 Run on the VPS as a dedicated unprivileged user, not a production service account.
 This is not a model API integration. It launches the existing local subscriptions.
@@ -18,7 +18,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def settings(env):
     mapping=config()
     if len(mapping)!=1:
-        raise ValueError('Exactly one disposable pilot project is required')
+        raise ValueError('Exactly one authorized existing project is required per worker')
     project,repo=next(iter(mapping.items()))
     family=env.get('NX_WORKER_FAMILY')
     revision=env.get('NX_EXPECTED_OFFICE_REVISION','')
@@ -26,7 +26,7 @@ def settings(env):
     if family not in ('codex','claude') or not re.fullmatch(r'[a-f0-9]{40}',revision):
         raise ValueError('Configure worker family and exact office Git SHA')
     if not endpoint.startswith('https://'):
-        raise ValueError('Pilot requires private approved HTTPS staging endpoint')
+        raise ValueError('Worker requires an approved HTTPS office endpoint')
     return project,repo,family,revision,endpoint
 
 
@@ -37,11 +37,11 @@ def start(check_only=False):
     client=Client(endpoint,os.environ.get('NX_MCP_TOKEN'))
     report=client.call('nx_worker_preflight',dict(project=project,repo=repo,family=family,revision=revision))
     if not report.get('ready') or any(report.get(k)!=v for k,v in dict(project=project,repo=repo,family=family,revision=revision,flow='documentation').items()):
-        raise ValueError('Unexpected staging office preflight response')
+        raise ValueError('Unexpected office preflight response')
     clean={k:v for k,v in os.environ.items() if k not in ('NX_MCP_TOKEN','NX_PASSWORD','NX_EMAIL','NX_SESSION_SECRET','NX_GITHUB_WEBHOOK_SECRET','NX_QUALITY_COLLECTOR_SECRET')}
     adapter=[sys.executable,str(ROOT/'scripts/nx_documentation_worker.py'),'--family',family]
     subprocess.run([*adapter,'--check',project],cwd=ROOT,env=clean,check=True,timeout=120)
-    print('Staging configuration and local subscription/Git preflight passed. No model run or CI delivery verified.',flush=True)
+    print('Office configuration and local subscription/Git preflight passed. No model run or CI delivery verified.',flush=True)
     if not check_only:
         os.chdir(ROOT)
         os.execv(sys.executable,[sys.executable,str(ROOT/'scripts/nx_mcp_runner.py'),'--endpoint',endpoint,'--project',project,'--flow','documentation','--strict-only','--',*adapter])
@@ -53,7 +53,7 @@ def main():
     args=parser.parse_args()
     try: start(args.check)
     except (ValueError,KeyError,OSError,RuntimeError,subprocess.SubprocessError):
-        raise SystemExit('Pilot startup stopped before polling. Check staging build SHA, exact project, connector classification, webhook config, and subscription/Git access privately.')
+        raise SystemExit('Worker startup stopped before polling. Check office build SHA, exact project, connector classification, webhook config, and subscription/Git access privately.')
 
 
 if __name__=='__main__': main()

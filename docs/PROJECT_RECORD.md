@@ -299,3 +299,13 @@ the operational contract, migration, scope, known gaps and release prerequisites
 No claim of real provider execution or design competence until demonstrated.
 
 D77 staging activation follow-up: added a configuration-only worker preflight, strict-only claim filter and persistent documentation pilot unit. Owner deploys an isolated staging resource and authorizes dedicated workers; no production deployment or provider login performed. See docs/STAGING_PILOT.md.
+
+### D78 — Continuous evaluation on existing projects (2026-12-21, owner approved)
+
+Supersedes D77 standalone staging/pilot release prerequisite: no new repository,
+second office deployment or synthetic task required. Use existing authorized
+projects and evaluate outcomes during genuine requests. Retain all quality gates,
+least privilege, project isolation, and owner deployment. One explicit project per
+native worker, even when strict enforcement spans multiple projects. [Activation
+runbook](STAGING_PILOT.md) and updated preflight tests implement this decision.
+Live provider performance is evidence to collect during normal operations.

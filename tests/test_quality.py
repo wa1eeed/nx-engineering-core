@@ -108,7 +108,10 @@ class StrictQualityTests(unittest.TestCase):
                 with self.assertRaises(ValueError): app.worker_preflight(actor,params)
             with app.connect() as db:
                 self.assertFalse(any(r['state']=='running' for r in app.latest_rows(db)))
-            with patch.dict(os.environ,{'NX_QUALITY_PROJECTS':'*'}):
+            for selection in ('*','core,ibp'):
+                with patch.dict(os.environ,{'NX_QUALITY_PROJECTS':selection}):
+                    self.assertTrue(app.worker_preflight(executor,args)['ready'])
+            with patch.dict(os.environ,{'NX_QUALITY_PROJECTS':'core'}):
                 with self.assertRaises(ValueError): app.worker_preflight(executor,args)
             with patch.dict(os.environ,{'NX_GITHUB_WEBHOOK_SECRET':''}):
                 with self.assertRaises(ValueError): app.worker_preflight(executor,args)

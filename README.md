@@ -123,4 +123,4 @@ client to execute a claim, and deployment requires owner authorization.
 
 For the strict execution runtime, migration and verification boundaries, read [Quality engine](docs/QUALITY_ENGINE.md).
 
-For owner-operated staging and persistent subscribed pilot workers, see [Staging pilot](docs/STAGING_PILOT.md). Do not deploy the strict engine to production before a real two-provider pilot.
+For owner-operated activation of persistent subscribed workers on existing projects, see [real-project activation](docs/STAGING_PILOT.md). D78 removes the separate pilot repository and evaluates actual work continuously; live execution remains unverified until actual provider sessions complete work.

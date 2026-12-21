@@ -184,3 +184,14 @@ No product deployments or appearance overhaul in this change.
 D77 follow-up: bounded native documentation author/reviewer adapter added; start with a disposable linked repository and independently classified Codex/Claude sessions. Actual provider execution remains a release prerequisite.
 
 D77 staging activation: [STAGING_PILOT](STAGING_PILOT.md) documents a separate owner-deployed Coolify branch/resource and private pilot repository. The native worker now has an exact-revision, dedicated-family configuration check and strict-only documentation claim filter. Real VPS sign-ins, staging deployment, authenticated webhook delivery and actual two-provider task remain unverified. Production unchanged.
+
+## D78 — 2026-12-21 — Real-project activation
+
+Owner rejected a separate pilot repo and artificial task. The existing Core office
+can be deployed after code review and CI, then scoped workers activated against
+existing authorized projects. Preflight accepts any strict selection containing
+the project (including *); worker still claims only strict documentation for its
+explicit project. [Activation](STAGING_PILOT.md) supersedes D77 isolated staging
+requirements. Maintain independent review, signed CI, visual gates, documentation
+and owner-controlled merge. Actual subscription login and general code/design
+execution remain unverified; do not claim they are live. No VPS access requested.
