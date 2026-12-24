@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — owner login lockout isolation
+
+- Login failure throttling is now per client IP (first `X-Forwarded-For` entry behind the Coolify proxy, else the socket peer) instead of one global counter, so scanner/bot failures from other addresses can no longer lock the owner out. Threshold and window are unchanged (12 failures per 60 seconds); a successful login clears that address's failures.
+- The login page now distinguishes wrong credentials (`/login?retry`) from a temporarily locked connection (`/login?locked`) with separate Arabic notices.
+
 ## Unreleased — D77–D79 execution quality engine
 
 - Versioned strict managed service scheduling, parallel advisory leases, serialized writers, independent provider-family reviewers, pinned Git candidates, signed CI/PR and actual browser receipt gates.

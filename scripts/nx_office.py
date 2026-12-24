@@ -4,6 +4,7 @@ import hashlib
 from http.cookies import SimpleCookie
 from urllib.parse import parse_qs
 import hmac
+import ipaddress
 import json
 import os
 import queue
@@ -42,7 +43,9 @@ PROVIDERS = json.loads(os.getenv('NX_PROVIDERS', '{}'))
 CHANGES = threading.Condition()
 WORK = queue.Queue()
 SESSIONS = {}
-FAILURES = []
+FAILURES = {}
+LOGIN_FAILURE_LIMIT = 12
+LOGIN_FAILURE_WINDOW = 60
 LOCK = threading.Lock()
 
 
@@ -57,23 +60,54 @@ def signed_in(headers):
         return SESSIONS.get(token_for(headers), 0) > time.monotonic()
 
 
-def check_login(email, password):
+def client_ip(headers, client_address):
+    """Client identity for login throttling behind the Coolify proxy.
+
+    The first X-Forwarded-For entry is the original client when the trusted
+    reverse proxy forwards the request. Invalid values fall back to the
+    socket peer so a malformed header cannot mint unlimited identities.
+    """
+    forwarded = headers.get('X-Forwarded-For', '') if headers else ''
+    candidate = forwarded.split(',', 1)[0].strip()
+    try:
+        return str(ipaddress.ip_address(candidate))
+    except ValueError:
+        pass
+    try:
+        return str(ipaddress.ip_address(client_address[0]))
+    except (TypeError, IndexError, ValueError):
+        return 'unknown'
+
+
+def check_login(email, password, client='unknown'):
+    """Return (session_token, locked) for one client identity.
+
+    Failures are tracked per client IP: scanner/bot failures from one
+    address must never lock the owner out from another address.
+    """
     with LOCK:
         now = time.monotonic()
-        FAILURES[:] = [t for t in FAILURES if t > now-60]
-        if len(FAILURES) >= 12:
-            return None
+        for key in list(FAILURES):
+            FAILURES[key] = [t for t in FAILURES[key] if t > now-LOGIN_FAILURE_WINDOW]
+            if not FAILURES[key]:
+                del FAILURES[key]
+        failures = FAILURES.setdefault(client, [])
+        if len(failures) >= LOGIN_FAILURE_LIMIT:
+            return None, True
         same_email = hmac.compare_digest(email.strip().lower().encode(), os.environ['NX_EMAIL'].strip().lower().encode())
         same_password = hmac.compare_digest(password.encode(), os.environ['NX_PASSWORD'].encode())
         if not (same_email and same_password):
-            FAILURES.append(now)
-            return None
+            failures.append(now)
+            return None, len(failures) >= LOGIN_FAILURE_LIMIT
+        FAILURES.pop(client, None)
         for key in list(SESSIONS):
             if SESSIONS[key] <= now:
                 del SESSIONS[key]
         token = secrets.token_urlsafe(32)
         SESSIONS[token] = now+28800
-        return token
+        return token, False
+
+
 TRANSITIONS = {'open':['review','blocked'], 'review':['done','blocked','open'],
                'blocked':['open'], 'done':['open'], 'waiting':['open','blocked']}
 
@@ -1035,12 +1069,12 @@ class Handler(BaseHTTPRequestHandler):
             size=int(self.headers['Content-Length'])
             valid(0<size<=2048)
             body=parse_qs(self.rfile.read(size).decode(),max_num_fields=2)
-            token=check_login(body['email'][0],body['password'][0])
+            token,locked=check_login(body['email'][0],body['password'][0],client_ip(self.headers,self.client_address))
         except (ValueError,KeyError,TypeError):
-            token=None
+            token,locked=None,False
         if token:
             return self.redirect('/',token)
-        self.redirect('/login?retry')
+        self.redirect('/login?locked' if locked else '/login?retry')
 
     def stream(self):
         self.send_response(200)
@@ -1059,9 +1093,13 @@ class Handler(BaseHTTPRequestHandler):
                     CHANGES.wait(timeout=10)
 
     def do_GET(self):
-        if self.path in ('/login','/login?retry'):
+        if self.path in ('/login','/login?retry','/login?locked'):
             html=(STATIC/'login.html').read_text()
-            return self.respond(200,html.replace('<!--notice-->', 'تعذر الدخول. تحقق من بياناتك أو حاول بعد دقيقة.' if '?' in self.path else '').encode(),'text/html; charset=utf-8')
+            notice = {
+                '/login?retry': 'تعذر الدخول. تحقق من البريد الإلكتروني وكلمة المرور ثم حاول مرة أخرى.',
+                '/login?locked': 'تم إيقاف محاولات الدخول مؤقتاً من هذا الاتصال بعد محاولات فاشلة متكررة. انتظر دقيقة ثم حاول مرة أخرى.',
+            }.get(self.path, '')
+            return self.respond(200,html.replace('<!--notice-->', notice).encode(),'text/html; charset=utf-8')
         if self.path=='/app.css':
             return self.respond(200,(STATIC/'app.css').read_bytes(),'text/css')
         if self.path=='/fonts.css':
