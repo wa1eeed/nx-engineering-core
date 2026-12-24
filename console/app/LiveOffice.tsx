@@ -22,7 +22,7 @@ export type LiveOfficeProps<T extends LiveOfficeTask> = {
 
 type Presence = 'working'|'assigned'|'waiting'|'review'|'blocked'|'unknown'|'idle'|'completed'
 const PRESENCE:Record<Presence,string> = {
-  working:'تنفيذ مستلم',assigned:'جاهز للاستلام',waiting:'بانتظار مرحلة',
+  working:'يعمل الآن',assigned:'جاهز للاستلام',waiting:'بانتظار مرحلة',
   review:'بانتظار مراجعة',blocked:'متوقف',unknown:'غير مؤكد',idle:'متاح',completed:'اكتمل'
 }
 const ROOMS=[
@@ -73,6 +73,10 @@ function stateDescription(presence:Presence,task:LiveOfficeTask|undefined,stale:
   return task?.title||PRESENCE[presence]
 }
 
+function lastActivity(stamp:number,now:number){
+  const m=Math.max(0,Math.round((now-stamp)/60000))
+  return m<1?'آخر نشاط: الآن':m<60?'آخر نشاط: قبل '+m+' دقيقة':m<1440?'آخر نشاط: قبل '+Math.round(m/60)+' ساعة':'آخر نشاط: قبل '+Math.round(m/1440)+' يوم'
+}
 function stableRoleIndex(id:string){return Array.from(id).reduce((n,c)=>(n*37+c.charCodeAt(0))>>>0,17)}
 
 /** Original NX architectural vector desk. Person positions/typing follow claim state only. */
@@ -175,13 +179,14 @@ export default function LiveOffice<T extends LiveOfficeTask>({roles,current,focu
   // New expert roles remain visible automatically without touching this component.
   const extra=roles.filter(r=>!ALL_KNOWN.has(r.id))
   const groups=[...rooms,...(extra.length?[{key:'additional',name:'خبرات إضافية',ids:extra.map(r=>r.id)}]:[])].filter(r=>r.ids.length)
-  const working=roles.filter(r=>officePresence(tasks.get(r.id),stale,now)==='working').length
+  const presenceCount=(p:Presence)=>roles.filter(r=>officePresence(tasks.get(r.id),stale,now)===p).length
+  const working=presenceCount('working'),assigned=presenceCount('assigned'),waiting=presenceCount('waiting')
   const isAnimated=visible&&inView&&!stale
   const activeCount=roles.filter(r=>{const p=officePresence(tasks.get(r.id),stale,now);return p!=='idle'&&p!=='completed'}).length
   const announcement=Object.values(recent).map(e=>roleById.get(e.expert)?.name+' — '+e.label).join(' · ')
   return <div ref={root} className="nx-live-office" data-motion={isAnimated?'running':'paused'} dir="rtl">
     <div className="nxo-toolbar">
-      <div className="nxo-toolbar-title"><span className="nxo-logo" aria-hidden="true">NX</span><div><strong>المكتب الهندسي</strong><small>{roles.length} خبير · {groups.length} أقسام{!stale?' · '+working+' تنفيذ مستلم':''}</small></div></div>
+      <div className="nxo-toolbar-title"><span className="nxo-logo" aria-hidden="true">NX</span><div><strong>المكتب الهندسي</strong><small>{roles.length} خبير · {groups.length} أقسام{!stale?' · '+working+' يعمل الآن · '+assigned+' مسندة · '+waiting+' بانتظار مرحلة':''}</small></div></div>
       <div className="nxo-toggle" aria-label="طريقة عرض الخبراء">
         <button type="button" aria-pressed={!onlyActive} onClick={()=>setOnlyActive(false)}>الكل</button>
         <button type="button" aria-pressed={onlyActive} onClick={()=>setOnlyActive(true)}>نشط ({stale?'—':activeCount})</button>
@@ -198,14 +203,17 @@ export default function LiveOffice<T extends LiveOfficeTask>({roles,current,focu
           <div className="nxo-stations">
           {ids.map(id=>{
             const expert=roleById.get(id)!,task=tasks.get(id),presence=officePresence(task,stale,now),live=presence==='working',handoff=isAnimated?recent[id]:undefined
-            return <button type="button" className={'nxo-station nxo-'+presence} key={id} data-presence={presence} onClick={()=>onOpen(id,task)} aria-label={expert.name+' — '+PRESENCE[presence]+' — '+(task?.title||'لا مهام نشطة')}>
+            return <button type="button" className={'nxo-station nxo-'+presence} key={id} data-presence={presence} onClick={()=>onOpen(id,task)} aria-label={expert.name+' — '+PRESENCE[presence]+' — '+(task?.title||'لا مهام نشطة')+(task?.note?' — '+task.note:'')+(task?' — '+lastActivity(task.stamp,now):'')}>
               <span className="nxo-activity" title={stateDescription(presence,task,stale)}>{stateDescription(presence,task,stale)}</span>
               <span className="nxo-workstation">
                 <Workstation id={id} work={live} presence={presence}/>
                 {handoff&&<span key={handoff.key} className="nxo-handoff" aria-hidden="true">{handoff.label}</span>}
               </span>
               <span className="nxo-name">{expert.name}</span>
-              <span className="nxo-state"><i aria-hidden="true"/>{PRESENCE[presence]}</span>
+              <span className="nxo-state">{live&&isAnimated?<span className="nxo-live-indicator" aria-hidden="true"><i/><b/><b/><b/></span>:<i aria-hidden="true"/>}{PRESENCE[presence]}</span>
+              {task&&<span className="nxo-task-title" dir="auto" title={task.title}>{task.title}</span>}
+              {task?.note&&task.note!==task.title&&<span className="nxo-progress-note" dir="auto" title={task.note}>{task.note}</span>}
+              {task&&<span className="nxo-last-activity">{lastActivity(task.stamp,now)}</span>}
               {task&&(task.executor_name||task.project)&&<span className="nxo-context" dir="auto" title={[task.project,task.executor_name].filter(Boolean).join(' · ')}>{[task.project,task.executor_name].filter(Boolean).join(' · ')}</span>}
             </button>
           })}

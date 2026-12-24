@@ -794,3 +794,32 @@ main.page .tools button,main.page .cardactions button{border-radius:calc(var(--r
 main.page .primary{background:var(--primary);color:var(--primary-foreground);border-radius:calc(var(--radius) - 2px)}
 main.page .primary:hover{background:#144272;color:#FFFFFF}
 @media(prefers-reduced-motion:reduce){.ui-skeleton{animation:none}.ui-button,.ui-table tbody tr{transition:none}}
+
+/* Live expert activity + provider classification (light surfaces, NX blue, Tajawal, 44px). */
+.pilot-office .agent-status-strip{font-family:'Tajawal',system-ui,sans-serif}
+.pilot-office .live-counts{display:inline-flex;flex-wrap:wrap;gap:.4rem;margin-inline-start:.5rem;vertical-align:middle}
+.pilot-office .live-count{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.3rem .7rem;border:1px solid #d7e2ee;border-radius:999px;background:#f4f8fc;color:#144272;font-size:.78rem;font-weight:800}
+.pilot-office .live-count.working{background:#ecfdf5;border-color:#a7e3c8;color:#065f46}
+.pilot-office .live-count.working i{width:9px;height:9px;border-radius:50%;background:#0b916d;animation:nx-live-ping 1.4s ease-out infinite}
+.pilot-office button.agent-status{width:100%;text-align:start;background:#fff;cursor:pointer;font:inherit}
+.pilot-office button.agent-status:hover{background:#f4f8fc}
+.pilot-office .agent-status.is-working{background:#f4fbf7}
+.pilot-office .pulse-badge{animation:nx-live-ping 1.4s ease-out infinite}
+.pilot-office .queue-badge{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #144272;flex:none}
+.pilot-office .agent-status-main{display:flex;flex-direction:column;gap:.1rem;min-width:0;flex:1}
+.pilot-office .agent-task-title{font-weight:800;color:#144272;overflow-wrap:anywhere}
+.pilot-office .agent-progress-note{color:#40586e;font-size:.85rem;overflow-wrap:anywhere}
+.pilot-office .agent-status-meta{display:flex;flex-direction:column;align-items:flex-end;gap:.1rem;flex:none}
+@keyframes nx-live-ping{0%{box-shadow:0 0 0 0 rgba(11,145,109,.45)}100%{box-shadow:0 0 0 9px rgba(11,145,109,0)}}
+.provider-class{display:inline-block;margin-top:.25rem;padding:.15rem .55rem;border-radius:999px;font-size:.72rem;font-weight:800;background:#e8eef6;color:#144272}
+.provider-class.unclassified{background:#fff4e6;color:#80511b}
+.classify-link{display:block;min-height:44px;padding:.3rem 0;color:#144272;font-weight:800;text-decoration:underline;background:none;border:0;cursor:pointer;font:inherit;font-size:.78rem}
+.classify-form{display:flex;flex-wrap:wrap;align-items:end;gap:.5rem;font-family:'Tajawal',system-ui,sans-serif}
+.classify-form label{display:flex;flex-direction:column;gap:.25rem;margin:0;font-size:.75rem;font-weight:800;color:#144272}
+.classify-form select,.classify-form button{min-height:44px}
+.classify-form button{padding:.55rem 1rem;border-radius:12px;background:#144272;color:#fff;font-weight:800;border:0;cursor:pointer}
+.classify-form button:disabled{opacity:.5;cursor:not-allowed}
+.classify-form small{flex-basis:100%}
+@media(prefers-reduced-motion:reduce){
+ .pilot-office .pulse-badge,.pilot-office .live-count.working i{animation:none}
+}

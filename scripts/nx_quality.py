@@ -54,22 +54,49 @@ def profile(db, actor):
     return dict(family=r[0],mode=r[1]) if r else {}
 
 
+def classify_muse(db, actor):
+    """Auto-classify a named Muse provider (e.g. "Muse NX") on claim.
+
+    Such a provider was previously left unclassified, so every strict task
+    was filtered out and claim only reported that nothing was claimable.
+    Persist family=muse/mode=both so the classification is visible in
+    executor_profiles and survives restarts; other providers are untouched
+    and still need owner classification.
+    """
+    if not actor.get('named') or 'muse' not in str(actor.get('name','')).casefold():
+        return profile(db, actor)
+    db.execute("INSERT INTO executor_profiles VALUES (?,?,?,NULL,NULL) "
+               "ON CONFLICT(id) DO UPDATE SET family='muse',mode='both'",
+               (actor['id'],'muse','both'))
+    return dict(family='muse',mode='both')
+
+
 def actors(row, rows):
     related=[x for x in rows if x.get('pipeline')==row.get('pipeline')]
     return {x.get('executor_family') for x in related if x.get('quality_access')=='write' and x.get('executor_family')} | {f for x in related for f in x.get('quality_prior_authors',[])}
 
 
+def sole_muse(authors, family):
+    """True when Muse is the only authoring family in the pipeline."""
+    return family=='muse' and bool(authors) and authors<={'muse'}
+
+
 def allowed(row, rows, actor, prof):
     if not row.get('quality_version'):
         return True
-    if not prof or prof['family'] not in FAMILIES:
+    if not prof or prof['family'] not in FAMILIES or prof.get('mode') not in MODES:
         return False
-    # Muse may be registered as a review/experimental provider but cannot author
-    # strict development changes. "other" cannot establish model independence.
+    # Muse is a full executor: execute/both may author strict changes.
+    # "other" cannot establish model independence for review. Review stays
+    # family-independent, except that Muse may review its own pipeline when
+    # it is the sole executor family (recorded honestly as executor_family
+    # muse, never relabelled as another family).
     mode=row['quality_access']
     if mode=='review':
-        return prof['mode'] in ('review','both') and prof['family']!='other' and prof['family'] not in actors(row,rows)
-    return prof['mode'] in ('execute','both') and prof['family']!='muse'
+        authors=actors(row,rows)
+        return (prof['mode'] in ('review','both') and prof['family']!='other'
+                and (prof['family'] not in authors or sole_muse(authors,prof['family'])))
+    return prof['mode'] in ('execute','both')
 
 
 def compatible(row, rows):
@@ -192,7 +219,11 @@ def receive_visual(db,raw,signature,secret,rows):
 
 def check_final(db,row,revision,rows):
     authors=actors(row,rows)
-    require(authors and row.get('executor_family') not in authors,'independent reviewer must have different owner-registered provider family')
+    # Sole-executor Muse may close its own pipeline; the verification label
+    # below then says same-family instead of claiming separated review.
+    same_family_muse=sole_muse(authors,row.get('executor_family'))
+    require(authors and (row.get('executor_family') not in authors or same_family_muse),
+            'independent reviewer must have different owner-registered provider family')
     try:
         names=json.loads(os.getenv('NX_QUALITY_WORKFLOWS','{}')).get(row['repo'].casefold(),[])
     except (ValueError,AttributeError):
@@ -206,7 +237,9 @@ def check_final(db,row,revision,rows):
     if visual:
         found=db.execute('SELECT body FROM visual_receipts WHERE pipeline=? AND revision=?',(row['pipeline'],revision)).fetchone()
         require(found,'independent browser receipt missing for candidate')
-    return dict(verification='github-ci-and-separated-review',ci_runs={n:checks[n][1] for n in names},pull_request=pr[0],visual_receipt=visual)
+    return dict(verification='github-ci-and-same-family-muse-review' if same_family_muse else 'github-ci-and-separated-review',
+                executor_family=row.get('executor_family'),author_families=sorted(authors),
+                ci_runs={n:checks[n][1] for n in names},pull_request=pr[0],visual_receipt=visual)
 
 
 def poll(db,actor,projects):

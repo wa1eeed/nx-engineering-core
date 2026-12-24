@@ -108,8 +108,15 @@ def check_login(email, password, client='unknown'):
         return token, False
 
 
-TRANSITIONS = {'open':['review','blocked'], 'review':['done','blocked','open'],
-               'blocked':['open'], 'done':['open'], 'waiting':['open','blocked']}
+# Lifecycle of a journal task. Claim moves open->running and finish moves
+# running->done/blocked (managed tasks still go through claim_work/
+# update_work; write() only lets the owner reopen a blocked managed task).
+TRANSITIONS = {'open':['running','review','blocked','done'],
+               'queued':['running','open','blocked'],
+               'running':['done','blocked','review','open'],
+               'review':['done','blocked','open','running'],
+               'blocked':['open','running'], 'done':['open'],
+               'waiting':['open','blocked']}
 
 
 def valid(ok):
@@ -627,7 +634,10 @@ def claim_work(actor, data):
         rows = latest_rows(db)
         projects = {**PROJECTS, **stored_projects()}
         valid(allowed is None or all(p in projects and projects[p].get('repo') for p in allowed))
-        prof=quality.profile(db,actor)
+        # Named Muse providers (e.g. "Muse NX") classify themselves as
+        # family=muse/mode=both, persisted in executor_profiles; previously
+        # an unclassified Muse NX matched no strict task at all.
+        prof=quality.classify_muse(db,actor)
         quality.poll(db,actor,allowed or ([project] if project else []))
         def matches_link(r):
             spec = projects.get(r['project'], {})
@@ -642,12 +652,51 @@ def claim_work(actor, data):
         current = next((r for r in rows if r.get('managed') and r['state']=='running'
                         and r.get('executor_id')==actor['id']), None)
         if current:
+            # Backfill an honest executor_family on a claim taken before
+            # auto-classification existed, so author tracking stays true.
+            if prof.get('family')=='muse' and current.get('executor_family')!='muse':
+                current=append(db,dict(current,executor_family='muse'),'running',
+                               'صُنّف المنفذ تلقائياً ضمن عائلة Muse لاستكمال المهمة.')
             return dict(pipeline_brief(db,current),resumed=True)
-        eligible = [r for r in rows if r.get('managed') and r['state']=='open'
-                    and (not pipeline or r['pipeline']==pipeline) and (not project or r['project']==project)
-                    and (allowed is None or r['project'] in allowed) and (flow is None or r['flow']==flow) and (flows is None or r['flow'] in flows)
-                    and (not strict_only or r.get('quality_version')==quality.VERSION)]
-        eligible = [r for r in eligible if quality.compatible(r,rows) and quality.allowed(r,rows,actor,prof)]
+        # Count why each task is not claimable so a waiting result is
+        # diagnosable instead of a bare "No claimable task".
+        counts={}
+        def bump(reason):
+            counts[reason]=counts.get(reason,0)+1
+        managed=[r for r in rows if r.get('managed')]
+        counts['not_managed']=len(rows)-len(managed)
+        open_rows=[]
+        for r in managed:
+            if r['state']=='open':
+                open_rows.append(r)
+            else:
+                bump('state_'+r['state'])
+        eligible=[]
+        for r in open_rows:
+            if ((not pipeline or r['pipeline']==pipeline) and (not project or r['project']==project)
+                    and (allowed is None or r['project'] in allowed) and (flow is None or r['flow']==flow)
+                    and (flows is None or r['flow'] in flows)
+                    and (not strict_only or r.get('quality_version')==quality.VERSION)):
+                eligible.append(r)
+            else:
+                bump('filter_mismatch')
+        compatible_rows=[]
+        for r in eligible:
+            if quality.compatible(r,rows):
+                compatible_rows.append(r)
+            else:
+                bump('incompatible_active_task')
+        eligible=[]
+        for r in compatible_rows:
+            if quality.allowed(r,rows,actor,prof):
+                eligible.append(r)
+            elif r.get('quality_version') and (not prof or prof.get('family') not in quality.FAMILIES
+                                                or prof.get('mode') not in quality.MODES):
+                bump('provider_unclassified')
+            elif r.get('quality_access')=='review' and prof.get('family') in quality.actors(r,rows):
+                bump('reviewer_not_independent')
+            else:
+                bump('provider_mode_not_allowed')
         waiting_for_evidence=[]
         def ready(r):
             if r.get('quality_version') and (r['expert']=='code-reviewer' or (review_ci and r.get('quality_access')=='review')):
@@ -656,9 +705,24 @@ def claim_work(actor, data):
                 except ValueError as exc:
                     waiting_for_evidence.append(str(exc)); return False
             return True
-        eligible=[r for r in eligible if ready(r)]
+        ready_rows=[]
+        for r in eligible:
+            if ready(r):
+                ready_rows.append(r)
+            else:
+                bump('waiting_for_evidence')
+        eligible=ready_rows
+        counts={k:v for k,v in counts.items() if v}
         if not eligible:
-            result = dict(task=None, status='waiting', message=waiting_for_evidence[0] if waiting_for_evidence else 'No claimable task. Poll again after the current stage completes.')
+            summary=', '.join(f'{k}={v}' for k,v in sorted(counts.items())) or 'no tasks'
+            provider=(f"{prof['family']}/{prof['mode']}" if prof else 'unclassified')
+            message=(f'No claimable task for provider {actor.get("name")} ({provider}): {summary}. '
+                     'Poll again after the current stage completes.')
+            if waiting_for_evidence:
+                message+=' Waiting evidence: '+waiting_for_evidence[0]
+            result = dict(task=None, status='waiting', message=message,
+                          diagnostics=dict(counts=counts,provider=prof or None,
+                                           waiting_for_evidence=waiting_for_evidence[:3]))
         else:
             row = min(eligible,key=lambda x:(x['stamp'],x['stage'],x['task']))
             role=ROLES[row['expert']]
@@ -668,7 +732,7 @@ def claim_work(actor, data):
                               'Apply visual contrast, responsive, selector and deployed-UI checks only to visual work and its actual supported surfaces. '
                               'Do not fabricate visual evidence for documentation, security or backend work. '
                               'Pre-deploy verification is not live deployment; never deploy or merge. '
-                              'The quality_access field is authoritative: read/review roles must not write; strict review must be independent. '
+                              'The quality_access field is authoritative: read/review roles must not write; strict review must be family-independent unless Muse is the sole executor family, recorded honestly as executor_family muse. '
                               'A conflict with mandatory safety or project constraints is blocked for clarification. '
                               'Read only applicable skills and use the existing project stack unless a justified approved change is necessary.'
                               if row.get('quality_version') else '')
@@ -774,7 +838,11 @@ def quality_rework(db,row,rejection):
     writer=next((x for x in rows if x['task']==rejection.get('writer_task') and x.get('quality_access')=='write' and x['state']=='done'),None)
     rev=quality.prior_revision(row,rows)
     old_attempt=max((x.get('quality_attempt',0) for x in rows),default=0)
-    quality.require(writer and rev and (row.get('acceptance') or {}).get('revision')==rev and row.get('executor_family') not in quality.actors(row,rows),'rework must identify reviewed candidate and actual writer')
+    authors=quality.actors(row,rows)
+    quality.require(writer and rev and (row.get('acceptance') or {}).get('revision')==rev
+                    and (row.get('executor_family') not in authors
+                         or quality.sole_muse(authors,row.get('executor_family'))),
+                    'rework must identify reviewed candidate and actual writer')
     why=field(rejection,'reason',800)
     if old_attempt>=2:
         return
@@ -832,7 +900,7 @@ def update_work(actor,data,finish=False):
                 row=dict(row,acceptance=report,acceptance_gate=gate)
                 if state=='done' and row.get('quality_version'):
                     rows=latest_rows(db)
-                    valid(quality.allowed(row,rows,actor,quality.profile(db,actor)))
+                    valid(quality.allowed(row,rows,actor,quality.classify_muse(db,actor)))
                     row.update(quality.validate_revision(row,rows,report,data.get('change_set')))
                     if row['expert']=='technical-lead' and row['stage']==0 and quality.visual_required(row,rows):
                         routes=quality.validate_routes(data.get('visual_routes'))

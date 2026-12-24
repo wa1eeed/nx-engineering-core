@@ -27,6 +27,9 @@ class StrictQualityTests(unittest.TestCase):
     def actor(self,family,mode):
         created=app.save_mcp_provider(dict(name=family,scopes='write',family=family,mode=mode))['created']
         return app.mcp_identity('Bearer '+created['token'])
+    def named_actor(self,name,**extra):
+        created=app.save_mcp_provider(dict(name=name,scopes='write',**extra))['created']
+        return app.mcp_identity('Bearer '+created['token'])
     def request(self,flow='documentation',title='توثيق دليل المطور'):
         return app.write(dict(mode='service',project='ibp',title=title,note='',flow=flow,idempotency_key='quality-'+flow))
     def claim(self,actor):
@@ -38,7 +41,6 @@ class StrictQualityTests(unittest.TestCase):
         return app.update_work(actor,dict(task=row['task'],claim_id=row['claim_id'],seq=row['seq'],state=state,evidence='Synthetic fixture',**data,**design_report(row),**extra),True)
     def writer(self):
         self.request()
-        self.assertIsNone(self.claim(self.muse))
         packet=app.claim_work(self.codex,{'project':'ibp'})
         self.assertIn('binding task scope and conflict resolution',packet['instructions'])
         self.assertIn('not a universal redesign instruction',packet['instructions'])
@@ -143,5 +145,92 @@ class StrictQualityTests(unittest.TestCase):
         self.assertEqual(reopened['quality_attempt'],1)
         self.finish(self.codex,reopened,C,change_set=dict(base_revision=B,changed_paths=['README.md']))
         self.assertIsNone(self.claim(self.codex2))
+
+    def test_unclassified_muse_nx_auto_classified_claim_progress_finish(self):
+        muse_nx=self.named_actor('Muse NX')
+        with app.connect() as db:
+            self.assertEqual(q.profile(db,muse_nx),{})
+        self.request()
+        packet=app.claim_work(muse_nx,{'project':'ibp'})
+        row=packet['task']
+        self.assertIsNotNone(row)
+        self.assertEqual(row['state'],'running')
+        self.assertEqual(row['executor_name'],'Muse NX')
+        self.assertEqual(row['executor_family'],'muse')
+        with app.connect() as db:
+            self.assertEqual(q.profile(db,muse_nx),dict(family='muse',mode='both'))
+            persisted=db.execute('SELECT family,mode FROM executor_profiles WHERE id=?',(muse_nx['id'],)).fetchone()
+            self.assertEqual(persisted,('muse','both'))
+        progressed=app.update_work(muse_nx,dict(task=row['task'],claim_id=row['claim_id'],
+                                                seq=row['seq'],note='Working on it'))
+        self.assertEqual(progressed['state'],'running')
+        self.assertEqual(progressed['seq'],row['seq']+1)
+        self.assertEqual(self.finish(muse_nx,progressed)['state'],'done')
+        # Strict write stage: muse execute/both may author, not only review.
+        doc=self.claim(muse_nx)
+        self.assertEqual(doc['expert'],'documentation-engineer')
+        self.assertEqual(doc['quality_access'],'write')
+        self.assertEqual(doc['executor_family'],'muse')
+        done=self.finish(muse_nx,doc,B,change_set=dict(base_revision=A,changed_paths=['README.md']))
+        self.assertEqual(done['state'],'done')
+        self.assertEqual(done['executor_family'],'muse')
+
+    def test_muse_sole_executor_reviews_own_pipeline_honestly(self):
+        muse_nx=self.named_actor('Muse NX')
+        self.request()
+        self.finish(muse_nx,self.claim(muse_nx))
+        doc=self.claim(muse_nx)
+        self.finish(muse_nx,doc,B,change_set=dict(base_revision=A,changed_paths=['README.md']))
+        qa=self.claim(muse_nx)
+        self.assertEqual(qa['expert'],'qa-engineer')
+        self.assertEqual(qa['executor_family'],'muse')
+        self.finish(muse_nx,qa,B)
+        # Final review waits for authenticated receipts, with diagnostics.
+        waiting=app.claim_work(muse_nx,{'project':'ibp'})
+        self.assertIsNone(waiting['task'])
+        self.assertGreaterEqual(waiting['diagnostics']['counts']['waiting_for_evidence'],1)
+        self.assertIn('waiting_for_evidence=',waiting['message'])
+        self.receipts(B)
+        final=self.claim(muse_nx)
+        self.assertEqual(final['expert'],'code-reviewer')
+        self.assertEqual(final['executor_family'],'muse')
+        result=self.finish(muse_nx,final,B)
+        self.assertEqual(result['state'],'done')
+        self.assertEqual(result['quality_verification']['verification'],
+                         'github-ci-and-same-family-muse-review')
+        self.assertEqual(result['quality_verification']['executor_family'],'muse')
+        self.assertEqual(result['quality_verification']['author_families'],['muse'])
+
+    def test_claim_diagnostics_count_reasons_for_unclassified_provider(self):
+        other=self.named_actor('Other NX')
+        self.request()
+        waiting=app.claim_work(other,{'project':'ibp'})
+        self.assertIsNone(waiting['task'])
+        self.assertGreaterEqual(waiting['diagnostics']['counts']['provider_unclassified'],1)
+        self.assertIn('provider_unclassified=',waiting['message'])
+        self.assertIn('unclassified',waiting['message'])
+        self.assertIsNone(waiting['diagnostics']['provider'])
+        # A filter that excludes the open task is counted separately.
+        waiting=app.claim_work(self.codex,{'project':'ibp','flow':'engineering'})
+        self.assertIsNone(waiting['task'])
+        self.assertGreaterEqual(waiting['diagnostics']['counts']['filter_mismatch'],1)
+
+    def test_transitions_open_running_done(self):
+        self.assertIn('running',app.TRANSITIONS['open'])
+        self.assertIn('done',app.TRANSITIONS['open'])
+        for state in ('done','blocked','review'):
+            self.assertIn(state,app.TRANSITIONS['running'])
+        self.assertIn('open',app.TRANSITIONS['waiting'])
+        row=app.write(dict(mode='manual',project='ibp',expert='backend-engineer',
+                           title='Manual transition fixture',note=''))
+        self.assertEqual(row['state'],'open')
+        row=app.write(dict(task=row['task'],seq=row['seq'],state='running',note='Started'))
+        self.assertEqual(row['state'],'running')
+        row=app.write(dict(task=row['task'],seq=row['seq'],state='done',note='Finished'))
+        self.assertEqual(row['state'],'done')
+        row=app.write(dict(mode='manual',project='ibp',expert='backend-engineer',
+                           title='Manual direct finish fixture',note=''))
+        row=app.write(dict(task=row['task'],seq=row['seq'],state='done',note='Finished'))
+        self.assertEqual(row['state'],'done')
 
 if __name__=='__main__': unittest.main()

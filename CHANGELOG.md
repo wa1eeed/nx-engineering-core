@@ -102,3 +102,9 @@ Fifteen role guides, linked resources, five workflow plans, calibration examples
 - Extract vendored AffectUI component CSS into served stylesheet (CSP blocked injected styles: giant EmptyState icon, blank avatars); NumberTicker western digits; ticker/header/search/target fixes all pages.
 
 - D77 staging follow-up: exact-revision and single-project worker preflight; strict-only claim filter; dedicated systemd documentation pilot unit and owner-operated isolated Coolify deployment guide. Real provider execution remains pending.
+
+### Expert visibility root fix (2026-12-25)
+- Muse MCP executor can claim/progress/finish strict tasks: named Muse providers auto-classify family=muse mode=both, muse write ban removed, sole-executor review honestly labelled same-family.
+- Task transitions include open→running→done; claim waiting returns diagnostics by reason.
+- Dashboard live expert activity: working-now indicator, current task, progress note, last activity, assigned/waiting counts, 15s polling fallback, provider classification always visible.
+- Owner deploy in Coolify required; visual verdict pending.
