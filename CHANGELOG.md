@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — owner UI component libraries (2026-12-25)
+
+- Registered sonner, cmdk (light caution), input-otp, number-flow, embla-carousel, dnd-kit, react-day-picker, react-dropzone (light caution), TanStack Table and floating-ui in registry/design-sources.json for design/creativity/UI-UX experts (94 sources); all MIT verified, caution flags preserved, React applicability and applied-not-named rules in role instructions. Dashboard-visible after owner deploy.
+
 ## Unreleased — D80 radical expert-instruction revision (2026-12-25)
 
 - Owner-ordered radical rewrite of all 21 role files, all 9 standards, expert operating policy (EN/AR), AUTO_STANDARDS, and AGENTS under docs/EXPERT_CONSTITUTION_D80.md: classification first, identity-scope separation, per-type source selection with applied-evidence, divergent creativity, anti-partial/anti-flattery gate, deployed-surface verification, same-change documentation, visible progress. D65-D72 superseded where conflicting; anti-partial test fails on any uncovered role/standard or universal NX-blue wording.
