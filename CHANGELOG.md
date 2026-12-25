@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — D80 radical expert-instruction revision (2026-12-25)
+
+- Owner-ordered radical rewrite of all 21 role files, all 9 standards, expert operating policy (EN/AR), AUTO_STANDARDS, and AGENTS under docs/EXPERT_CONSTITUTION_D80.md: classification first, identity-scope separation, per-type source selection with applied-evidence, divergent creativity, anti-partial/anti-flattery gate, deployed-surface verification, same-change documentation, visible progress. D65-D72 superseded where conflicting; anti-partial test fails on any uncovered role/standard or universal NX-blue wording.
+
 ## Unreleased — owner login lockout isolation
 
 - Login failure throttling is now per client IP (first `X-Forwarded-For` entry behind the Coolify proxy, else the socket peer) instead of one global counter, so scanner/bot failures from other addresses can no longer lock the owner out. Threshold and window are unchanged (12 failures per 60 seconds); a successful login clears that address's failures.

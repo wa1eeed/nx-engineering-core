@@ -90,9 +90,9 @@ class DesignSystemTests(unittest.TestCase):
         roles = list((ROOT / 'roles').glob('*.md'))
         self.assertEqual(len(roles), 21)
         for role in roles:
-            self.assertIn('D67 measurable precision gate', role.read_text(), role.name)
+            self.assertIn('Evidence and deployed-surface verification', role.read_text(), role.name)
         policy = json.loads((ROOT / 'registry/expert-operating-policy.json').read_text())
-        self.assertIn('D67', policy['english']); self.assertIn('D67', policy['arabic'])
+        self.assertIn('D80', policy['english']); self.assertIn('D80', policy['arabic'])
         evidence = (ROOT / 'scripts/nx_engineering_evidence.py').read_text()
         self.assertIn('measurable-precision', evidence)
 
@@ -125,15 +125,15 @@ class DesignSystemTests(unittest.TestCase):
         guides = json.loads((ROOT / 'registry/expert-guides-ar.json').read_text())['guides']
         for role in roles:
             text = role.read_text()
-            self.assertIn('D69 professionalism gate', text, role.name)
-            self.assertIn('affectui', text.lower(), role.name)
+            self.assertIn('D80 constitution', text, role.name)
+            self.assertIn('Identity scope separation', text, role.name)
             entry = guides[role.stem]
-            self.assertIn('بوابة احترافية D69', entry['arabic'], role.name)
+            self.assertIn('دستور D80', entry['arabic'], role.name)
             self.assertEqual(entry['source_sha256'],
                              hashlib.sha256(text.encode()).hexdigest(), role.name)
         policy = json.loads((ROOT / 'registry/expert-operating-policy.json').read_text())
-        self.assertIn('D69 professionalism', policy['english'])
-        self.assertIn('D69', policy['arabic'])
+        self.assertIn('D80 constitution', policy['english'])
+        self.assertIn('D80', policy['arabic'])
 
     def test_d70_actual_affectui_components_no_imitation(self):
         # Actual vendored components imported and rendered, not CSS imitation.
@@ -157,17 +157,17 @@ class DesignSystemTests(unittest.TestCase):
         roles = sorted((ROOT / 'roles').glob('*.md'))
         self.assertEqual(len(roles), 21)
         for role in roles:
-            self.assertIn('D70 no-imitation gate', role.read_text(), role.name)
+            self.assertIn('CSS imitation', role.read_text(), role.name)
         import json as _json
         policy = _json.loads((ROOT / 'registry/expert-operating-policy.json').read_text())
-        self.assertIn('D70', policy['english']); self.assertIn('D70', policy['arabic'])
+        self.assertIn('D80', policy['english']); self.assertIn('D80', policy['arabic'])
         # D72 strict commitments + no navy dominance.
         for role in roles:
-            self.assertIn('D72 strict commitments gate', role.read_text(), role.name)
-            self.assertIn('no navy dominance', role.read_text(), role.name)
-        self.assertIn('D72 strict commitments', policy['english'])
-        self.assertIn('NO navy dominance', policy['english'])
-        self.assertIn('D72', policy['arabic'])
+            self.assertIn('Anti-partial', role.read_text(), role.name)
+            self.assertIn('never from NX Admin', role.read_text(), role.name)
+        self.assertIn('D80 constitution', policy['english'])
+        self.assertIn('Identity scope', policy['english'])
+        self.assertIn('D80', policy['arabic'])
         for banned in ('main.page>header{background:linear-gradient(120deg,#0B2545',
                        '.command-band{background:linear-gradient(120deg,#0E2B50',
                        'aside{background:linear-gradient(180deg,#081A33'):

@@ -9,3 +9,6 @@ Update docs/PROJECT_RECORD.md, README, relevant guides and CHANGELOG with materi
 
 ## Session continuity
 Read [START_HERE](docs/START_HERE.md) before selecting work. Verify the current branch, open PRs and relevant decisions. Run both Python and Node checks. Update the documented next step, evidence and unresolved questions with each material handoff. Never rely on prior chat access.
+
+## D80 expert constitution (owner, 2026-12-25)
+All expert work follows docs/EXPERT_CONSTITUTION_D80.md: classify project first, identity-scope separation (NX identity only on NX/company surfaces), sources fitting project type and actually applied with license evidence, two divergent creative directions, professional complete work, anti-partial/anti-flattery audit, deployed-surface evidence with owner visual acceptance, documentation in the same change, visible claim/progress/finish. Legacy D65-D72 gates are history where they conflict. tests/test_d80_constitution.py enforces coverage of every role/standard.

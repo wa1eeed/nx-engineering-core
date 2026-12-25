@@ -73,3 +73,7 @@ For new managed tasks and dashboard work, read [Intelligent engineering and owne
 Read [Quality engine](QUALITY_ENGINE.md) and [Executor runtime](EXECUTOR_RUNTIME.md)
 before working on the runtime. Distinguish a linked MCP connector from a polling
 worker, and a verified candidate from live deployment or measured expert competence.
+
+
+## D80 (2026-12-25)
+Read [EXPERT_CONSTITUTION_D80](EXPERT_CONSTITUTION_D80.md) before selecting work; it governs every expert instruction.
