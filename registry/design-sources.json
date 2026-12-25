@@ -44,13 +44,15 @@
     "name": "dip/cmdk",
     "url": "https://github.com/dip/cmdk",
     "roles": [
-      "frontend-engineer",
-      "enterprise-ux"
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "frontend-engineer"
     ],
     "status": "pilot",
     "scope": "office",
     "licenseHint": "MIT",
-    "guidance": "Search projects, tasks and experts. Enforce permissions server-side and provide a visible mobile trigger."
+    "guidance": "Owner-added 2026-12-25, LIGHT CAUTION flag preserved: evaluate carefully before adoption. React command palette/search. Enforce permissions server-side, visible mobile trigger, keyboard/RTL tested. MIT verified 2026-12-25. React only."
   },
   {
     "name": "pbakaus/impeccable",
@@ -86,14 +88,18 @@
     "name": "emilkowalski/sonner",
     "url": "https://github.com/emilkowalski/sonner",
     "roles": [
-      "frontend-engineer",
+      "ui-ux-designer",
+      "creative-director",
       "design-system-engineer",
-      "design-reviewer"
+      "design-reviewer",
+      "frontend-engineer",
+      "enterprise-ux",
+      "mobile-ux"
     ],
     "status": "pilot",
     "scope": "web",
     "licenseHint": "MIT",
-    "guidance": "Use transient confirmations. Keep failures and required approvals in a persistent inbox."
+    "guidance": "Owner-added 2026-12-25, checked safe. React toast notifications. Transient confirmations only; failures/approvals stay in persistent inbox. MIT verified 2026-12-25. React projects only; static/non-React sites implement equivalent pattern natively, never name-only."
   },
   {
     "name": "tailwindlabs/tailwindcss",
@@ -1069,27 +1075,32 @@
     "name": "floating-ui/floating-ui",
     "url": "https://github.com/floating-ui/floating-ui",
     "roles": [
-      "frontend-engineer",
+      "ui-ux-designer",
+      "creative-director",
       "design-system-engineer",
-      "design-reviewer"
+      "design-reviewer",
+      "frontend-engineer",
+      "enterprise-ux"
     ],
     "status": "pilot",
     "scope": "web",
     "licenseHint": "MIT",
-    "guidance": "Tooltip/menu positioning; RTL placement checks. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+    "guidance": "Owner-added 2026-12-25, checked safe. Positioning/interactions for tooltips, popovers, menus (framework-agnostic core + React). Focus management, escape, RTL placement and collision tested. MIT verified 2026-12-25."
   },
   {
     "name": "clauderic/dnd-kit",
     "url": "https://github.com/clauderic/dnd-kit",
     "roles": [
-      "frontend-engineer",
+      "ui-ux-designer",
+      "enterprise-ux",
       "design-system-engineer",
-      "design-reviewer"
+      "design-reviewer",
+      "frontend-engineer"
     ],
     "status": "pilot",
     "scope": "web",
     "licenseHint": "MIT",
-    "guidance": "Drag-and-drop; keyboard alternative required. Free/license-clear only (owner D71); paid/Pro/premium excluded."
+    "guidance": "Owner-added 2026-12-25, checked safe. Drag-and-drop/sortable for boards and ordering. Keyboard alternative mandatory, touch targets 44px, persist order server-side. MIT verified 2026-12-25. React primarily."
   },
   {
     "name": "microsoft/playwright",
@@ -1233,5 +1244,96 @@
     "scope": "office",
     "licenseHint": "MIT",
     "guidance": "MetricCard/Timeline/ChecklistWithProgress/ApprovalWorkflowCard patterns for agent surfaces. Applied D74 as adapted pipeline Timeline/ChecklistWithProgress in officeSurface; no CopilotKit dependency."
+  },
+  {
+    "name": "guilhermerodz/input-otp",
+    "url": "https://github.com/guilhermerodz/input-otp",
+    "roles": [
+      "ui-ux-designer",
+      "design-system-engineer",
+      "frontend-engineer",
+      "enterprise-ux",
+      "mobile-ux"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Owner-added 2026-12-25, checked safe. Accessible unstyled React OTP input for verification flows. Paste/autofill, error and resend states, Arabic numerals/RTL tested. MIT verified 2026-12-25. React only."
+  },
+  {
+    "name": "barvian/number-flow",
+    "url": "https://github.com/barvian/number-flow",
+    "roles": [
+      "ui-ux-designer",
+      "creative-director",
+      "motion-designer",
+      "landing-designer",
+      "design-system-engineer",
+      "frontend-engineer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Owner-added 2026-12-25, checked safe. Animated numbers for metrics/counters (React/Vue/Svelte/vanilla). Respect reduced motion, tabular numerals, no animation on operational tables. MIT verified 2026-12-25."
+  },
+  {
+    "name": "davidjerleke/embla-carousel",
+    "url": "https://github.com/davidjerleke/embla-carousel",
+    "roles": [
+      "ui-ux-designer",
+      "creative-director",
+      "motion-designer",
+      "landing-designer",
+      "mobile-ux",
+      "frontend-engineer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Owner-added 2026-12-25, checked safe. Lightweight carousel with swipe precision for galleries/showcases. Keyboard, pause, RTL direction and reduced-motion tested; never hide essential content in carousel only. MIT verified 2026-12-25. Framework wrappers available."
+  },
+  {
+    "name": "gpbl/react-day-picker",
+    "url": "https://github.com/gpbl/react-day-picker",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "frontend-engineer",
+      "mobile-ux"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Owner-added 2026-12-25, checked safe. Customizable React date picker/calendar. Arabic locale, Hijri/Gregorian decision explicit, RTL week start, keyboard navigation tested. MIT verified 2026-12-25. React only."
+  },
+  {
+    "name": "react-dropzone/react-dropzone",
+    "url": "https://github.com/react-dropzone/react-dropzone",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "frontend-engineer"
+    ],
+    "status": "pilot",
+    "scope": "web",
+    "licenseHint": "MIT",
+    "guidance": "Owner-added 2026-12-25, LIGHT CAUTION flag preserved: evaluate carefully before adoption. React file upload dropzone. Server-side type/size validation mandatory, virus/privacy review for sensitive files, accessible non-drag alternative. MIT verified 2026-12-25. React only."
+  },
+  {
+    "name": "TanStack/table",
+    "url": "https://github.com/TanStack/table",
+    "roles": [
+      "ui-ux-designer",
+      "enterprise-ux",
+      "design-system-engineer",
+      "design-reviewer",
+      "frontend-engineer"
+    ],
+    "status": "pilot",
+    "scope": "office",
+    "licenseHint": "MIT",
+    "guidance": "Owner-added 2026-12-25, checked safe. Headless tables/datagrids for dense operational data (React/Vue/Solid/Svelte). Sorting/filtering/pagination server-aware, Arabic overflow and mobile card fallback. MIT verified 2026-12-25."
   }
 ]

@@ -72,6 +72,17 @@ it belongs to; never invent it into the current one.
 - CSS imitation of a component library is prohibited when the outcome
   requires the component; use the real licensed component or design
   originally and say so.
+- Owner UI component library set (2026-12-25, registry/design-sources.json,
+  dashboard-visible after deploy): sonner (toasts), cmdk (command palette,
+  LIGHT CAUTION), input-otp (OTP), number-flow (animated numbers),
+  embla-carousel (carousel), dnd-kit (drag/drop), react-day-picker
+  (calendar), react-dropzone (upload, LIGHT CAUTION), TanStack Table
+  (datagrids), floating-ui (tooltips/popovers). All MIT verified
+  2026-12-25; 8 checked safe, cmdk + react-dropzone caution flags must be
+  preserved and evaluated before adoption. Mostly React: use only where
+  the classified project's stack fits; static/non-React projects implement
+  the pattern natively and say so. Applied actually with code evidence,
+  never named-only; RTL/Arabic, keyboard, 44px, reduced-motion tested.
 
 ### 4. Creativity is a deliverable, not decoration
 - For design/UX/copy/product work: produce at least two genuinely different
