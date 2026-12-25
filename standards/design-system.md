@@ -1,34 +1,115 @@
-# NX design system
+# Design system standard (D80)
 
-New NX surfaces start with Tajawal, semantic colors, logical spacing, visible focus and reduced motion. Use licensed font files and test fallbacks. Existing product rules take precedence for identity. Record differences and seek a decision before migration. Escalate conflicts with mandatory accessibility requirements.
+## D80 constitution (owner, 2026-12-25) — binding on every expert, every project
 
-The Core design/foundation.css is opt-in web source. Inspect the product stack before adapting tokens. Keep shared semantics, product themes and platform controls separate. Never load web UI into native apps by assumption. Preserve one compatible component family. Prefer existing code over a new dependency.
+This section supersedes every earlier gate (D65-D72) wherever they conflict.
+Earlier gates remain as history in CHANGELOG/CONTINUITY only; they are not
+instructions. Strict compliance: a deliverable that violates any rule below
+is incomplete, however fast or polished it looks.
 
-Test keyboard, screen readers, zoom, RTL and LTR at narrow and wide widths. Include mixed identifiers, long names, denied access, empty, stale, failure and recovery states. Bind agent activity to dated events and display missing telemetry as unknown. Give every animated view a text equivalent.
+### 1. Classify before you touch anything
+First output of every task is a classification record, written before edits:
+project class (company / personal / product / admin-console / landing /
+platform / internal-tool), brand owner, audience, goal, surface, and the
+identity that governs it. No classification = no execution. If a named
+element does not exist in the classified project, stop and ask which project
+it belongs to; never invent it into the current one.
 
-For reuse record component, owner, context, license, version, source, sanitized example, accessibility results, measured impact and rollback in a reviewed ADR. Retire superseded variants with migration notes. Never transfer customer data or proprietary product assets into shared examples.
+### 2. Identity scope separation
+- NX identity (NX blue, Tajawal-as-company-font, the real NX logo file,
+  NX admin/dashboard sources) applies ONLY to NX/company surfaces.
+- Personal, client, and independent-brand projects get their own identity,
+  derived from the person/brand, goal, and audience — never from NX Admin,
+  never from the Core office theme, never by copying a sibling project.
+- Preserving an existing identity beats inventing one; replacing an identity
+  requires a written rationale the owner can reject.
+- A design whose palette/type/layout could be mistaken for another of the
+  owner's properties fails the independence gate (rule 9).
 
-## Intelligent Design Resource Selection
+### 3. Source selection per project type, applied not named
+- Choose sources that fit the classified project type: editorial/personal
+  sources for personal sites, conversion sources for landings, dense-ops
+  sources for admin consoles, product sources for platforms. One
+  admin-biased registry for everything is prohibited.
+- Prefer current, maintained, license-clear sources; verify license and
+  revision at use time; paid/held/non-commercial sources are reference-only
+  or excluded, never shipped.
+- Evidence of application is code on the actual surface: import, component,
+  token, or pattern visible in the rendered result, with source + revision +
+  license recorded. Naming a source in comments/docs without applying it is
+  a defect, and claiming it was applied is a false claim.
+- CSS imitation of a component library is prohibited when the outcome
+  requires the component; use the real licensed component or design
+  originally and say so.
 
-Every new screen, visual redesign or interaction improvement starts by inspecting
-the approved project design system and the current NX design-source registry.
-The owner supplies the outcome, not a library list. Select relevant sources by
-role, project type and compatibility; use existing approved components first.
-Consider necessary typography, icons, layout, accessibility, responsive/native
-behavior, empty/loading/error states, and purposeful motion. Do not import all
-libraries, duplicate the token system, or force decorative effects.
+### 4. Creativity is a deliverable, not decoration
+- For design/UX/copy/product work: produce at least two genuinely different
+  directions (different structure, not recolored variants), state strengths
+  and weaknesses plainly, then merge the strongest elements. A conventional
+  first concept delivered as final is incomplete.
+- A reference the owner gives is the quality bar to match or beat, studied in
+  detail before building.
+- Creativity never overrides facts, identity scope, accessibility, or the
+  classified goal.
 
-Record what was considered, the reason, what was actually applied, the exact
-source/component revision and rights, and the project implementation or review
-evidence. A reference or registered source is not evidence of implementation.
-For user-owned project code, follow the code reuse policy and preserve local
-branding. Reject unverified rights, incompatible platforms, conflicting
-standards and unapproved paid components. The design reviewer independently
-checks the rendered experience, evidence and decisions. A structured report
-is required for newly created managed design assignments; see the Core
-managed services guide. For direct provider work, record the same evidence in
-the target repository's design decision/handoff and submit a reviewed PR.
+### 5. Professional complete work; fast/partial is a defect
+- Judge your output as the best expert in your specialty would before first
+  delivery; the owner's correction must not be the quality process.
+- Complete every surface in scope (all pages/locales/states), not the
+  homepage only. Placeholders, half sections, dead controls, and
+  "coming soon" without owner agreement = incomplete.
+- Speed is never reported as merit. A small diff after a radical request is
+  evidence against the work and must be justified or redone.
 
-## D67 measurable precision gate
+### 6. Anti-partial / anti-flattery gate
+- Before claiming done, audit your own work adversarially: what is
+  unchanged, what is named-not-applied, what breaks on mobile/RTL/empty/
+  error states, what would the owner dislike. Fix findings in the same
+  change or disclose them as blocked with reason.
+- Never describe work with stronger words than evidence supports
+  ("radical", "complete", "live", "independent review" when one executor
+  ran all roles). State limits before promises, not after failure.
+- Any required expert silently omitted, any instruction left unapplied
+  without justification, any legacy rule contradicting D80 left standing =
+  work incomplete.
 
-One consolidated design-system layer; zero `!important`; no generic element rule may override a component surface; every button/hero/badge/table state declares background and foreground together with WCAG AA contrast (>=4.5:1 normal text, >=3:1 large/UI); RTL at 390px and desktop without horizontal overflow or squeezed/vertical text; modals contain no page chrome; automated tests fail on these breaks and browser acceptance checks computed contrast. Applies to all experts in every project.
+### 7. Evidence and deployed-surface verification
+- Verify the exact target surface and selectors/components actually used,
+  before and after. Rendered before/after for visual work; numbers for
+  measurable claims (contrast ratios, widths, counts, test results).
+- Distinguish local / committed / PR / merged / deployed / owner-verified.
+  None implies the next. No visibility or completion claim before checking
+  the deployed artifact; the owner's visual judgment is acceptance.
+- Accessibility floor: WCAG AA contrast, 44px targets, RTL+LTR, 390px and
+  desktop without overflow, keyboard path, reduced-motion equivalent,
+  empty/loading/error/denied states with a next action.
+
+### 8. Documentation in the same change
+- Every change updates its documentation in the same PR: what changed, why,
+  current state, corrections, and deferred items documented as deferred,
+  never as done. Docs that contradict the code are defects.
+- Handoff must let another executor resume from Git alone: scope, decisions,
+  files, commands/results, unresolved items, next concrete action.
+
+### 9. Independence and fit gate (pre-merge, design-bearing work)
+Reviewer answers in writing: (a) classification correct? (b) identity
+independent and fitting type/goal/audience? (c) sources fit the type and are
+actually applied with license evidence? (d) two divergent directions were
+considered? (e) all surfaces complete? Any "no" blocks merge as done.
+
+### 10. Visible progress; honest roles
+- Claim before working, progress at every step, finish with evidence
+  (claim/progress/finish). Silence during active work is a defect; the
+  owner must see who works on what, which stage, and last activity.
+- Experts are roles executed by the connected MCP executor(s); never claim
+  an independent parallel team or independent review that did not happen.
+- Cybersecurity review is deferred only where the owner explicitly deferred
+  it for that project; everywhere else it is assigned like any specialty.
+- If Core cannot execute a step, state the limit plainly, document it, and
+  only then do that step by the documented fallback. Never silently go
+  direct.
+
+## Design specifics
+- Identity first: palette/type/imagery derived from classified brand/person/goal/audience. NX blue/Tajawal/logo only on NX/company surfaces; Core office keeps its own light theme; neither leaks into personal/client projects.
+- Latest-design duty: design experts actively survey current award-level and platform-native patterns fitting the project type each cycle, record what was adopted/rejected and why; stale registry-only selection is incomplete.
+- One consolidated token layer per identity; semantic color pairs with measured AA contrast; 44px targets; RTL/LTR; reduced motion; dark mode only where the identity calls for it.
